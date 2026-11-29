@@ -19364,6 +19364,13 @@
                         ],
                         "pattern": "^\\+[1-9]\\d{6,14}$"
                       },
+                      "whatsapp_italian": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^\\+[1-9]\\d{6,14}$"
+                      },
                       "phone": {
                         "type": [
                           "string",
@@ -21909,6 +21916,12 @@
                             "null"
                           ]
                         },
+                        "whatsapp_italian": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "phone": {
                           "type": [
                             "string",
@@ -21925,6 +21938,7 @@
                       "required": [
                         "whatsapp_primary",
                         "whatsapp_secondary",
+                        "whatsapp_italian",
                         "phone",
                         "email"
                       ]

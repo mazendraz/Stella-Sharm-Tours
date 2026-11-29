@@ -53,11 +53,23 @@ describe('why-us guest quotes', () => {
     expect(googleRating.count).toBe(source.meta.reviewCountAtCapture);
   });
 
-  it('shows three quotes in every core language, English when none exist', () => {
-    for (const locale of ['en', 'it', 'es', 'fr', 'de', 'ru', 'tr']) {
-      expect(quotesFor(locale)).toHaveLength(3);
+  it('shows twelve quotes in every core language and Arabic, own language first', () => {
+    for (const locale of ['en', 'it', 'es', 'fr', 'de', 'ru', 'tr', 'ar']) {
+      const quotes = quotesFor(locale);
+      expect(quotes, locale).toHaveLength(12);
+      expect(quotes[0]?.lang, locale).toBe(locale);
+      // English fills in only after the language's own reviews.
+      const firstEnglish = quotes.findIndex((q) => q.lang === 'en');
+      if (firstEnglish >= 0)
+        expect(quotes.slice(firstEnglish).every((q) => q.lang === 'en')).toBe(
+          true,
+        );
     }
-    expect(quotesFor('de')).toBe(guestQuotes.en);
     expect(quotesFor('pl')).toBe(guestQuotes.en);
+  });
+
+  it('never repeats a review in the same language', () => {
+    for (const [locale, quotes] of Object.entries(guestQuotes))
+      expect(new Set(quotes.map((q) => q.id)).size, locale).toBe(quotes.length);
   });
 });

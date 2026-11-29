@@ -212,6 +212,16 @@
       "tr": ["ras muhammed", "beyaz ada", "yat", "tekne", "şnorkel"],
       "extra": ["رأس محمد", "راس محمد", "الجزيرة البيضاء", "يخت", "مركب", "ras mo7amed"]
     },
+    "ras-mohammed-white-island-vip-boat": {
+      "en": ["elite vip cruise", "elite", "vip boat", "vip yacht", "luxury boat", "ras mohammed", "white island", "snorkeling"],
+      "it": ["elite vip cruise", "barca vip", "yacht vip", "ras mohammed", "isola bianca", "snorkeling"],
+      "es": ["elite vip cruise", "barco vip", "yate vip", "ras mohammed", "isla blanca", "esnórquel"],
+      "fr": ["elite vip cruise", "bateau vip", "yacht vip", "ras mohammed", "île blanche", "snorkeling"],
+      "de": ["Elite VIP Cruise", "VIP-Boot", "VIP-Yacht", "Ras Mohammed", "weiße Insel", "Schnorcheln"],
+      "ru": ["элит вип круиз", "вип яхта", "вип лодка", "рас мохаммед", "белый остров", "снорклинг"],
+      "tr": ["elite vip cruise", "vip tekne", "vip yat", "ras muhammed", "beyaz ada", "şnorkel"],
+      "extra": ["ايليت", "إيليت", "مركب في اي بي", "يخت VIP", "رأس محمد", "الجزيرة البيضاء", "ellete", "elete"]
+    },
     "tiran-island-boat": {
       "en": ["tiran", "tiran island", "boat", "yacht", "snorkeling", "coral", "lunch on board"],
       "it": ["tiran", "isola di tiran", "barca", "yacht", "snorkeling", "corallo"],

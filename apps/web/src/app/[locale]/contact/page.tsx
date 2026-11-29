@@ -11,6 +11,7 @@ import { siteOrigin } from '@/lib/env';
 import { graph, orgId, webPage } from '@/lib/structured-data';
 import { whatsappNumberFor } from '@stella/shared/whatsapp';
 import { Unavailable } from '@/components/unavailable';
+import { WhyUs } from '@/components/why-us';
 export async function generateMetadata({
   params,
 }: {
@@ -178,6 +179,8 @@ export default async function ContactPage({
           ),
         ])}
       />
+      {/* Licence, reasons, fleet and Google rating (owner, 2026-11-29). */}
+      <WhyUs variant="contact" />
     </main>
   );
 }

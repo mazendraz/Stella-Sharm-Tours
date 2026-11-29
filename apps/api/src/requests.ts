@@ -17,6 +17,7 @@ import {
 } from '@stella/shared/i18n/booking-messages';
 import { isCoreLocale } from '@stella/shared';
 import { whatsappNumberFor } from '@stella/shared/whatsapp';
+import { displayCurrencyFor } from '@stella/shared/display-currency';
 import { bookingGuests } from '@stella/shared/i18n/guests';
 import { calculateBookingQuote } from './booking-quote';
 import { consume } from './rate';
@@ -160,9 +161,13 @@ function persistRequest(
         return !trip.runDays.includes(date.getUTCDay());
       });
       const contacts = settings.contacts as
-        | { whatsapp_primary?: string; whatsapp_secondary?: string | null }
+        | {
+            whatsapp_primary?: string;
+            whatsapp_secondary?: string | null;
+            whatsapp_italian?: string | null;
+          }
         | undefined;
-      // IT/RU/TR requests go to the second line when it is set (owner, 2026-11-26).
+      // IT requests go to the Italian line, RU/TR to the second line, when set.
       const routed = whatsappNumberFor(b.locale, contacts);
       const whatsappNumber =
         routed && /^\+[1-9]\d{6,14}$/.test(routed)
@@ -237,9 +242,13 @@ function persistRequest(
               .filter(Boolean)
               .join('\n') || null,
           estimateEur: estimate === null ? null : String(estimate),
-          // Only English pages show £ or $; anything else is stored as EUR.
+          // English pages follow the visitor's region (£, $ or €), so the
+          // client says which one it showed. Every other language has a fixed
+          // currency (RU/TR $, the rest €) that the client cannot change.
           currency:
-            b.currency && b.locale.split('-')[0] === 'en' ? b.currency : 'EUR',
+            b.locale.split('-')[0] === 'en'
+              ? (b.currency ?? 'EUR')
+              : displayCurrencyFor(b.locale, null),
           ipHash,
           userAgent: userAgent.slice(0, 300),
           internalNote: scheduleReview ? storedScheduleNotice : null,

@@ -603,7 +603,8 @@ body:has(.panel-with-footer) .trip-navigation-page {
 }
 .hero-copy {
   position: absolute;
-  inset-block-end: 150px;
+  /* Clears the 48px slide controls that sit above the story pills. */
+  inset-block-end: 164px;
   inset-inline: 0;
   z-index: 2;
   pointer-events: none;
@@ -706,15 +707,45 @@ body:has(.panel-with-footer) .trip-navigation-page {
 }
 .hero-controls {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   position: absolute;
   inset-inline-end: 0;
   inset-block-end: 60px;
-  gap: 4px;
+  gap: 6px;
 }
+/* Frosted, outlined circles so the slide controls read as real buttons over
+   any video frame (client feedback 2026-11-29). */
 .hero-controls .icon-button {
-  background: #14100a66;
+  inline-size: 48px;
+  block-size: 48px;
+  background: #14100a59;
   color: white;
+  border: 1.5px solid #ffffffb3;
+  box-shadow: 0 6px 18px #0000002e;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.15s;
+}
+.hero-controls .icon-button.play {
+  background: white;
+  color: var(--ink);
+  border-color: white;
+}
+@media (hover: hover) {
+  .hero-controls .icon-button:hover {
+    background: white;
+    color: var(--ink);
+    border-color: white;
+  }
+}
+.hero-controls .icon-button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
 }
 .story-list {
   display: none;
@@ -1145,6 +1176,90 @@ body:has(.panel-with-footer) .trip-navigation-page {
   font-size: 14px;
   line-height: 1.35;
 }
+/* Footer actions read as buttons (client feedback 2026-11-29): contact
+   actions are white pills with an icon, WhatsApp is the filled green one;
+   journeys are lighter chips with a chevron so they still look tappable. */
+.footer nav {
+  gap: 8px;
+}
+.footer nav .footer-heading {
+  margin-block-end: 4px;
+}
+.footer-help a,
+.footer-collections a {
+  min-block-size: 44px;
+  padding-block: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s;
+}
+.footer-help a {
+  padding-inline: 14px 18px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 2px 8px #1b17121a;
+}
+.footer-help a.wa-link {
+  background: #25d366;
+  border-color: #25d366;
+  color: #062b16;
+  box-shadow: 0 6px 18px #25d36640;
+}
+.footer-help a.wa-link svg {
+  color: currentColor;
+}
+.footer-collections a {
+  padding-inline: 16px 12px;
+  background: #ffffff8c;
+  color: var(--ink);
+}
+.footer-collections a::after {
+  content: '\203A';
+  margin-inline-start: 2px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--ink-2);
+}
+[dir='rtl'] .footer-collections a::after {
+  content: '\2039';
+}
+@media (hover: hover) {
+  .footer-help a:hover,
+  .footer-collections a:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+    box-shadow: 0 6px 16px #1b171230;
+    transform: translateY(-1px);
+  }
+  .footer-collections a:hover::after {
+    color: inherit;
+  }
+}
+.footer-help a:active,
+.footer-collections a:active {
+  transform: scale(0.97);
+}
+.footer-help a:focus-visible,
+.footer-collections a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-help a,
+  .footer-collections a,
+  .hero-controls .icon-button {
+    transition: none;
+    transform: none !important;
+  }
+}
 .footer-social {
   list-style: none;
   margin: 10px 0 0;
@@ -1153,21 +1268,49 @@ body:has(.panel-with-footer) .trip-navigation-page {
   flex-wrap: wrap;
   gap: 8px;
 }
+/* Social links read as buttons: a white pill with icon + name, a soft
+   shadow, and clear hover / press / focus states. */
 .footer-social a {
-  inline-size: 44px;
-  block-size: 44px;
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-inline: 14px 18px;
+  background: #fff;
   border: 1px solid var(--line-strong);
-  border-radius: 50%;
+  border-radius: 999px;
   color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px #1b17121a;
   transition:
     background-color 0.2s,
-    color 0.2s;
+    color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s;
 }
 .footer-social a:hover {
   background: var(--ink);
+  border-color: var(--ink);
   color: var(--paper);
+  box-shadow: 0 6px 16px #1b171230;
+  transform: translateY(-1px);
+}
+.footer-social a:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 4px #1b17121a;
+}
+.footer-social a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-social a,
+  .footer-social a:hover,
+  .footer-social a:active {
+    transition: none;
+    transform: none;
+  }
 }
 .footer-bottom {
   grid-column: 1 / -1;
@@ -2595,21 +2738,37 @@ body:has(.panel-with-footer) .trip-navigation-page {
     position: absolute;
     inset-inline-end: 56px;
     inset-block-end: 145px;
+    /* Stay below the fixed nav (92px + 6px offset) however many slides the
+       admin adds; scroll inside the rail instead of running under the header. */
+    inset-block-start: 116px;
     inline-size: 280px;
     z-index: 3;
-    gap: 6px;
+    gap: 4px;
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .story-list::-webkit-scrollbar {
+    display: none;
+  }
+  /* Bottom-align the rail without `justify-content: flex-end`, which would
+     make the first items unreachable when the list overflows. */
+  .story-list > button:first-child {
+    margin-block-start: auto;
   }
   .story-list > button {
     display: flex;
+    flex: none;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     border: 0;
-    border-radius: 18px;
+    border-radius: 16px;
     background: transparent;
     color: white;
-    padding: 10px 12px;
+    padding: 6px 10px;
     text-align: start;
-    min-block-size: 76px;
+    min-block-size: 60px;
     font-size: 13px;
     font-weight: 650;
   }
@@ -2619,9 +2778,9 @@ body:has(.panel-with-footer) .trip-navigation-page {
   }
   .story-thumb {
     position: relative;
-    inline-size: 56px;
-    block-size: 56px;
-    border-radius: 14px;
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: 12px;
     overflow: hidden;
     flex: none;
   }

@@ -394,7 +394,7 @@ describe('runtime database privileges', () => {
   });
 });
 describe('real PostgreSQL catalog and requests', () => {
-  it('seeds all 38 trips and site/collection content in all seven core languages without English fallback', async () => {
+  it('seeds all 39 trips and site/collection content in all seven core languages without English fallback', async () => {
     const returnTimes = sourceCatalog.trips.filter((trip) => trip.return_time);
     expect(returnTimes).toHaveLength(19);
     for (const locale of locales) {
@@ -403,7 +403,7 @@ describe('real PostgreSQL catalog and requests', () => {
         locale,
         cfg.MEDIA_PUBLIC_URL,
       );
-      expect(catalog.trips).toHaveLength(38);
+      expect(catalog.trips).toHaveLength(sourceCatalog.trips.length);
       for (const source of returnTimes) {
         const trip = catalog.trips.find((entry) => entry.slug === source.slug);
         expect(trip?.return_label).toEqual({
@@ -442,7 +442,7 @@ describe('real PostgreSQL catalog and requests', () => {
       response = await editor.call('/v1/admin/seo');
     expect(response.status).toBe(200);
     const body = await response.json();
-    expect(body.summary.publishedTrips).toBe(38);
+    expect(body.summary.publishedTrips).toBe(39);
     expect(
       body.integrations.every(
         (i: { status: string }) => i.status === 'notConnected',
@@ -535,8 +535,8 @@ describe('real PostgreSQL catalog and requests', () => {
       429,
     );
   });
-  it('seeds 7/38/4 idempotently and keeps staff price edits', async () => {
-    expect([seed.collections, seed.trips, seed.packages]).toEqual([7, 38, 4]);
+  it('seeds 7/39/4 idempotently and keeps staff price edits', async () => {
+    expect([seed.collections, seed.trips, seed.packages]).toEqual([7, 39, 4]);
     const seededSlides = await connection.db.select().from(s.heroSlides);
     expect(seededSlides).toHaveLength(7);
     expect(
@@ -857,9 +857,9 @@ describe('real PostgreSQL catalog and requests', () => {
         .where(eq(s.heroSlides.id, hero!.id));
     }
   });
-  it('hands Italian, Russian and Turkish requests to the second WhatsApp line', async () => {
+  it('hands Italian requests to the Italian line, Russian and Turkish to the second line', async () => {
     for (const [locale, digits] of [
-      ['it', '201008605904'],
+      ['it', '393534862103'],
       ['ru', '201008605904'],
       ['tr', '201008605904'],
       ['de', '201069012881'],
@@ -871,12 +871,14 @@ describe('real PostgreSQL catalog and requests', () => {
       );
     }
   });
-  it('stores the currency an English visitor saw and euros for every other language', async () => {
+  it('stores the currency the visitor saw: English by region, RU/TR dollars, the rest euros', async () => {
     for (const [locale, currency, stored] of [
       ['en', 'GBP', 'GBP'],
       ['en', 'USD', 'USD'],
       ['en', undefined, 'EUR'],
       ['it', 'USD', 'EUR'],
+      ['ru', undefined, 'USD'],
+      ['tr', 'EUR', 'USD'],
     ] as const) {
       const response = await submit(
         booking({ locale, ...(currency ? { currency } : {}) }),

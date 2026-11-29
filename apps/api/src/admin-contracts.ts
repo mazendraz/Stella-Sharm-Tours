@@ -132,6 +132,12 @@ export const settingsInput = z.strictObject({
         .string()
         .regex(/^\+[1-9]\d{6,14}$/)
         .nullable(),
+      // Italian visitors' line (owner, 2026-11-29); empty = second line.
+      whatsapp_italian: z
+        .string()
+        .regex(/^\+[1-9]\d{6,14}$/)
+        .nullable()
+        .optional(),
       phone: z.string().max(40).nullable(),
       email: z.email().nullable(),
     })
