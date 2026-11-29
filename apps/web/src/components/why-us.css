@@ -495,7 +495,8 @@
   font-family: var(--font-display), serif;
   font-size: 22px;
   line-height: 1;
-  color: #e0a84a99;
+  /* Desert passes 4.5:1 on white cards; translucent gold was 1.55:1. */
+  color: var(--desert);
 }
 /* Fleet */
 .fleet-block {

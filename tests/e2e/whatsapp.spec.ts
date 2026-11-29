@@ -23,7 +23,7 @@ async function waHref(page: Page) {
   return new URL((await link.getAttribute('href'))!);
 }
 
-test('main line and general message in English, second line in Italian', async ({
+test('main line and general message in English, Italian line in Italian', async ({
   page,
 }) => {
   await page.goto('/en');
@@ -33,7 +33,9 @@ test('main line and general message in English, second line in Italian', async (
   await expect(page.locator('a.wa-float')).toHaveAccessibleName(en.waFloat);
   await page.goto('/it');
   const itUrl = await waHref(page);
-  expect(itUrl.pathname).toBe('/201008605904');
+  expect(itUrl.pathname).toBe('/393534862103');
+  await page.goto('/ru');
+  expect((await waHref(page)).pathname).toBe('/201008605904');
   expect(itUrl.searchParams.get('text')).toBe(it.waMsgGeneral);
 });
 
