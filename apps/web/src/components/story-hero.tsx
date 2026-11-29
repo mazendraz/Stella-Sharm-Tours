@@ -4,7 +4,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { Pause, Play, ArrowUpRight } from 'lucide-react';
+import {
+  Pause,
+  Play,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import type { Slide } from '@stella/shared/public-contract';
 import { Media } from './media';
 import { Content } from './text';
@@ -311,10 +317,15 @@ export function StoryHero({
           </span>
         ))}
       </div>
-      <div className="hero-tap-zones" aria-hidden="true">
-        <div onClick={() => go(index - 1)} />
-        <div onClick={() => go(index + 1)} />
-      </div>
+      {/* Tapping the video opens the slide's link, same as its button. The
+          button stays the accessible way in; this is a pointer shortcut. */}
+      <Link
+        className="hero-tap-link"
+        href={internalHref(active.href, locale)}
+        aria-hidden="true"
+        tabIndex={-1}
+        draggable={false}
+      />
       <div className="hero-copy wrap" ref={copy}>
         <div className="hero-text" key={active.id}>
           <p className="kicker">
@@ -384,21 +395,25 @@ export function StoryHero({
             aria-label={t('previous')}
             onClick={() => go(index - 1)}
           >
-            ‹
+            <ChevronLeft className="flip-rtl" size={22} aria-hidden />
           </button>
           <button
-            className="icon-button"
+            className="icon-button play"
             aria-label={t(manual ? 'play' : 'pause')}
             onClick={() => setManual(!manual)}
           >
-            {manual ? <Play size={17} /> : <Pause size={17} />}
+            {manual ? (
+              <Play size={18} fill="currentColor" aria-hidden />
+            ) : (
+              <Pause size={18} fill="currentColor" aria-hidden />
+            )}
           </button>
           <button
             className="icon-button"
             aria-label={t('next')}
             onClick={() => go(index + 1)}
           >
-            ›
+            <ChevronRight className="flip-rtl" size={22} aria-hidden />
           </button>
         </div>
       </div>

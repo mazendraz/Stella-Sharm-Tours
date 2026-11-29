@@ -1,5 +1,5 @@
 {
-  "sourceSha256": "3a8ffdc965787a8896d88eef6ba01e8cd4f21fdb07e42e0827e97d7b3adeafe4",
+  "sourceSha256": "676dfd6b2600b060bef0ebe10100f9e4836095d2fed6da86d2815022c3f80b4f",
   "authorship": "Codex-authored translations requested by the owner; no translation API or subscription. Native-speaker review is not claimed.",
   "locales": [
     "it",
@@ -3717,6 +3717,42 @@
       "12:00 am nächsten Tag",
       "12:00 на следующий день",
       "12:00 ertesi gün"
+    ],
+    [
+      451,
+      "Ras Mohammed e Isola Bianca — Elite VIP Cruise",
+      "Ras Mohammed e Isla Blanca — Elite VIP Cruise",
+      "Ras Mohammed et l’île Blanche — Elite VIP Cruise",
+      "Ras Mohammed & Weiße Insel — Elite VIP Cruise",
+      "Рас-Мохаммед и Белый остров — Elite VIP Cruise",
+      "Ras Muhammed ve Beyaz Ada — Elite VIP Cruise"
+    ],
+    [
+      452,
+      "Crociera in barca VIP verso Ras Mohammed",
+      "Crucero en barco VIP hasta Ras Mohammed",
+      "Croisière en bateau VIP vers Ras Mohammed",
+      "VIP-Bootsfahrt nach Ras Mohammed",
+      "Прогулка на VIP-яхте до Рас-Мохаммеда",
+      "Ras Muhammed’e VIP tekne turu"
+    ],
+    [
+      453,
+      "Crociera in barca VIP",
+      "Crucero en barco VIP",
+      "Croisière en bateau VIP",
+      "VIP-Bootsfahrt",
+      "Прогулка на VIP-яхте",
+      "VIP tekne turu"
+    ],
+    [
+      454,
+      "Crociera in barca VIP · 2 soste snorkeling · Visita all’Isola Bianca",
+      "Crucero en barco VIP · 2 paradas de esnórquel · Visita a la Isla Blanca",
+      "Croisière en bateau VIP · 2 arrêts snorkeling · Visite de l’île Blanche",
+      "VIP-Bootsfahrt · 2 Schnorchelstopps · Besuch der Weißen Insel",
+      "Прогулка на VIP-яхте · 2 остановки для снорклинга · Посещение Белого острова",
+      "VIP tekne turu · 2 şnorkel molası · Beyaz Ada ziyareti"
     ]
   ]
 }

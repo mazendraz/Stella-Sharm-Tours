@@ -1235,6 +1235,81 @@
       ]
     },
     {
+      "slug": "ras-mohammed-white-island-vip-boat",
+      "collection": "sea",
+      "title": "Ras Mohammed & White Island — Elite VIP Cruise",
+      "days": "On request",
+      "departure": null,
+      "return_time": null,
+      "duration": "Full day",
+      "transport": "yacht",
+      "prices": [
+        {
+          "label": null,
+          "amount_eur": 75,
+          "unit": "person"
+        }
+      ],
+      "itinerary": [
+        [
+          "",
+          "Pickup (round-trip transfer included)"
+        ],
+        [
+          "",
+          "VIP boat cruise to Ras Mohammed"
+        ],
+        [
+          "",
+          "2 snorkelling stops in Ras Mohammed"
+        ],
+        [
+          "",
+          "White Island — relax, swim, sunbathe"
+        ],
+        [
+          "",
+          "Lunch & soft drinks"
+        ],
+        [
+          "",
+          "Return"
+        ]
+      ],
+      "includes": [
+        "Pickup and drop-off from Sharm",
+        "Lunch & soft drinks",
+        "2 snorkelling stops",
+        "White Island visit",
+        "All required fees and tickets",
+        "Life jackets"
+      ],
+      "optional": [],
+      "media": {
+        "cover": "assets/images/stock/elite-vip-cruise.jpg",
+        "video": "assets/video/elite-vip-cruise-v.mp4",
+        "gallery": []
+      },
+      "source": [
+        "owner-whatsapp-2026-11-29-elite-vip-cruise"
+      ],
+      "status": "published",
+      "format": "both",
+      "excludes": [],
+      "notes": [
+        "Owner to confirm running days and pickup / return times (not given on 2026-11-29)."
+      ],
+      "conflicts": [],
+      "family": false,
+      "flight": false,
+      "private_on_request": true,
+      "highlights": [
+        "VIP boat cruise",
+        "2 snorkelling stops",
+        "White Island visit"
+      ]
+    },
+    {
       "slug": "tiran-island-boat",
       "collection": "sea",
       "title": "Tiran Island by Boat",

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
+import { coreLocaleOptions } from '@stella/shared';
 import { getSite } from './api';
 import { siteOrigin } from './env';
 export async function metadataFor(
@@ -14,7 +15,10 @@ export async function metadataFor(
     locales = (await getSite(locale)).locales
       .filter((l) => l.indexable)
       .map((l) => l.code);
-  } catch {}
+  } catch {
+    // The API always marks core locales indexable. Auto locales need live approval.
+    locales = coreLocaleOptions.map((locale) => locale.code);
+  }
   const url = siteOrigin + '/' + locale + path;
   return {
     title: title ? title + ' | Stella Sharm Tours' : 'Stella Sharm Tours',

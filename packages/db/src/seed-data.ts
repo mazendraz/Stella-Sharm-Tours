@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { searchKeywordsSchema } from '@stella/shared/admin';
 import { createHash, randomBytes } from 'node:crypto';
 import { eq, and, gt, inArray, isNull } from 'drizzle-orm';
 import { z } from 'zod';
@@ -105,10 +106,43 @@ const businessSocial = [
 ];
 const featured = [
   'ras-mohammed-white-island-boat',
+  'ras-mohammed-bus',
   'quad-bike-safari',
-  'cairo-plane-1-day',
-  'glass-bottom-boat',
+  'red-canyon-three-pools',
+  'red-canyon-blue-hole',
+  'water-activities',
+  'private-speed-boat',
+  'sea-scope-submarine',
+  'dolphin-show',
+  'cairo-bus-gem',
+  'mount-sinai-st-catherine',
 ];
+const keywordFile = z.strictObject({
+  collections: z.record(z.string(), searchKeywordsSchema),
+  trips: z.record(z.string(), searchKeywordsSchema),
+});
+/**
+ * Applies data/search-keywords.json. Fills only empty columns, so keywords
+ * staff edited in the admin survive a seed rerun.
+ */
+export async function seedSearchKeywords(
+  db: Pick<Database, 'update'>,
+  file: URL,
+) {
+  const data = keywordFile.parse(JSON.parse(await readFile(file, 'utf8')));
+  for (const [slug, searchKeywords] of Object.entries(data.collections))
+    await db
+      .update(s.collections)
+      .set({ searchKeywords })
+      .where(
+        and(eq(s.collections.slug, slug), isNull(s.collections.searchKeywords)),
+      );
+  for (const [slug, searchKeywords] of Object.entries(data.trips))
+    await db
+      .update(s.trips)
+      .set({ searchKeywords })
+      .where(and(eq(s.trips.slug, slug), isNull(s.trips.searchKeywords)));
+}
 export async function seedCatalog(db: Database, options: Options) {
   const catalog = catalogSchema.parse(
     JSON.parse(await readFile(options.catalogPath, 'utf8')),
@@ -209,7 +243,10 @@ export async function seedCatalog(db: Database, options: Options) {
           ctaType: 'collection' as const,
           ctaTarget: c.id,
           ctaLabel: { en: 'See trips' },
-          sort: c.order,
+          // Owner decision (2026-11-28): "All of Egypt" is the first hero
+          // video, then Private, then the other collections in catalog order.
+          // Hero order stays independent of the collection order.
+          sort: c.id === 'all' ? 0 : c.order + 1,
           durationS: 6,
           status:
             row.coverMediaId ||
@@ -376,6 +413,10 @@ export async function seedCatalog(db: Database, options: Options) {
           })
           .onConflictDoNothing();
     }
+    await seedSearchKeywords(
+      db,
+      new URL('search-keywords.json', options.catalogPath),
+    );
     const privateCollection = catalog.collections.find(
       (c) => c.id === 'private',
     )!;
@@ -383,6 +424,7 @@ export async function seedCatalog(db: Database, options: Options) {
       contacts: {
         whatsapp_primary: '+201069012881',
         whatsapp_secondary: '+201008605904',
+        whatsapp_italian: '+393534862103',
         phone: businessContacts.phone,
         email: businessContacts.email,
       },
@@ -466,7 +508,10 @@ export async function seedCatalog(db: Database, options: Options) {
       ).map((row) => [row.key, row.value]),
     );
     const contacts = (current.get('contacts') ?? {}) as Record<string, unknown>;
-    if (!contacts.phone || !contacts.email)
+    // The Italian line (owner, 2026-11-29) is filled only if it was never
+    // set; a line staff cleared in the admin (null) stays cleared.
+    const hasItalian = 'whatsapp_italian' in contacts;
+    if (!contacts.phone || !contacts.email || !hasItalian)
       await db
         .update(s.settings)
         .set({
@@ -474,6 +519,9 @@ export async function seedCatalog(db: Database, options: Options) {
             ...contacts,
             phone: contacts.phone || businessContacts.phone,
             email: contacts.email || businessContacts.email,
+            whatsapp_italian: hasItalian
+              ? contacts.whatsapp_italian
+              : '+393534862103',
           },
         })
         .where(eq(s.settings.key, 'contacts'));

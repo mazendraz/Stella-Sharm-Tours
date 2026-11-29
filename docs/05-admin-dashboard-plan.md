@@ -55,7 +55,7 @@ Bottom tab bar (mobile) / left sidebar (desktop):
   4. Day plan — itinerary rows (time + text), reorder by drag.
   5. Included / Not included / Optional / Bring — chip lists, tap to add.
   6. Photos & video — pick from Media or upload from camera; set cover; reorder gallery; set focal point by tapping the photo.
-  7. SEO — optional overrides.
+  7. SEO — optional overrides, plus **Search keywords** (2026-11-26): words visitors might type to find the trip on the site search, one list per core language (follows the language bar) and "Other languages & spellings" for Arabic, transliterations and typos. Never shown on the site; saved with the SEO section.
 - **Language tabs EN · IT · ES · FR · DE · RU · TR** (horizontally scrollable). Desktop shows EN beside the selected translation; mobile shows one language at a time. Changed meaning requires all seven plus review acknowledgement; EN source and current-language inputs have explicit provenance/freshness labels. No core auto-translate/provider button is added under the standing owner rule. Extra languages retain the optional worker workflow in `docs/08-i18n-plan.md` §11.
 - "Preview" opens the real site page via a signed preview link.
 - Duplicate trip (for seasonal variants).
@@ -78,7 +78,7 @@ Bottom tab bar (mobile) / left sidebar (desktop):
 
 ### 3.5 Collections & Packages
 
-- Collections: name/headline/sub (language tabs), colour picker (preset swatches), cover, collection-page hero video, order, publish. (The home page hero is managed separately in **Hero videos**, §3.6.)
+- Collections: name/headline/sub (language tabs), colour picker (preset swatches), cover, collection-page hero video, order, publish, and a **Search keywords** section (same editor as trips). (The home page hero is managed separately in **Hero videos**, §3.6.)
 - Packages: pick trips (search + add), order them by day, set package price or leave as "sum of trips", publish. Shows the sum next to the package price so staff see the discount.
 
 ### 3.6 Homepage
@@ -94,7 +94,7 @@ The owner decides which videos play at the top of the home page and in which ord
 - **Add slide**: pick a video from Media (only `ready` videos with rights ≠ Unknown are selectable) or upload from the phone → pipeline (grade, vertical + horizontal, poster) → trim to ≤ 20 s and choose the poster frame. Then: link to a collection (pre-fills colour, texts and button) or write kicker/headline/sub line (language tabs), button target (collection / trip / package / My trip / WhatsApp / page), seconds on screen (3–20, default 6), show on (all / mobile / desktop), optional start/end date. Save as draft or Publish.
 - **Switch off** a slide without deleting it; **Delete** = archive (restorable).
 - **Preview**: phone-frame preview that plays the slides in order with the real timing; live preview pane on desktop.
-- Warnings (never block, except rights): video without rights → cannot publish; more than 10 live slides; no live slide (site falls back to a cover image); Private slide not in position 1 (hint: "Private tours are your priority — move it first?").
+- Warnings (never block, except rights): video without rights → cannot publish; more than 10 live slides; no live slide (site falls back to a cover image); Private slide not near the top (hint: "Private tours are your priority — move this slide first?"; the owner chose All of Egypt 1st and Private 2nd on 2026-11-28).
 - Every change → revision + audit log ("Mona moved _Desert_ from 3 to 1") + revalidate `site` (site updates within 60 s).
 
 #### Other blocks
@@ -109,7 +109,7 @@ WhatsApp numbers (primary for requests), phone, email, office address, hours, ma
 
 ### 3.8 Users & Activity
 
-- Invite by email (link valid 48 h), set role, force 2FA, disable user, see sessions and sign them out.
+- Invite by email (link valid 48 h), set role, disable user, see sessions and sign them out.
 - Activity log: filter by user/entity/date; each line readable ("Ahmed changed price of Tiran Island from €35 to €40").
 
 ### 3.9 Languages & translation queue
@@ -120,13 +120,13 @@ WhatsApp numbers (primary for requests), phone, email, office address, hours, ma
 
 ### 3.10 My account
 
-Change password, 2FA setup (QR + recovery codes), active sessions, request notifications, language (EN/IT/ES/FR/DE/RU/TR).
+Change password, active sessions, request notifications, language (EN/IT/ES/FR/DE/RU/TR).
 
 ## 4. Admin API (all under `/v1/admin`, cookie + CSRF + RBAC)
 
 ```
-POST   /auth/login            POST /auth/2fa/verify      POST /auth/logout
-POST   /auth/2fa/setup        POST /auth/2fa/enable      POST /auth/password/reset-request|reset
+POST   /auth/login            POST /auth/logout
+POST   /auth/password/reset-request|reset
 GET    /me                    GET  /me/sessions          DELETE /me/sessions/:id
 
 GET    /requests?status=&q=&page=        GET /requests/:id
@@ -164,7 +164,7 @@ POST   /preview-link {path}
 
 ## 6. Tasks
 
-- [x] M5.1 auth screens (login, 2FA, setup link, reset) + session handling
+- [x] M5.1 auth screens (login, setup link, reset) + session handling (2FA removed 2026-11-25)
 - [x] M5.2 shell: tab bar/sidebar, PWA manifest, offline banner, i18n
 - [x] M5.3 Requests list/detail/actions + WhatsApp reply template + push implementation (real delivery remains external acceptance)
 - [x] M5.4 Trips list + editor sections + preview link

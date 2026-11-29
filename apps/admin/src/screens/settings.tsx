@@ -29,6 +29,7 @@ type SettingsState = {
   contact: {
     whatsappPrimary: string;
     whatsappSecondary: string;
+    whatsappItalian: string;
     phone: string;
     email: string;
   };
@@ -54,6 +55,7 @@ export function SettingsScreen() {
       contact: {
         whatsappPrimary: String(c.whatsapp_primary ?? ''),
         whatsappSecondary: String(c.whatsapp_secondary ?? ''),
+        whatsappItalian: String(c.whatsapp_italian ?? ''),
         phone: String(c.phone ?? ''),
         email: String(c.email ?? ''),
       },
@@ -102,7 +104,8 @@ export function SettingsScreen() {
       contact: (v) =>
         !phoneRe.test(v.whatsappPrimary)
           ? t('phoneFormat')
-          : v.whatsappSecondary && !phoneRe.test(v.whatsappSecondary)
+          : (v.whatsappSecondary && !phoneRe.test(v.whatsappSecondary)) ||
+              (v.whatsappItalian && !phoneRe.test(v.whatsappItalian))
             ? t('phoneFormat')
             : v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)
               ? t('emailFormat')
@@ -128,6 +131,7 @@ export function SettingsScreen() {
           contacts: {
             whatsapp_primary: v.whatsappPrimary,
             whatsapp_secondary: v.whatsappSecondary || null,
+            whatsapp_italian: v.whatsappItalian || null,
             phone: v.phone.trim() || null,
             email: v.email.trim() || null,
           },
@@ -233,6 +237,28 @@ export function SettingsScreen() {
                             editor.set('contact', {
                               ...v.contact,
                               whatsappSecondary: e.target.value.replace(
+                                /\s/g,
+                                '',
+                              ),
+                            })
+                          }
+                        />
+                      )}
+                    </FormField>
+                    <FormField
+                      label={t('whatsappItalian')}
+                      hint={t('whatsappItalianHint')}
+                    >
+                      {(p) => (
+                        <input
+                          {...p}
+                          type="tel"
+                          inputMode="tel"
+                          value={v.contact.whatsappItalian}
+                          onChange={(e) =>
+                            editor.set('contact', {
+                              ...v.contact,
+                              whatsappItalian: e.target.value.replace(
                                 /\s/g,
                                 '',
                               ),

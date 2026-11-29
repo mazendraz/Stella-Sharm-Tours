@@ -716,6 +716,8 @@ export function createMediaImporter(
     'hero-history-v.mp4',
     // 6-second phone hero cut from the client's canyon + quad clips.
     'hero6-desert-v.mp4',
+    // Elite VIP Cruise boat video sent by the owner (2026-11-29), end card cut.
+    'elite-vip-cruise-v.mp4',
   ]);
   return async (path: string, alt: Localized) => {
     const journey = /^assets\/journeys\/[a-z0-9-]+\.(?:mp4|jpg)$/.test(path)

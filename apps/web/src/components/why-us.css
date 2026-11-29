@@ -1,0 +1,684 @@
+.why-quote-list,
+.why-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+/* Reviews (owner feedback 2026-11-29): light, warm cards instead of navy;
+   a Google summary card with a clear button; the rail ends on an invitation
+   to keep reading on Google. */
+.why-rating-card {
+  display: grid;
+  gap: 16px;
+  padding: 20px 18px;
+  margin-block-end: 18px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 10px 30px #1b17120f;
+}
+.why-rating {
+  display: grid;
+  gap: 4px;
+}
+.why-rating-kicker {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.why-rating-score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.why-rating-score strong {
+  font-family: var(--font-display), serif;
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+}
+.why-rating-score .why-stars {
+  font-size: 24px;
+  letter-spacing: 3px;
+}
+.why-rating-count {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+.why-all {
+  inline-size: 100%;
+}
+.why-stars {
+  color: var(--gold);
+  font-size: 16px;
+  letter-spacing: 2px;
+  line-height: 1;
+}
+.why-rail {
+  position: relative;
+  margin-block-end: 28px;
+}
+.why-rail-nav {
+  display: none;
+}
+.why-quotes {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  margin-inline: -22px;
+  padding-inline: 22px;
+  /* Cards snap to the page edge, not the scroller edge. */
+  scroll-padding-inline: 22px;
+  padding-block: 6px 18px;
+  scrollbar-width: none;
+}
+.why-quotes::-webkit-scrollbar {
+  display: none;
+}
+.why-quotes:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.why-quote-list {
+  grid-auto-flow: column;
+  /* The next card peeks in, so phones see there is more to swipe. */
+  grid-auto-columns: min(300px, calc(100vw - 72px));
+  gap: 12px;
+}
+.why-quote-list > li,
+.why-grid > li {
+  display: flex;
+}
+.why-quote-list > li {
+  scroll-snap-align: start;
+}
+.why-quote-list > li > *,
+.why-grid > li > * {
+  flex: 1;
+}
+.why-quote {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 20px 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 8px 24px #1b17120d;
+}
+/* Big warm quotation mark, decorative only. */
+.why-quote::after {
+  content: '\201D';
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 16px;
+  font-family: var(--font-display), serif;
+  font-size: 72px;
+  line-height: 1;
+  color: #e0a84a40;
+  pointer-events: none;
+}
+.why-quote blockquote {
+  margin: 0;
+  flex: 1;
+}
+.why-quote blockquote p {
+  margin: 0;
+  font-family: var(--font-display), serif;
+  font-size: 17px;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.why-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+  padding-inline-end: 36px;
+}
+.why-author > span:last-child {
+  display: grid;
+  min-inline-size: 0;
+}
+.why-author strong {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.why-author small {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.why-avatar {
+  inline-size: 40px;
+  block-size: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #f3d49c, var(--gold));
+  color: var(--ink);
+  font-weight: 750;
+  font-size: 16px;
+}
+.why-more {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px 20px;
+  border-radius: 24px;
+  background: linear-gradient(150deg, #f6dfae, var(--gold));
+  color: var(--ink);
+}
+.why-more .why-stars {
+  color: var(--ink);
+}
+.why-more h3 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+.why-more p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.why-more .button {
+  margin-block-start: 6px;
+}
+.why-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.why-card {
+  padding: 18px 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+.why-icon {
+  inline-size: 40px;
+  block-size: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--desert);
+  margin-block-end: 14px;
+}
+.why-card h3 {
+  font-size: 15px;
+  line-height: 1.3;
+  margin: 0 0 6px;
+}
+.why-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+@media (min-width: 768px) {
+  .why-rating-card {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 24px;
+    padding: 26px 30px;
+    border-radius: 28px;
+  }
+  .why-rating-score strong {
+    font-size: 56px;
+  }
+  .why-all {
+    inline-size: auto;
+  }
+  /* Arrows sit above the rail, at the inline end. */
+  .why-rail {
+    padding-block-start: 60px;
+  }
+  .why-rail-nav {
+    display: flex;
+    gap: 8px;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+  }
+  .why-rail-nav .icon-button {
+    inline-size: 48px;
+    block-size: 48px;
+    background: var(--card);
+    color: var(--ink);
+    border: 1.5px solid var(--line-strong);
+    box-shadow: 0 4px 14px #1b171214;
+  }
+  .why-rail-nav .icon-button:hover:not(:disabled) {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .why-rail-nav .icon-button:disabled {
+    opacity: 0.35;
+    cursor: default;
+    box-shadow: none;
+  }
+  .why-rail-nav .icon-button:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .why-quotes {
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+  .why-quote-list {
+    grid-auto-columns: 340px;
+    gap: 16px;
+  }
+  .why-quote {
+    padding: 26px 24px 26px;
+    border-radius: 28px;
+  }
+  .why-quote blockquote p {
+    font-size: 18px;
+  }
+  .why-more {
+    padding: 30px 28px;
+    border-radius: 28px;
+  }
+  .why-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .why-card {
+    padding: 26px 22px 24px;
+    border-radius: 24px;
+  }
+  .why-icon {
+    inline-size: 48px;
+    block-size: 48px;
+    margin-block-end: 18px;
+  }
+  .why-card h3 {
+    font-size: 17px;
+  }
+  .why-card p {
+    font-size: 14px;
+  }
+}
+
+/* "Why choose Stella?" trust blocks (owner request, 2026-11-29): the
+   Ministry of Tourism licence card, eight numbered reasons, the fleet photo
+   rail, a full-screen photo viewer and the closing promise. */
+.licence-card {
+  display: grid;
+  gap: 22px;
+  padding: 22px 18px;
+  margin-block-end: 18px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, #f6dfae66, transparent 60%),
+    var(--card);
+  box-shadow: 0 14px 40px #1b171214;
+}
+.licence-copy {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.licence-copy h3 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+.licence-copy > p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.licence-seal {
+  inline-size: 52px;
+  block-size: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #f3d49c, var(--gold));
+  color: var(--ink);
+  box-shadow: 0 6px 16px #e0a84a55;
+}
+.licence-kicker {
+  margin: 4px 0 0;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--desert);
+}
+.licence-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+.licence-facts > div {
+  padding: 10px 10px 12px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.licence-facts dt {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+.licence-facts dd {
+  margin: 4px 0 0;
+  font-family: var(--font-display), serif;
+  font-size: 20px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.licence-pdf {
+  justify-self: start;
+  gap: 8px;
+  margin-block-start: 6px;
+}
+/* The two licence pages sit like documents on a desk. */
+.licence-pages {
+  list-style: none;
+  margin: 0;
+  padding: 8px 6px 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.licence-page,
+.fleet-thumb {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  font: inherit;
+}
+.licence-page {
+  border-radius: 10px;
+  background: #fff;
+  padding: 6px;
+  box-shadow:
+    0 1px 0 var(--line),
+    0 14px 30px #1b171222;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.licence-pages > li:first-child .licence-page {
+  transform: rotate(-2deg);
+}
+.licence-pages > li:last-child .licence-page {
+  transform: rotate(2deg);
+}
+.licence-page img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1406 / 1988;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.licence-pages > li .licence-page:hover,
+.licence-pages > li .licence-page:focus-visible {
+  transform: rotate(0) translateY(-4px);
+  box-shadow:
+    0 1px 0 var(--line),
+    0 20px 40px #1b171230;
+}
+.licence-page:focus-visible,
+.fleet-thumb:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.gallery-zoom {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-end: 12px;
+  inline-size: 34px;
+  block-size: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffffe6;
+  color: var(--ink);
+  box-shadow: 0 4px 12px #1b171226;
+}
+.why-trusted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+  color: var(--ink);
+}
+.why-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 14px;
+}
+.why-card-top .why-icon {
+  margin-block-end: 0;
+}
+.why-number {
+  font-family: var(--font-display), serif;
+  font-size: 22px;
+  line-height: 1;
+  color: #e0a84a99;
+}
+/* Fleet */
+.fleet-block {
+  margin-block: 44px 28px;
+}
+.fleet-title {
+  margin: 0;
+  font-size: clamp(24px, 4vw, 34px);
+  line-height: 1.15;
+}
+.fleet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(250px, calc(100vw - 110px));
+  gap: 12px;
+}
+.fleet-list > li {
+  scroll-snap-align: start;
+}
+.fleet-thumb {
+  overflow: hidden;
+  border-radius: 22px;
+  aspect-ratio: 4 / 5;
+  background: var(--paper-2);
+  box-shadow: 0 10px 26px #1b17121a;
+}
+.fleet-thumb img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.fleet-thumb:hover img {
+  transform: scale(1.04);
+}
+/* Full-screen photo viewer */
+.gallery-dialog {
+  inline-size: 100vw;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 64px 12px 92px;
+  border: 0;
+  background: #120f0cf2;
+  color: #fff;
+}
+.gallery-dialog[open] {
+  display: grid;
+  place-items: center;
+  animation: gallery-in 0.22s ease;
+}
+.gallery-dialog::backdrop {
+  background: #120f0cb3;
+}
+.gallery-dialog > img {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  inline-size: auto;
+  block-size: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px #0008;
+}
+.gallery-close {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+}
+.gallery-bar {
+  position: absolute;
+  inset-block-end: 20px;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.gallery-bar p {
+  margin: 0;
+  min-inline-size: 60px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.gallery-dialog .icon-button {
+  inline-size: 48px;
+  block-size: 48px;
+  background: #ffffff1f;
+  color: #fff;
+  border: 1.5px solid #ffffff59;
+}
+.gallery-dialog .icon-button:hover {
+  background: #fff;
+  color: var(--ink);
+}
+.gallery-dialog .icon-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+@keyframes gallery-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Closing promise */
+.why-closing {
+  margin-block-start: 28px;
+  padding: 30px 22px;
+  border-radius: 28px;
+  background: linear-gradient(150deg, #f6dfae, var(--gold));
+  color: var(--ink);
+  text-align: center;
+}
+.why-closing p {
+  margin: 0 auto;
+  max-inline-size: 560px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.why-closing .why-closing-brand {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-block-end: 10px;
+}
+.why-closing .why-closing-title {
+  font-family: var(--font-display), serif;
+  font-size: clamp(26px, 4.5vw, 38px);
+  line-height: 1.15;
+  margin-block-end: 10px;
+}
+.why-us-contact {
+  margin-block-start: 60px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .licence-page,
+  .fleet-thumb img {
+    transition: none;
+  }
+  .licence-pages > li .licence-page,
+  .licence-pages > li .licence-page:hover {
+    transform: none;
+  }
+  .fleet-thumb:hover img {
+    transform: none;
+  }
+  .gallery-dialog[open] {
+    animation: none;
+  }
+}
+@media (min-width: 768px) {
+  .licence-card {
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    gap: 36px;
+    padding: 34px 36px;
+    border-radius: 32px;
+  }
+  .licence-copy h3 {
+    font-size: 30px;
+  }
+  .licence-facts dd {
+    font-size: 24px;
+  }
+  .why-trusted {
+    font-size: 15px;
+  }
+  .fleet-list {
+    grid-auto-columns: 280px;
+    gap: 16px;
+  }
+  .why-closing {
+    padding: 44px 40px;
+    border-radius: 32px;
+  }
+  .gallery-dialog {
+    padding: 72px 96px 96px;
+  }
+}

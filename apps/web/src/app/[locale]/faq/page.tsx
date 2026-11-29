@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
-import { getFaq } from '@/lib/api';
+import Link from 'next/link';
+import { getFaq, getSavedTrips } from '@/lib/api';
 import { Content } from '@/components/text';
 import { Markdown } from '@/components/markdown';
 import { metadataFor } from '@/lib/seo';
@@ -11,7 +12,7 @@ export async function generateMetadata({
 }) {
   const { locale } = await params,
     t = await getTranslations();
-  return metadataFor(locale, '/faq', t('faq'));
+  return metadataFor(locale, '/faq', t('faq'), t('faqSeoDescription'));
 }
 export default async function FaqPage({
   params,
@@ -20,12 +21,25 @@ export default async function FaqPage({
 }) {
   const { locale } = await params,
     t = await getTranslations();
-  let items;
+  let items, options;
   try {
-    items = await getFaq(locale);
+    [items, options] = await Promise.all([
+      getFaq(locale),
+      getSavedTrips(
+        [
+          'ras-mohammed-bus',
+          'ras-mohammed-private-car',
+          'ras-mohammed-white-island-boat',
+        ],
+        locale,
+      ).catch(() => []),
+    ]);
   } catch {
     return <Unavailable />;
   }
+  const trips = options.flatMap((option) =>
+    option.status === 'available' ? [option.trip] : [],
+  );
   return (
     <main id="main" className="wrap content-page">
       <p className="kicker">Stella Sharm Tours</p>
@@ -41,8 +55,33 @@ export default async function FaqPage({
             </div>
           </details>
         ))
-      ) : (
+      ) : trips.length < 2 ? (
         <p>{t('contentPending')}</p>
+      ) : null}
+      {trips.length >= 2 && (
+        <details className="faq-item">
+          <summary>{t('compareRasMohammed')}</summary>
+          <ul>
+            {trips.map((trip) => (
+              <li key={trip.slug}>
+                <Link href={'/' + locale + '/t/' + trip.slug}>
+                  <Content value={trip.title} />
+                </Link>
+                {trip.duration_label && (
+                  <>
+                    {' '}
+                    · <Content value={trip.duration_label} />
+                  </>
+                )}
+                {trip.summary && (
+                  <p>
+                    <Content value={trip.summary} />
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
     </main>
   );

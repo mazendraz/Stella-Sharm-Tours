@@ -16,6 +16,8 @@ import {
   storedScheduleNotice,
 } from '@stella/shared/i18n/booking-messages';
 import { isCoreLocale } from '@stella/shared';
+import { whatsappNumberFor } from '@stella/shared/whatsapp';
+import { displayCurrencyFor } from '@stella/shared/display-currency';
 import { bookingGuests } from '@stella/shared/i18n/guests';
 import { calculateBookingQuote } from './booking-quote';
 import { consume } from './rate';
@@ -159,11 +161,19 @@ function persistRequest(
         return !trip.runDays.includes(date.getUTCDay());
       });
       const contacts = settings.contacts as
-        { whatsapp_primary?: string } | undefined;
-      if (
-        !contacts?.whatsapp_primary ||
-        !/^\+[1-9]\d{6,14}$/.test(contacts.whatsapp_primary)
-      )
+        | {
+            whatsapp_primary?: string;
+            whatsapp_secondary?: string | null;
+            whatsapp_italian?: string | null;
+          }
+        | undefined;
+      // IT requests go to the Italian line, RU/TR to the second line, when set.
+      const routed = whatsappNumberFor(b.locale, contacts);
+      const whatsappNumber =
+        routed && /^\+[1-9]\d{6,14}$/.test(routed)
+          ? routed
+          : contacts?.whatsapp_primary;
+      if (!whatsappNumber || !/^\+[1-9]\d{6,14}$/.test(whatsappNumber))
         fail(503, 'CONTACT_UNAVAILABLE');
       const prefix: Record<string, string> = {
         en: 'Booking request',
@@ -232,6 +242,13 @@ function persistRequest(
               .filter(Boolean)
               .join('\n') || null,
           estimateEur: estimate === null ? null : String(estimate),
+          // English pages follow the visitor's region (£, $ or €), so the
+          // client says which one it showed. Every other language has a fixed
+          // currency (RU/TR $, the rest €) that the client cannot change.
+          currency:
+            b.locale.split('-')[0] === 'en'
+              ? (b.currency ?? 'EUR')
+              : displayCurrencyFor(b.locale, null),
           ipHash,
           userAgent: userAgent.slice(0, 300),
           internalNote: scheduleReview ? storedScheduleNotice : null,
@@ -259,7 +276,7 @@ function persistRequest(
         estimate_eur: estimate,
         whatsapp_url:
           'https://wa.me/' +
-          contacts.whatsapp_primary.replace(/\D/g, '') +
+          whatsappNumber.replace(/\D/g, '') +
           '?text=' +
           encodeURIComponent(message),
         message,

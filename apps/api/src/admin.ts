@@ -554,6 +554,7 @@ export function registerAdmin(
     email: s.bookingRequests.email,
     notes: s.bookingRequests.notes,
     estimateEur: s.bookingRequests.estimateEur,
+    currency: s.bookingRequests.currency,
     status: s.bookingRequests.status,
     assignedTo: s.bookingRequests.assignedTo,
     internalNote: s.bookingRequests.internalNote,
@@ -2067,6 +2068,12 @@ export function registerAdmin(
         .string()
         .regex(/^\+[1-9]\d{6,14}$/)
         .nullable(),
+      // Italian visitors' line (owner, 2026-11-29); empty = second line.
+      whatsapp_italian: z
+        .string()
+        .regex(/^\+[1-9]\d{6,14}$/)
+        .nullable()
+        .optional(),
       phone: z.string().max(40).nullable(),
       email: z.email().nullable(),
     });
@@ -2095,12 +2102,25 @@ export function registerAdmin(
     });
     const b = await parse(c, schema);
     await db.transaction(async (tx) => {
-      for (const [key, value] of Object.entries(b)) {
+      for (const [key, sent] of Object.entries(b)) {
         const [before] = await tx
           .select()
           .from(s.settings)
           .where(eq(s.settings.key, key))
           .for('update');
+        // A client that does not know the Italian line yet must not wipe it.
+        const value =
+          key === 'contacts' &&
+          sent &&
+          typeof sent === 'object' &&
+          !('whatsapp_italian' in sent)
+            ? {
+                ...sent,
+                whatsapp_italian:
+                  (before?.value as { whatsapp_italian?: string | null })
+                    ?.whatsapp_italian ?? null,
+              }
+            : sent;
         await tx
           .insert(s.settings)
           .values({
