@@ -5,6 +5,7 @@
  *
  * - English pages follow the device's region from `Accept-Language`:
  *   en-GB → GBP, en-US → USD, any other English → EUR.
+ * - Russian and Turkish pages show USD (owner, 2026-11-29).
  * - Every other language (core and machine-translated) shows EUR.
  *
  * A booking request stores the currency the customer saw, so staff quote the
@@ -17,6 +18,9 @@ export const isDisplayCurrency = (value: unknown): value is DisplayCurrency =>
   typeof value === 'string' &&
   (displayCurrencies as readonly string[]).includes(value);
 
+/** Languages whose visitors see dollars whatever their region. */
+const usdLanguages = new Set(['ru', 'tr']);
+
 const englishRegions: Record<string, DisplayCurrency> = {
   GB: 'GBP',
   UK: 'GBP',
@@ -27,7 +31,9 @@ export function displayCurrencyFor(
   locale: string,
   acceptLanguage: string | null | undefined,
 ): DisplayCurrency {
-  if (locale.toLowerCase().split('-')[0] !== 'en') return 'EUR';
+  const language = locale.toLowerCase().split('-')[0] ?? '';
+  if (usdLanguages.has(language)) return 'USD';
+  if (language !== 'en') return 'EUR';
   // The visitor's most preferred English variant decides (q-values honoured).
   const english = (acceptLanguage ?? '')
     .slice(0, 1000)

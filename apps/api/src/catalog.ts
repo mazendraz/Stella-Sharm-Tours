@@ -481,6 +481,7 @@ export async function loadCatalog(
     contacts: {
       whatsapp_primary: contacts.whatsapp_primary ?? null,
       whatsapp_secondary: contacts.whatsapp_secondary ?? null,
+      whatsapp_italian: contacts.whatsapp_italian ?? null,
       phone: contacts.phone ?? null,
       email: contacts.email ?? null,
     },

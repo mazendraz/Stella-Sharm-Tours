@@ -23,8 +23,14 @@ describe('displayCurrencyFor', () => {
     expect(displayCurrencyFor('en', 'en-US;q=0,en-GB;q=0.4')).toBe('GBP');
   });
 
+  it('shows dollars on Russian and Turkish pages', () => {
+    for (const locale of ['ru', 'tr', 'RU', 'tr-TR'])
+      for (const accept of [null, 'en-GB,en-US', 'ru-RU', 'tr-TR'])
+        expect(displayCurrencyFor(locale, accept)).toBe('USD');
+  });
+
   it('shows euros on every other language', () => {
-    for (const locale of ['it', 'es', 'fr', 'de', 'ru', 'tr', 'ar', 'pl'])
+    for (const locale of ['it', 'es', 'fr', 'de', 'ar', 'pl'])
       expect(displayCurrencyFor(locale, 'en-GB,en-US')).toBe('EUR');
   });
 });

@@ -17,6 +17,7 @@ import {
 } from '@stella/shared/i18n/booking-messages';
 import { isCoreLocale } from '@stella/shared';
 import { whatsappNumberFor } from '@stella/shared/whatsapp';
+import { displayCurrencyFor } from '@stella/shared/display-currency';
 import { bookingGuests } from '@stella/shared/i18n/guests';
 import { calculateBookingQuote } from './booking-quote';
 import { consume } from './rate';
@@ -160,9 +161,13 @@ function persistRequest(
         return !trip.runDays.includes(date.getUTCDay());
       });
       const contacts = settings.contacts as
-        | { whatsapp_primary?: string; whatsapp_secondary?: string | null }
+        | {
+            whatsapp_primary?: string;
+            whatsapp_secondary?: string | null;
+            whatsapp_italian?: string | null;
+          }
         | undefined;
-      // IT/RU/TR requests go to the second line when it is set (owner, 2026-11-26).
+      // IT requests go to the Italian line, RU/TR to the second line, when set.
       const routed = whatsappNumberFor(b.locale, contacts);
       const whatsappNumber =
         routed && /^\+[1-9]\d{6,14}$/.test(routed)
@@ -237,9 +242,13 @@ function persistRequest(
               .filter(Boolean)
               .join('\n') || null,
           estimateEur: estimate === null ? null : String(estimate),
-          // Only English pages show £ or $; anything else is stored as EUR.
+          // English pages follow the visitor's region (£, $ or €), so the
+          // client says which one it showed. Every other language has a fixed
+          // currency (RU/TR $, the rest €) that the client cannot change.
           currency:
-            b.currency && b.locale.split('-')[0] === 'en' ? b.currency : 'EUR',
+            b.locale.split('-')[0] === 'en'
+              ? (b.currency ?? 'EUR')
+              : displayCurrencyFor(b.locale, null),
           ipHash,
           userAgent: userAgent.slice(0, 300),
           internalNote: scheduleReview ? storedScheduleNotice : null,
@@ -283,4 +292,63 @@ function persistRequest(
     },
     { isolationLevel: 'repeatable read' },
   );
+}
+
+/**
+ * Status key for one request (owner, 2026-11-29: guests see their request and
+ * its status in My trip). It is an HMAC of the reference, so nothing new is
+ * stored; it is returned once with the confirmation and kept on the guest's
+ * device. Without it a reference alone reveals nothing.
+ */
+export function requestStatusToken(cfg: Config, ref: string) {
+  return createHmac('sha256', cfg.SESSION_SECRET)
+    .update('request-status:v1:' + ref)
+    .digest('base64url');
+}
+
+/** What a guest may see; spam stays "received" so it is never revealed. */
+const customerStatus = {
+  new: 'received',
+  contacted: 'in_progress',
+  confirmed: 'confirmed',
+  completed: 'completed',
+  cancelled: 'cancelled',
+  spam: 'received',
+} as const;
+export type CustomerRequestStatus =
+  (typeof customerStatus)[keyof typeof customerStatus];
+
+export async function requestStatus(
+  db: Database,
+  cfg: Config,
+  body: unknown,
+  ip: string,
+): Promise<{ ref: string; status: CustomerRequestStatus }> {
+  const ipHash = hashPrivate(ip, cfg.IP_HASH_SALT);
+  if (!(await consume(db, 'request-status-ip:' + ipHash, 60, 60)))
+    fail(429, 'RATE_LIMITED');
+  const input = (body ?? {}) as { ref?: unknown; token?: unknown };
+  const ref = typeof input.ref === 'string' ? input.ref : '';
+  const token = typeof input.token === 'string' ? input.token : '';
+  if (
+    !/^STL-[A-Z0-9]{3,30}$/.test(ref) ||
+    !/^[A-Za-z0-9_-]{43}$/.test(token) ||
+    Object.keys(input).some((key) => key !== 'ref' && key !== 'token')
+  )
+    fail(422, 'INVALID_REQUEST');
+  const expected = Buffer.from(requestStatusToken(cfg, ref));
+  const given = Buffer.from(token);
+  // A wrong key and an unknown reference answer the same way.
+  if (expected.length !== given.length || !timingSafeEqual(expected, given))
+    fail(404, 'NOT_FOUND');
+  const [row] = await db
+    .select({
+      status: s.bookingRequests.status,
+      anonymizedAt: s.bookingRequests.anonymizedAt,
+    })
+    .from(s.bookingRequests)
+    .where(eq(s.bookingRequests.ref, ref))
+    .limit(1);
+  if (!row || row.anonymizedAt) fail(404, 'NOT_FOUND');
+  return { ref, status: customerStatus[row.status] };
 }

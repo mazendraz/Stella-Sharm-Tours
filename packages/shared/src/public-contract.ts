@@ -145,6 +145,7 @@ export const siteSchema = z.object({
   contacts: z.object({
     whatsapp_primary: z.string().nullable(),
     whatsapp_secondary: z.string().nullable(),
+    whatsapp_italian: z.string().nullable(),
     phone: z.string().nullable(),
     email: z.string().nullable(),
   }),

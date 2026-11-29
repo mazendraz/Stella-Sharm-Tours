@@ -360,10 +360,10 @@ export function Shell({
                           href={isMapLink(s.label) ? officeMap.url : s.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={s.label}
-                          title={s.label}
                         >
-                          <SocialIcon label={s.label} size={20} />
+                          <SocialIcon label={s.label} size={19} />
+                          <span>{s.label}</span>
+                          <span className="sr-only">{t('whyNewTab')}</span>
                         </a>
                       </li>
                     ))}

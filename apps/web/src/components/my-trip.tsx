@@ -20,6 +20,7 @@ import { Media } from './media';
 import { money } from '@/lib/links';
 import { useTripReorder } from './trip-reorder';
 import { useCurrency } from './currency';
+import { SentRequests } from './sent-requests';
 export function MyTrip({ overlay = false }: { overlay?: boolean }) {
   const currency = useCurrency();
   const Root = overlay ? 'div' : 'main';
@@ -29,7 +30,6 @@ export function MyTrip({ overlay = false }: { overlay?: boolean }) {
     order = useTripStore((s) => s.order),
     cache = useTripStore((s) => s.cache),
     ready = useTripStore((s) => s.ready),
-    lastRequest = useTripStore((s) => s.lastRequest),
     rest = useTripStore((s) => s.rest),
     lookup = useTripStore((s) => s.lookup),
     attempt = useTripStore((s) => s.lookupAttempt),
@@ -96,6 +96,8 @@ export function MyTrip({ overlay = false }: { overlay?: boolean }) {
     <Root className="wrap builder" id={overlay ? undefined : 'main'}>
       <p className="kicker">{t('myTrip')}</p>
       <h1>{t(ids.length ? 'build' : 'emptyTrip')}</h1>
+      {/* Requests sent from this device, with their status. */}
+      {ready && <SentRequests />}
       {!ready ? (
         <SkeletonGroup label={t('myTripLoading')} className="day-list">
           <DayCardSkeleton />
@@ -104,16 +106,6 @@ export function MyTrip({ overlay = false }: { overlay?: boolean }) {
         </SkeletonGroup>
       ) : !ids.length ? (
         <>
-          {lastRequest && (
-            <p>
-              <Link
-                className="text-link"
-                href={'/' + locale + '/request/done/' + lastRequest}
-              >
-                {t('requestSentShortcut')} <bdi>{lastRequest}</bdi>
-              </Link>
-            </p>
-          )}
           <p>{t('emptyTripSub')}</p>
           <Link className="button ink" href={'/' + locale + '#journeys'}>
             {t('journeys')}

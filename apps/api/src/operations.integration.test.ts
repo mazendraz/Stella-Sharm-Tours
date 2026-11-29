@@ -68,7 +68,13 @@ describe('actual PostgreSQL backup and staging scrub', () => {
       const { rows } = await staging.pool.query(
         `select (select count(*) from trips)::int as trips, (select count(*) from content_translations)::int as translations, (select count(*) from admin_users)+(select count(*) from booking_requests)+(select count(*) from booking_request_receipts)+(select count(*) from sessions)+(select count(*) from auth_tokens)+(select count(*) from admin_devices)+(select count(*) from outbox) as private_rows`,
       );
-      expect(rows[0].trips).toBe(42);
+      // Every seeded trip and package survives the scrub (packages are trips).
+      const catalog = JSON.parse(
+        await readFile(resolve('data/catalog.json'), 'utf8'),
+      ) as { trips: unknown[]; packages: unknown[] };
+      expect(rows[0].trips).toBe(
+        catalog.trips.length + catalog.packages.length,
+      );
       expect(rows[0].translations).toBeGreaterThan(1000);
       expect(Number(rows[0].private_rows)).toBe(0);
       expect(

@@ -7767,13 +7767,31 @@
     "WhatsApp (ikinci hat, isteğe bağlı)"
   ],
   "whatsappSecondHint": [
-    "Used instead of the main line for Italian, Russian and Turkish visitors, and shown on the Contact page. Leave empty to use the main line for everyone.",
-    "Usato al posto del numero principale per i visitatori italiani, russi e turchi e mostrato nella pagina Contatti. Lascia vuoto per usare il numero principale per tutti.",
-    "Se usa en lugar de la línea principal para visitantes en italiano, ruso y turco, y se muestra en la página de contacto. Déjalo vacío para usar la línea principal con todos.",
-    "Utilisé à la place de la ligne principale pour les visiteurs en italien, russe et turc, et affiché sur la page Contact. Laissez vide pour utiliser la ligne principale pour tous.",
-    "Ersetzt die Hauptnummer für Besucher auf Italienisch, Russisch und Türkisch und wird auf der Kontaktseite gezeigt. Leer lassen, um für alle die Hauptnummer zu nutzen.",
-    "Заменяет основной номер для посетителей на итальянском, русском и турецком и показывается на странице «Контакты». Оставьте пустым, чтобы всем показывался основной номер.",
-    "İtalyanca, Rusça ve Türkçe ziyaretçiler için ana hattın yerine kullanılır ve İletişim sayfasında gösterilir. Herkes için ana hattı kullanmak üzere boş bırakın."
+    "Used instead of the main line for Russian and Turkish visitors (and Italian ones when the Italian line is empty), and shown on the Contact page. Leave empty to use the main line.",
+    "Usato al posto del numero principale per i visitatori russi e turchi (e italiani se la linea italiana è vuota) e mostrato nella pagina Contatti. Lascia vuoto per usare il numero principale.",
+    "Se usa en lugar de la línea principal para visitantes en ruso y turco (y en italiano si la línea italiana está vacía), y se muestra en la página de contacto. Déjalo vacío para usar la línea principal.",
+    "Utilisé à la place de la ligne principale pour les visiteurs en russe et en turc (et en italien si la ligne italienne est vide), et affiché sur la page Contact. Laissez vide pour utiliser la ligne principale.",
+    "Ersetzt die Hauptnummer für Besucher auf Russisch und Türkisch (und auf Italienisch, wenn die italienische Nummer leer ist) und wird auf der Kontaktseite gezeigt. Leer lassen, um die Hauptnummer zu nutzen.",
+    "Заменяет основной номер для посетителей на русском и турецком (и на итальянском, если итальянский номер не указан) и показывается на странице «Контакты». Оставьте пустым, чтобы использовать основной номер.",
+    "Rusça ve Türkçe ziyaretçiler için (İtalyanca hat boşsa İtalyanca ziyaretçiler için de) ana hattın yerine kullanılır ve İletişim sayfasında gösterilir. Ana hattı kullanmak için boş bırakın."
+  ],
+  "whatsappItalian": [
+    "WhatsApp (Italian line, optional)",
+    "WhatsApp (linea italiana, facoltativo)",
+    "WhatsApp (línea italiana, opcional)",
+    "WhatsApp (ligne italienne, facultatif)",
+    "WhatsApp (italienische Nummer, optional)",
+    "WhatsApp (итальянский номер, необязательно)",
+    "WhatsApp (İtalyanca hat, isteğe bağlı)"
+  ],
+  "whatsappItalianHint": [
+    "Used for Italian visitors: “Message us” buttons, booking confirmations and the Contact page in Italian. Leave empty to use the second line (or the main line). Include the country code, e.g. +39…",
+    "Usato per i visitatori italiani: pulsanti “Scrivici”, conferme di prenotazione e pagina Contatti in italiano. Lascia vuoto per usare la seconda linea (o il numero principale). Includi il prefisso internazionale, es. +39…",
+    "Se usa para visitantes en italiano: botones “Escríbenos”, confirmaciones de reserva y la página de contacto en italiano. Déjalo vacío para usar la segunda línea (o la principal). Incluye el prefijo del país, p. ej. +39…",
+    "Utilisé pour les visiteurs en italien : boutons « Écrivez-nous », confirmations de réservation et page Contact en italien. Laissez vide pour utiliser la deuxième ligne (ou la ligne principale). Indiquez l’indicatif du pays, p. ex. +39…",
+    "Für Besucher auf Italienisch: „Schreiben Sie uns“-Buttons, Buchungsbestätigungen und die Kontaktseite auf Italienisch. Leer lassen, um die zweite Nummer (oder die Hauptnummer) zu nutzen. Mit Ländervorwahl, z. B. +39…",
+    "Для посетителей на итальянском: кнопки «Напишите нам», подтверждения бронирования и страница «Контакты» на итальянском. Оставьте пустым, чтобы использовать второй номер (или основной). Укажите код страны, например +39…",
+    "İtalyanca ziyaretçiler için kullanılır: “Bize yazın” düğmeleri, rezervasyon onayları ve İtalyanca İletişim sayfası. İkinci hattı (veya ana hattı) kullanmak için boş bırakın. Ülke kodunu ekleyin, ör. +39…"
   ],
   "phoneFormat": [
     "Use the international format, e.g. +201234567890.",
