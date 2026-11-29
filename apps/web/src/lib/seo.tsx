@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
+import { coreLocaleOptions } from '@stella/shared';
 import { getSite } from './api';
 import { siteOrigin } from './env';
 
@@ -37,7 +38,8 @@ export async function indexableLocales(locale: string): Promise<string[]> {
       .filter((l) => l.indexable)
       .map((l) => l.code);
   } catch {
-    return [];
+    // Core languages are always indexable. Auto locales require live settings.
+    return coreLocaleOptions.map(({ code }) => code);
   }
 }
 
