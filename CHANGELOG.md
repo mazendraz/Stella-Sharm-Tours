@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Release check reads the SEO JSON-LD** (2026-11-29) — trip pages now put `TouristTrip` inside an `@graph`; the post-deploy website/API consistency check only read a top-level `TouristTrip`, reported "no trip structured data" for every trip and rolled the first production deploy back. It now finds the trip node in either shape.
+
 - **Release deploy fixes** (2026-11-29) — deploys run as the `deploy` account (UID 1001) while Caddy runs as UID 1000, so `infra/deploy.sh` now makes each proxy snapshot world-readable (it holds no secrets) instead of relying on root `chown`; before this, a Caddy restart could not read its own Caddyfile. The production gateway now routes the four `staging*` hostnames to the authenticated staging gateway, so staging is reachable over HTTPS.
 
 - **Hero order: All of Egypt first** (owner decision, 2026-11-28) — the seed now makes "All of Egypt. One trip." the first hero video, then Private with Stella, then the other collections. The seed never reorders existing slides, so on a live database the owner sets this order in the admin (Homepage → Hero videos). The collections order is unchanged. AGENTS.md and the docs now say Private is the second slide.

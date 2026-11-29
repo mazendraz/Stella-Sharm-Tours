@@ -24,8 +24,14 @@ function pagePrices(html) {
   )) {
     try {
       const data = JSON.parse(match[1].replace(/\\u003c/g, '<'));
-      if (data?.['@type'] === 'TouristTrip')
-        return (data.offers ?? []).map((offer) => Number(offer.price));
+      // A flat TouristTrip block (older releases) or a node of an @graph.
+      const nodes = [
+        data,
+        ...(Array.isArray(data) ? data : []),
+        ...(data?.['@graph'] ?? []),
+      ];
+      const trip = nodes.find((node) => node?.['@type'] === 'TouristTrip');
+      if (trip) return (trip.offers ?? []).map((offer) => Number(offer.price));
     } catch {
       /* not this block */
     }
