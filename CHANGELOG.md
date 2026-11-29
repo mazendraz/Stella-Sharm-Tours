@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Preserve core-language indexability during temporary site settings failures.
+- Link to available Ras Mohammed bus, private car and White Island boat tours from a localized FAQ comparison.
+
 - **Release check reads the SEO JSON-LD** (2026-11-29) — trip pages now put `TouristTrip` inside an `@graph`; the post-deploy website/API consistency check only read a top-level `TouristTrip`, reported "no trip structured data" for every trip and rolled the first production deploy back. It now finds the trip node in either shape.
 
 - **Release deploy fixes** (2026-11-29) — deploys run as the `deploy` account (UID 1001) while Caddy runs as UID 1000, so `infra/deploy.sh` now makes each proxy snapshot world-readable (it holds no secrets) instead of relying on root `chown`; before this, a Caddy restart could not read its own Caddyfile. The production gateway now routes the four `staging*` hostnames to the authenticated staging gateway, so staging is reachable over HTTPS.
