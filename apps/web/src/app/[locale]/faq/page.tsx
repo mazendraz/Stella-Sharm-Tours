@@ -29,6 +29,7 @@ export default async function FaqPage({
       'ras-mohammed-bus',
       'ras-mohammed-private-car',
       'ras-mohammed-white-island-boat',
+      'ras-mohammed-white-island-vip-boat',
     ],
     locale,
   ).catch(() => []);
