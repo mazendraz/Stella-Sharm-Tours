@@ -25,7 +25,11 @@ export default async function FaqPage({
     t = await getTranslations();
   let items;
   const alternatives = getSavedTrips(
-    ['ras-mohammed-bus', 'ras-mohammed-private-car', 'ras-mohammed-white-island-boat'],
+    [
+      'ras-mohammed-bus',
+      'ras-mohammed-private-car',
+      'ras-mohammed-white-island-boat',
+    ],
     locale,
   ).catch(() => []);
   try {
@@ -63,8 +67,17 @@ export default async function FaqPage({
                 <Link href={'/' + locale + '/t/' + trip.slug}>
                   <Content value={trip.title} />
                 </Link>
-                {trip.duration_label && <> · <Content value={trip.duration_label} /></>}
-                {trip.summary && <p><Content value={trip.summary} /></p>}
+                {trip.duration_label && (
+                  <>
+                    {' '}
+                    · <Content value={trip.duration_label} />
+                  </>
+                )}
+                {trip.summary && (
+                  <p>
+                    <Content value={trip.summary} />
+                  </p>
+                )}
               </li>
             ))}
           </ul>
