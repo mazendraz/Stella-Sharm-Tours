@@ -36,6 +36,7 @@ import {
 } from '@stella/shared/booking';
 import { configSchema, type Config } from './config';
 import { createApp } from './app';
+import { requestStatusToken } from './requests';
 import { createMediaImporter, processMedia, runTool } from './media';
 import { passwordHash, sha, unseal, sessionHash, aad } from './auth';
 import {
@@ -1102,10 +1103,15 @@ describe('real PostgreSQL catalog and requests', () => {
       .select()
       .from(s.bookingRequestReceipts)
       .where(eq(s.bookingRequestReceipts.submissionId, key));
+    // The status key is derived from the ref on every response (replays too)
+    // and is never stored, so the receipt holds the rest of the confirmation.
+    const { status_token: statusToken, ...stored } = confirmations[0];
+    expect(statusToken).toBe(requestStatusToken(cfg, stored.ref));
     expect(rows[0]).toMatchObject({
       requestId: request!.id,
-      confirmation: confirmations[0],
+      confirmation: stored,
     });
+    expect(rows[0]!.confirmation).not.toHaveProperty('status_token');
     expect(rows[0]!.payloadHash).toMatch(/^[a-f0-9]{64}$/);
     const notifications = await connection.db
       .select()
