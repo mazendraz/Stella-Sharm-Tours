@@ -293,3 +293,62 @@ function persistRequest(
     { isolationLevel: 'repeatable read' },
   );
 }
+
+/**
+ * Status key for one request (owner, 2026-11-29: guests see their request and
+ * its status in My trip). It is an HMAC of the reference, so nothing new is
+ * stored; it is returned once with the confirmation and kept on the guest's
+ * device. Without it a reference alone reveals nothing.
+ */
+export function requestStatusToken(cfg: Config, ref: string) {
+  return createHmac('sha256', cfg.SESSION_SECRET)
+    .update('request-status:v1:' + ref)
+    .digest('base64url');
+}
+
+/** What a guest may see; spam stays "received" so it is never revealed. */
+const customerStatus = {
+  new: 'received',
+  contacted: 'in_progress',
+  confirmed: 'confirmed',
+  completed: 'completed',
+  cancelled: 'cancelled',
+  spam: 'received',
+} as const;
+export type CustomerRequestStatus =
+  (typeof customerStatus)[keyof typeof customerStatus];
+
+export async function requestStatus(
+  db: Database,
+  cfg: Config,
+  body: unknown,
+  ip: string,
+): Promise<{ ref: string; status: CustomerRequestStatus }> {
+  const ipHash = hashPrivate(ip, cfg.IP_HASH_SALT);
+  if (!(await consume(db, 'request-status-ip:' + ipHash, 60, 60)))
+    fail(429, 'RATE_LIMITED');
+  const input = (body ?? {}) as { ref?: unknown; token?: unknown };
+  const ref = typeof input.ref === 'string' ? input.ref : '';
+  const token = typeof input.token === 'string' ? input.token : '';
+  if (
+    !/^STL-[A-Z0-9]{3,30}$/.test(ref) ||
+    !/^[A-Za-z0-9_-]{43}$/.test(token) ||
+    Object.keys(input).some((key) => key !== 'ref' && key !== 'token')
+  )
+    fail(422, 'INVALID_REQUEST');
+  const expected = Buffer.from(requestStatusToken(cfg, ref));
+  const given = Buffer.from(token);
+  // A wrong key and an unknown reference answer the same way.
+  if (expected.length !== given.length || !timingSafeEqual(expected, given))
+    fail(404, 'NOT_FOUND');
+  const [row] = await db
+    .select({
+      status: s.bookingRequests.status,
+      anonymizedAt: s.bookingRequests.anonymizedAt,
+    })
+    .from(s.bookingRequests)
+    .where(eq(s.bookingRequests.ref, ref))
+    .limit(1);
+  if (!row || row.anonymizedAt) fail(404, 'NOT_FOUND');
+  return { ref, status: customerStatus[row.status] };
+}

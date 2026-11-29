@@ -30,7 +30,12 @@ import {
 import type { Config } from './config';
 import type { ApiEnv } from './types';
 import { loadCatalog, loadLiveLocales } from './catalog';
-import { createRequest, hashPrivate } from './requests';
+import {
+  createRequest,
+  hashPrivate,
+  requestStatus,
+  requestStatusToken,
+} from './requests';
 import { calculateBookingQuote, parseQuoteInput } from './booking-quote';
 import { consume } from './rate';
 import { createWindowLimiter } from '@stella/shared/window-limiter';
@@ -131,7 +136,11 @@ export function createApp(
       credentials: false,
     }),
   );
-  for (const path of ['/v1/requests', '/v1/requests/quote'])
+  for (const path of [
+    '/v1/requests',
+    '/v1/requests/quote',
+    '/v1/requests/status',
+  ])
     app.use(
       path,
       cors({
@@ -457,7 +466,20 @@ export function createApp(
     );
     return 'quote' in result
       ? c.json({ error: { code: 'QUOTE_CHANGED' }, quote: result.quote }, 409)
-      : c.json(result, 201);
+      : c.json(
+          // The status key lets the guest's device ask for this request's
+          // status later (My trip); it is never stored on the server.
+          { ...result, status_token: requestStatusToken(cfg, result.ref) },
+          201,
+        );
+  });
+  app.post('/v1/requests/status', async (c) => {
+    const body: unknown = await c.req
+      .json()
+      .catch(() => fail(400, 'INVALID_JSON'));
+    const result = await requestStatus(db, cfg, body, clientIp(c, cfg));
+    c.header('Cache-Control', 'no-store');
+    return c.json(result);
   });
   app.post('/v1/requests/quote', async (c) => {
     const ipHash = hashPrivate(clientIp(c, cfg), cfg.IP_HASH_SALT);

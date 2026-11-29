@@ -30,6 +30,7 @@ import { countries, popular } from './countries';
 import { CountryPicker } from './country-picker';
 import { RequestSummaryCard } from './request-summary';
 import type { RequestSummary } from '@/lib/request-summary';
+import { rememberSentRequest, statusTokenSchema } from '@/lib/sent-requests';
 import { useApiOrigin } from './runtime-config';
 import { useCurrency } from './currency';
 export default function RequestSheet({
@@ -332,7 +333,9 @@ export default function RequestSheet({
         track('request_submit_error');
         return;
       }
-      const confirmed = confirmationSchema.parse(await response.json());
+      const body: unknown = await response.json();
+      const confirmed = confirmationSchema.parse(body);
+      const statusKey = statusTokenSchema.safeParse(body);
       const titles = new Map(trips.map((trip) => [trip.slug, trip.title.text]));
       const sent: RequestSummary = {
         name: parsed.data.name,
@@ -365,6 +368,15 @@ export default function RequestSheet({
       } catch {
         /* The confirmation remains displayed before navigation. */
       }
+      // My trip lists the request with its live status (owner, 2026-11-29).
+      if (statusKey.success)
+        rememberSentRequest({
+          ref: confirmed.ref,
+          token: statusKey.data.status_token,
+          at: Date.now(),
+          whatsapp_url: confirmed.whatsapp_url,
+          summary: sent,
+        });
       track('request_submit_ok');
       useTripStore.getState().completeRequest(
         confirmed.ref,

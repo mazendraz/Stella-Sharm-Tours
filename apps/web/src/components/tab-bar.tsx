@@ -22,9 +22,8 @@ export function TripNavigation({
     lastRequest = useTripStore((s) => s.lastRequest),
     toast = useTripStore((s) => s.toast);
   const builder = '/' + locale + '/my-trip';
-  const requestPage = lastRequest
-    ? '/' + locale + '/request/done/' + lastRequest
-    : null;
+  // The request and its status live in My trip (owner, 2026-11-29).
+  const requestPage = lastRequest ? builder + '#requests' : null;
   const items = [
     { key: 'home', href: '', icon: House },
     { key: 'journeys', href: '#journeys', icon: Compass },

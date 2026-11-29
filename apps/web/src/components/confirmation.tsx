@@ -13,11 +13,13 @@ import {
   type RequestSummary,
 } from '@/lib/request-summary';
 import { RequestSummaryCard } from './request-summary';
+import { findSentRequest } from '@/lib/sent-requests';
 export function Confirmation({ reference }: { reference: string }) {
   const t = useTranslations();
   const locale = useLocale();
   const [data, setData] = useState<ConfirmationType | null>(null);
   const [summary, setSummary] = useState<RequestSummary | null>(null);
+  const [checked, setChecked] = useState(false);
   useEffect(() => {
     try {
       const raw = JSON.parse(
@@ -28,8 +30,22 @@ export function Confirmation({ reference }: { reference: string }) {
         if (parsed.success) setData(parsed.data);
         const sent = requestSummarySchema.safeParse(raw.summary);
         if (sent.success) setSummary(sent.data);
-      } else sessionStorage.removeItem('stella.confirmation.' + reference);
+        return;
+      }
+      sessionStorage.removeItem('stella.confirmation.' + reference);
     } catch {}
+    // Later visits: the request this device saved for My trip.
+    const saved = findSentRequest(reference);
+    if (saved) {
+      setData({
+        ref: saved.ref,
+        estimate_eur: saved.summary.estimate,
+        whatsapp_url: saved.whatsapp_url,
+        message: '',
+      });
+      setSummary(saved.summary);
+    }
+    setChecked(true);
   }, [reference]);
   return (
     <main className="wrap confirmation-page confirmation" id="main">
@@ -43,7 +59,21 @@ export function Confirmation({ reference }: { reference: string }) {
         </p>
       )}
       <h1>{t(data ? 'sent' : 'request')}</h1>
-      <p>{t(data ? 'sentSub' : 'confirmationMissing')}</p>
+      {(data || checked) && (
+        <p>{t(data ? 'sentSub' : 'confirmationMissing')}</p>
+      )}
+      {!data && checked && (
+        // Sent from another device or cleared: My trip and WhatsApp still
+        // help, instead of a dead end (owner, 2026-11-29).
+        <div className="confirmation-actions">
+          <Link className="button ink" href={'/' + locale + '/my-trip'}>
+            {t('myRequests')}
+          </Link>
+          <Link className="button line" href={'/' + locale + '/contact'}>
+            {t('contact')}
+          </Link>
+        </div>
+      )}
       {data && (
         <>
           {summary ? (

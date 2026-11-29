@@ -871,6 +871,66 @@ describe('real PostgreSQL catalog and requests', () => {
       );
     }
   });
+  it('lets the sending device read its request status with the status key, and nobody else', async () => {
+    const response = await submit(booking());
+    expect(response.status).toBe(201);
+    const { ref, status_token } = await response.json();
+    expect(status_token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    const ask = (body: unknown) =>
+      app.request(
+        'http://localhost/v1/requests/status',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Origin: cfg.WEB_ORIGIN,
+          },
+          body: JSON.stringify(body),
+        },
+        { remoteAddress: 'status-' + randomUUID() },
+      );
+    const first = await ask({ ref, token: status_token });
+    expect(first.status).toBe(200);
+    expect(first.headers.get('cache-control')).toBe('no-store');
+    expect(await first.json()).toEqual({ ref, status: 'received' });
+    for (const [stored, shown] of [
+      ['contacted', 'in_progress'],
+      ['confirmed', 'confirmed'],
+      ['spam', 'received'],
+    ] as const) {
+      await connection.db
+        .update(s.bookingRequests)
+        .set({ status: stored })
+        .where(eq(s.bookingRequests.ref, ref));
+      expect(await (await ask({ ref, token: status_token })).json()).toEqual({
+        ref,
+        status: shown,
+      });
+    }
+    const wrong =
+      status_token.slice(0, -1) + (status_token.endsWith('A') ? 'B' : 'A');
+    expect((await ask({ ref, token: wrong })).status).toBe(404);
+    expect(
+      (await ask({ ref: 'STL-NOTAREQUEST', token: status_token })).status,
+    ).toBe(404);
+    expect((await ask({ ref })).status).toBe(422);
+    expect(
+      (await ask({ ref, token: status_token, phone: '+201012345678' })).status,
+    ).toBe(422);
+    const elsewhere = await app.request(
+      'http://localhost/v1/requests/status',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://evil.example',
+        },
+        body: JSON.stringify({ ref, token: status_token }),
+      },
+      { remoteAddress: 'status-' + randomUUID() },
+    );
+    expect(elsewhere.status).toBe(403);
+  });
   it('stores the currency the visitor saw: English by region, RU/TR dollars, the rest euros', async () => {
     for (const [locale, currency, stored] of [
       ['en', 'GBP', 'GBP'],
