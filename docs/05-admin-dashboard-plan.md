@@ -32,7 +32,7 @@ Users: Stella's owner and 2–5 staff. They will use it **on their phones**, oft
 - [x] Website tabs, paired slides and compact editor language selects (redesign step 3).
 - [x] Trips & prices tabs, inline price editing and website visibility (redesign step 2).
 - [x] Simplified navigation and developer-only screen access (redesign step 1).
-- To provision a developer, run `pnpm admin:grant-developer <email>` with the migration database credential for an existing active non-owner account. The command ends the account’s sessions. Team invitations and role edits cannot grant developer access.
+- To provision a developer, run `pnpm admin:grant-developer <email>` with the migration database credential for an existing active non-owner account. The command ends the account’s sessions. On a server, run it through the migration service: `docker compose ... run --rm --no-deps migrate node --import tsx scripts/admin-grant-developer.ts <email>`. Team invitations and role edits cannot grant developer access.
 
 The sidebar and mobile tab bar show Overview, Requests (with the new-request badge), Trips & prices, Photos & videos, and Website according to the account’s permissions. Settings and Team are in the account menu. Developers reach advanced screens from the desktop sidebar or the mobile account menu.
 
