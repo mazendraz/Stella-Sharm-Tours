@@ -1611,5 +1611,15 @@
   "privateOnly": "Private only",
   "groupOrPrivate": "Group or private",
   "shownOnWebsite": "Shown on website",
-  "privateFilledAutomatically": "Filled automatically with private trips"
+  "privateFilledAutomatically": "Filled automatically with private trips",
+  "websiteContact": "Contact details",
+  "emptyPolicies": "{n} empty",
+  "slideDeviceLimit": "More than ten slides are live on one device type.",
+  "slideButtonOpens": "Button opens:",
+  "slidePhone": "Phone",
+  "slideDesktop": "Desktop",
+  "addSlideVariant": "Add {device} version",
+  "slideShown": "Shown",
+  "slidePartlyShown": "Shown on one device only",
+  "addTopSlide": "Add slide"
 }

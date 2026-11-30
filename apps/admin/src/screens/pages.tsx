@@ -26,7 +26,12 @@ import { AppLink } from '../components/ui/link';
 import type { MenuItem } from '../components/ui/menu';
 import { HistorySection } from '../components/history';
 
-const staticPages = ['contact', 'terms', 'privacy', 'cancellation'] as const;
+export const staticPages = [
+  'contact',
+  'terms',
+  'privacy',
+  'cancellation',
+] as const;
 
 function pageState(blocks: Row[] | undefined) {
   if (!blocks) return null;
@@ -36,15 +41,20 @@ function pageState(blocks: Row[] | undefined) {
   return 'published';
 }
 
-export function PagesIndex() {
-  const { t, tp, locale, request } = useAdmin(),
-    faqs = useData<Row[]>('/v1/admin/faqs');
-  const blocks = useQueries({
+export function useStaticPageBlocks() {
+  const { request } = useAdmin();
+  return useQueries({
     queries: staticPages.map((key) => ({
       queryKey: ['/v1/admin/pages/' + key + '/blocks'],
       queryFn: () => request<Row[]>('/v1/admin/pages/' + key + '/blocks'),
     })),
   });
+}
+
+export function PagesIndex() {
+  const { t, tp, locale } = useAdmin();
+  const faqs = useData<Row[]>('/v1/admin/faqs');
+  const blocks = useStaticPageBlocks();
   usePageTitle(t('pages'));
   const data: Row[] = [
     {
@@ -117,7 +127,7 @@ export function PagesIndex() {
   ];
   return (
     <div className="page">
-      <PageHeader title={t('pages')} description={t('pagesDesc')} />
+      <PageHeader title={t('websitePages')} description={t('pagesDesc')} />
       <DataTable
         caption={t('pages')}
         columns={columns}

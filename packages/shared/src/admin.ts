@@ -183,6 +183,45 @@ export const internalPath = z
   .string()
   .max(200)
   .refine((v) => /^\/(?!\/)[a-zA-Z0-9/_-]*$/.test(v));
+export const heroVisibilitySchema = z.strictObject({
+  pairedId: z.uuid().optional(),
+});
+
+export type HeroVariant = {
+  id: string;
+  showOn?: unknown;
+  ctaType?: unknown;
+  ctaTarget?: unknown;
+};
+
+export function heroVariantsPair(a: HeroVariant, b: HeroVariant) {
+  return (
+    a.id !== b.id &&
+    ((a.showOn === 'mobile' && b.showOn === 'desktop') ||
+      (a.showOn === 'desktop' && b.showOn === 'mobile')) &&
+    a.ctaType === b.ctaType &&
+    (a.ctaTarget ?? '') === (b.ctaTarget ?? '')
+  );
+}
+
+export function groupHeroVariants<T extends HeroVariant>(
+  slides: readonly T[],
+): T[][] {
+  const assigned = new Set<string>();
+  const groups: T[][] = [];
+  for (const slide of slides) {
+    if (assigned.has(slide.id)) continue;
+    assigned.add(slide.id);
+    const partner = slides.find(
+      (candidate) =>
+        !assigned.has(candidate.id) && heroVariantsPair(slide, candidate),
+    );
+    if (partner) assigned.add(partner.id);
+    groups.push(partner ? [slide, partner] : [slide]);
+  }
+  return groups;
+}
+
 export const heroSchema = z.strictObject({
   videoMediaId: z.uuid().nullable().optional(),
   imageMediaId: z.uuid().nullable().optional(),

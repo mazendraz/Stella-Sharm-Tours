@@ -1611,5 +1611,15 @@
   "privateOnly": "Solo privata",
   "groupOrPrivate": "Di gruppo o privata",
   "shownOnWebsite": "Visibile sul sito",
-  "privateFilledAutomatically": "Si aggiorna automaticamente con le escursioni private"
+  "privateFilledAutomatically": "Si aggiorna automaticamente con le escursioni private",
+  "websiteContact": "Contatti",
+  "emptyPolicies": "{n} da compilare",
+  "slideDeviceLimit": "Più di dieci slide sono visibili su un tipo di dispositivo.",
+  "slideButtonOpens": "Il pulsante apre:",
+  "slidePhone": "Telefono",
+  "slideDesktop": "Computer",
+  "addSlideVariant": "Aggiungi versione per {device}",
+  "slideShown": "Visibile",
+  "slidePartlyShown": "Visibile su un solo dispositivo",
+  "addTopSlide": "Aggiungi slide"
 }

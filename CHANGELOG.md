@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Website now groups top slides, homepage sections, pages and contact details. Matching phone and desktop slides share one card, with joint visibility and ordering.
+
 - Trips & prices now groups trips, packages and collections under one destination, with quick trip price edits, bulk price changes and website visibility switches.
 
 - Simplified the admin navigation to five main destinations. Settings and Team moved to the account menu, and seven advanced screens require the developer role. Old list URLs redirect to their new destinations.

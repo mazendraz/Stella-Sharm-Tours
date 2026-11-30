@@ -20,6 +20,7 @@ import {
   reorderSchema,
   requestPatchSchema,
   heroSchema,
+  heroVisibilitySchema,
   collectionEditSchema,
   mediaPatchSchema,
   type Permission,
@@ -520,7 +521,10 @@ export const adminContracts: AdminContract[] = [
       method: 'post' as const,
       path: '/hero-slides/:id/' + action,
       permission: 'heroLive' as const,
-      body: empty,
+      body:
+        action === 'publish' || action === 'unpublish'
+          ? heroVisibilitySchema
+          : empty,
     }),
   ),
   {

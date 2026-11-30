@@ -1611,5 +1611,15 @@
   "privateOnly": "Privée uniquement",
   "groupOrPrivate": "En groupe ou privée",
   "shownOnWebsite": "Visible sur le site",
-  "privateFilledAutomatically": "Alimentée automatiquement par les excursions privées"
+  "privateFilledAutomatically": "Alimentée automatiquement par les excursions privées",
+  "websiteContact": "Coordonnées",
+  "emptyPolicies": "{n} à remplir",
+  "slideDeviceLimit": "Plus de dix diapositives sont visibles sur un type d’appareil.",
+  "slideButtonOpens": "Le bouton ouvre :",
+  "slidePhone": "Téléphone",
+  "slideDesktop": "Ordinateur",
+  "addSlideVariant": "Ajouter une version pour {device}",
+  "slideShown": "Visible",
+  "slidePartlyShown": "Visible sur un seul appareil",
+  "addTopSlide": "Ajouter une diapositive"
 }

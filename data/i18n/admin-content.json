@@ -1807,5 +1807,95 @@
     "Wird automatisch mit privaten Ausflügen gefüllt",
     "Автоматически добавляются индивидуальные экскурсии",
     "Özel turlar otomatik olarak eklenir"
+  ],
+  "websiteContact": [
+    "Contact details",
+    "Contatti",
+    "Datos de contacto",
+    "Coordonnées",
+    "Kontaktdaten",
+    "Контактные данные",
+    "İletişim bilgileri"
+  ],
+  "emptyPolicies": [
+    "{n} empty",
+    "{n} da compilare",
+    "{n} sin contenido",
+    "{n} à remplir",
+    "{n} leer",
+    "Пустых: {n}",
+    "{n} boş"
+  ],
+  "slideDeviceLimit": [
+    "More than ten slides are live on one device type.",
+    "Più di dieci slide sono visibili su un tipo di dispositivo.",
+    "Hay más de diez diapositivas visibles en un tipo de dispositivo.",
+    "Plus de dix diapositives sont visibles sur un type d’appareil.",
+    "Auf einem Gerätetyp sind mehr als zehn Folien sichtbar.",
+    "На одном типе устройств показывается больше десяти слайдов.",
+    "Bir cihaz türünde ondan fazla slayt yayında."
+  ],
+  "slideButtonOpens": [
+    "Button opens:",
+    "Il pulsante apre:",
+    "El botón abre:",
+    "Le bouton ouvre :",
+    "Schaltfläche öffnet:",
+    "Кнопка открывает:",
+    "Düğmenin açtığı yer:"
+  ],
+  "slidePhone": [
+    "Phone",
+    "Telefono",
+    "Teléfono",
+    "Téléphone",
+    "Smartphone",
+    "Телефон",
+    "Telefon"
+  ],
+  "slideDesktop": [
+    "Desktop",
+    "Computer",
+    "Ordenador",
+    "Ordinateur",
+    "Computer",
+    "Компьютер",
+    "Bilgisayar"
+  ],
+  "addSlideVariant": [
+    "Add {device} version",
+    "Aggiungi versione per {device}",
+    "Añadir versión para {device}",
+    "Ajouter une version pour {device}",
+    "Version für {device} hinzufügen",
+    "Добавить версию для устройства «{device}»",
+    "{device} sürümünü ekle"
+  ],
+  "slideShown": [
+    "Shown",
+    "Visibile",
+    "Visible",
+    "Visible",
+    "Sichtbar",
+    "Показывается",
+    "Gösteriliyor"
+  ],
+  "slidePartlyShown": [
+    "Shown on one device only",
+    "Visibile su un solo dispositivo",
+    "Visible en un solo dispositivo",
+    "Visible sur un seul appareil",
+    "Nur auf einem Gerätetyp sichtbar",
+    "Показывается на одном типе устройств",
+    "Yalnızca bir cihaz türünde gösteriliyor"
+  ],
+  "addTopSlide": [
+    "Add slide",
+    "Aggiungi slide",
+    "Añadir diapositiva",
+    "Ajouter une diapositive",
+    "Folie hinzufügen",
+    "Добавить слайд",
+    "Slayt ekle"
   ]
 }

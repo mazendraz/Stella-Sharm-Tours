@@ -51,6 +51,7 @@ export function EditorLayout({
   editor,
   sections,
   i18n = true,
+  compactLanguage = false,
   onMarkReviewed,
   banner,
   saveActions,
@@ -64,6 +65,7 @@ export function EditorLayout({
   editor: EditorLike;
   sections: EditorSection[];
   i18n?: boolean;
+  compactLanguage?: boolean;
   onMarkReviewed?: (locale: Locale) => void;
   banner?: ReactNode;
   saveActions?: ReactNode;
@@ -133,6 +135,7 @@ export function EditorLayout({
             lang={lang}
             setLang={setLang}
             summary={summary}
+            compact={compactLanguage}
             onMarkReviewed={onMarkReviewed}
           />
         )}
@@ -258,11 +261,13 @@ function LanguageBar({
   lang,
   setLang,
   summary,
+  compact,
   onMarkReviewed,
 }: {
   lang: Locale;
   setLang: (locale: Locale) => void;
   summary: ReturnType<typeof localeSummary>;
+  compact: boolean;
   onMarkReviewed?: ((locale: Locale) => void) | undefined;
 }) {
   const { t, locale } = useAdmin();
@@ -274,35 +279,54 @@ function LanguageBar({
       role="group"
       aria-label={t('editingLanguage')}
     >
-      <div className="lang-chips">
-        {locales.map((code) => {
-          const s = summary[code],
-            tone = s.missing ? 'red' : s.machine || s.stale ? 'amber' : 'green',
-            parts = [
-              s.missing ? t('nMissing', { n: s.missing }) : '',
-              s.machine ? t('nMachine', { n: s.machine }) : '',
-              s.stale ? t('nStale', { n: s.stale }) : '',
-            ].filter(Boolean);
-          const tip =
-            languageName(code, locale) +
-            ': ' +
-            (parts.length ? parts.join(', ') : t('allReviewed'));
-          return (
-            <button
-              key={code}
-              type="button"
-              className="lang-chip"
-              aria-pressed={lang === code}
-              title={tip}
-              onClick={() => setLang(code)}
-            >
-              <span className={'lang-dot ' + tone} aria-hidden />
-              {code.toUpperCase()}
-              <span className="sr-only"> — {tip}</span>
-            </button>
-          );
-        })}
-      </div>
+      {compact ? (
+        <select
+          className="editor-language-select"
+          aria-label={t('editingLanguage')}
+          value={lang}
+          onChange={(event) => setLang(event.target.value as Locale)}
+        >
+          {locales.map((code) => (
+            <option key={code} value={code}>
+              {languageName(code, locale)}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <div className="lang-chips">
+          {locales.map((code) => {
+            const s = summary[code],
+              tone = s.missing
+                ? 'red'
+                : s.machine || s.stale
+                  ? 'amber'
+                  : 'green',
+              parts = [
+                s.missing ? t('nMissing', { n: s.missing }) : '',
+                s.machine ? t('nMachine', { n: s.machine }) : '',
+                s.stale ? t('nStale', { n: s.stale }) : '',
+              ].filter(Boolean);
+            const tip =
+              languageName(code, locale) +
+              ': ' +
+              (parts.length ? parts.join(', ') : t('allReviewed'));
+            return (
+              <button
+                key={code}
+                type="button"
+                className="lang-chip"
+                aria-pressed={lang === code}
+                title={tip}
+                onClick={() => setLang(code)}
+              >
+                <span className={'lang-dot ' + tone} aria-hidden />
+                {code.toUpperCase()}
+                <span className="sr-only"> — {tip}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
       {needsReview && onMarkReviewed && (
         <button
           type="button"

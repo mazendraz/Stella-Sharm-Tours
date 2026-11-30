@@ -43,7 +43,11 @@ type SettingsState = {
   social: { items: Social[] };
 };
 
-export function SettingsScreen() {
+export function SettingsScreen({
+  contactOnly = false,
+}: {
+  contactOnly?: boolean;
+}) {
   const { t, write } = useAdmin(),
     query = useData<Row>('/v1/admin/settings');
   const initial = useMemo<SettingsState | null>(() => {
@@ -96,7 +100,7 @@ export function SettingsScreen() {
     id: 'settings',
     initial,
     sourceKey: String(query.dataUpdatedAt),
-    order: ['contact', 'business', 'booking', 'social'],
+    order: contactOnly ? ['contact', 'social'] : ['business', 'booking'],
     labels,
     success: t('settingsSaved'),
     afterSave: () => query.refetch(),
@@ -186,8 +190,14 @@ export function SettingsScreen() {
   );
   return (
     <EditorLayout
-      back={{ href: '/', label: t('overview') }}
-      title={t('settings')}
+      back={
+        contactOnly
+          ? { href: '/website', label: t('website') }
+          : { href: '/', label: t('overview') }
+      }
+      title={t(contactOnly ? 'websiteContact' : 'settings')}
+      compactLanguage
+      i18n={!contactOnly}
       loading={!v}
       editor={editor as never}
       onMarkReviewed={(code: Locale) =>
@@ -198,6 +208,7 @@ export function SettingsScreen() {
           ? [
               {
                 id: 'contact',
+                hidden: !contactOnly,
                 label: labels.contact,
                 content: (
                   <>
@@ -324,6 +335,7 @@ export function SettingsScreen() {
               },
               {
                 id: 'business',
+                hidden: contactOnly,
                 label: labels.business,
                 content: (
                   <>
@@ -360,6 +372,7 @@ export function SettingsScreen() {
               },
               {
                 id: 'booking',
+                hidden: contactOnly,
                 label: labels.booking,
                 content: (
                   <>
@@ -421,6 +434,7 @@ export function SettingsScreen() {
               },
               {
                 id: 'social',
+                hidden: !contactOnly,
                 label: labels.social,
                 content: (
                   <>
@@ -512,8 +526,9 @@ export function SettingsScreen() {
               },
               {
                 id: 'privacy',
+                hidden: contactOnly,
                 label: t('customerDataRequests'),
-                content: <PrivacyTools />,
+                content: contactOnly ? null : <PrivacyTools />,
               },
             ]
           : []

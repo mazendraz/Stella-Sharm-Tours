@@ -3781,3 +3781,84 @@ input:-webkit-autofill:focus {
 .inline-price-editor .inline-input {
   min-height: 44px;
 }
+
+.sortable-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.sortable-grid > .sortable-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 0;
+  overflow: visible;
+}
+.sortable-grid > .sortable-item > .sortable-content {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.sortable-grid > .sortable-item > .drag-handle {
+  grid-column: 1;
+  justify-self: start;
+}
+.hero-card-cover {
+  display: block;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+}
+.hero-card-cover .thumb,
+.hero-card-cover img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+.hero-card-order {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  padding: 4px 12px;
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+}
+.hero-card-body {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+.hero-card-body h2,
+.hero-card-body p {
+  margin: 0;
+}
+.hero-card-body h2 {
+  font-size: 1rem;
+}
+.hero-devices,
+.hero-card-actions,
+.hero-missing-device {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.hero-device,
+.editor-language-select {
+  min-height: 44px;
+}
+.regroup-links .btn[aria-current='page'] {
+  border-block-end: 3px solid var(--ink);
+}
+@media (min-width: 768px) {
+  .sortable-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .sortable-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

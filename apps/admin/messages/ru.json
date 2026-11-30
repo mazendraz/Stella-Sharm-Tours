@@ -1611,5 +1611,15 @@
   "privateOnly": "Только индивидуальная",
   "groupOrPrivate": "Групповая или индивидуальная",
   "shownOnWebsite": "Показано на сайте",
-  "privateFilledAutomatically": "Автоматически добавляются индивидуальные экскурсии"
+  "privateFilledAutomatically": "Автоматически добавляются индивидуальные экскурсии",
+  "websiteContact": "Контактные данные",
+  "emptyPolicies": "Пустых: {n}",
+  "slideDeviceLimit": "На одном типе устройств показывается больше десяти слайдов.",
+  "slideButtonOpens": "Кнопка открывает:",
+  "slidePhone": "Телефон",
+  "slideDesktop": "Компьютер",
+  "addSlideVariant": "Добавить версию для устройства «{device}»",
+  "slideShown": "Показывается",
+  "slidePartlyShown": "Показывается на одном типе устройств",
+  "addTopSlide": "Добавить слайд"
 }

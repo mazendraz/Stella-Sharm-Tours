@@ -1611,5 +1611,15 @@
   "privateOnly": "Yalnızca özel",
   "groupOrPrivate": "Grup veya özel",
   "shownOnWebsite": "Sitede gösteriliyor",
-  "privateFilledAutomatically": "Özel turlar otomatik olarak eklenir"
+  "privateFilledAutomatically": "Özel turlar otomatik olarak eklenir",
+  "websiteContact": "İletişim bilgileri",
+  "emptyPolicies": "{n} boş",
+  "slideDeviceLimit": "Bir cihaz türünde ondan fazla slayt yayında.",
+  "slideButtonOpens": "Düğmenin açtığı yer:",
+  "slidePhone": "Telefon",
+  "slideDesktop": "Bilgisayar",
+  "addSlideVariant": "{device} sürümünü ekle",
+  "slideShown": "Gösteriliyor",
+  "slidePartlyShown": "Yalnızca bir cihaz türünde gösteriliyor",
+  "addTopSlide": "Slayt ekle"
 }
