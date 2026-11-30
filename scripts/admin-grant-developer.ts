@@ -1,4 +1,4 @@
-import { connectDatabase } from '@stella/db';
+import { connectDatabase } from '../packages/db/src/index';
 
 const email = process.argv[2]?.trim().toLowerCase();
 const connectionString = process.env.MIGRATION_DATABASE_URL;
