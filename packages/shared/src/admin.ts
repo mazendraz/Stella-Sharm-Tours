@@ -1,5 +1,6 @@
 import { z } from 'zod';
-export const roles = ['owner', 'manager', 'editor', 'sales'] as const;
+export const teamRoles = ['owner', 'manager', 'editor', 'sales'] as const;
+export const roles = [...teamRoles, 'developer'] as const;
 export type Role = (typeof roles)[number];
 export const permissions = {
   requests: ['owner', 'manager', 'sales'],
@@ -14,10 +15,13 @@ export const permissions = {
   settings: ['owner'],
   users: ['owner'],
   audit: ['owner', 'manager'],
+  advanced: ['developer'],
 } satisfies Record<string, readonly Role[]>;
 export type Permission = keyof typeof permissions;
 export const can = (role: Role, action: Permission) =>
-  (permissions[action] as readonly Role[]).includes(role);
+  (permissions[action] as readonly Role[]).includes(
+    role === 'developer' && action !== 'advanced' ? 'owner' : role,
+  );
 export const localizedSchema = z.strictObject({
   en: z.string().trim().min(1).max(20000),
   it: z.string().max(20000).optional(),

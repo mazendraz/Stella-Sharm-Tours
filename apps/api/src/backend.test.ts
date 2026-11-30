@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import {
   can,
   roles,
+  teamRoles,
   permissions,
   basicsSchema,
   heroSchema,
@@ -62,9 +63,17 @@ describe('authorization policy', () => {
           settings: ['owner'],
           users: ['owner'],
           audit: ['owner', 'manager'],
+          advanced: ['developer'],
         };
-        expect(can(role, action)).toBe(expected[action]!.includes(role));
+        expect(can(role, action)).toBe(
+          expected[action]!.includes(
+            role === 'developer' && action !== 'advanced' ? 'owner' : role,
+          ),
+        );
       });
+  it('reserves developer assignment for provisioning', () => {
+    expect(teamRoles).not.toContain('developer');
+  });
   it('rejects publication/price escalation through content bodies', () => {
     expect(
       basicsSchema.safeParse({

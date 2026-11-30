@@ -1603,8 +1603,11 @@ describe('admin security and real mutations', () => {
       ).status,
     ).toBe(429);
   });
-  it('checks the full role matrix on protected endpoint families', async () => {
-    const routes: Record<keyof typeof permissions, [string, string]> = {
+  it('checks the role matrix on protected endpoint families', async () => {
+    const routes: Record<
+      Exclude<keyof typeof permissions, 'advanced'>,
+      [string, string]
+    > = {
       requests: ['/v1/admin/requests', 'GET'],
       export: ['/v1/admin/requests/export.csv', 'GET'],
       content: ['/v1/admin/trips', 'GET'],

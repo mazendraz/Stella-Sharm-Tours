@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import type { Role } from '@stella/shared/admin';
+import { teamRoles, type Role } from '@stella/shared/admin';
 import { useAdmin, useData } from '../lib/admin-context';
 import { type Row } from '../lib/content';
 import { dateTime, relative } from '../lib/format';
@@ -44,7 +44,7 @@ export function deviceName(ua: unknown, t: (k: string) => string) {
   return [browser ?? t('unknownBrowser'), os].filter(Boolean).join(' · ');
 }
 
-const roleOrder: Role[] = ['sales', 'editor', 'manager', 'owner'];
+const roleOrder = [...teamRoles].reverse();
 
 export function Team() {
   const { t, tp, locale } = useAdmin(),

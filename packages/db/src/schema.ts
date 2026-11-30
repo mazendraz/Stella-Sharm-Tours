@@ -42,7 +42,7 @@ export const adminUsers = pgTable(
     name: text('name').notNull(),
     passwordHash: text('password_hash').notNull(),
     role: text('role', {
-      enum: ['owner', 'manager', 'editor', 'sales'],
+      enum: ['owner', 'manager', 'editor', 'sales', 'developer'],
     }).notNull(),
     failedLogins: integer('failed_logins').notNull().default(0),
     lockedUntil: timestamp('locked_until', { withTimezone: true }),
@@ -51,7 +51,10 @@ export const adminUsers = pgTable(
     createdAt: created(),
   },
   (t) => [
-    check('admin_role', sql`${t.role} in ('owner','manager','editor','sales')`),
+    check(
+      'admin_role',
+      sql`${t.role} in ('owner','manager','editor','sales','developer')`,
+    ),
   ],
 );
 export const adminDevices = pgTable(

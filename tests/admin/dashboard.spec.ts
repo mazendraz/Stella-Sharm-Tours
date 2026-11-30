@@ -81,6 +81,15 @@ test('seven-language login and authenticated navigation, accessibility and priva
     await page.getByLabel(en.password, { exact: true }).fill(password);
     await page.getByRole('button', { name: en.login, exact: true }).click();
     await expect(page.locator('main h1')).toHaveText(en.overview);
+    for (const [old, target] of [
+      ['/prices', '/trips'],
+      ['/hero', '/website?tab=slides'],
+      ['/homepage', '/website?tab=sections'],
+      ['/pages', '/website?tab=pages'],
+    ] as const) {
+      await page.goto(old);
+      await expect(page).toHaveURL(new URL(target, page.url()).href);
+    }
     const native = {
       en: 'English',
       it: 'Italiano',

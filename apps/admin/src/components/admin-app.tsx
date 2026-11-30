@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useEffect, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { can, type Permission } from '@stella/shared/admin';
 import { useAdmin } from '../lib/admin-context';
 import { GuardProvider } from '../lib/guard';
@@ -42,23 +42,17 @@ const MediaLibrary = dynamic(() =>
 const MediaDetail = dynamic(() =>
   import('../screens/media').then((m) => m.MediaDetail),
 );
-const HeroList = dynamic(() =>
-  import('../screens/hero').then((m) => m.HeroList),
-);
 const HeroEditor = dynamic(() =>
   import('../screens/hero').then((m) => m.HeroEditor),
-);
-const Homepage = dynamic(() =>
-  import('../screens/homepage').then((m) => m.Homepage),
-);
-const PagesIndex = dynamic(() =>
-  import('../screens/pages').then((m) => m.PagesIndex),
 );
 const FaqEditor = dynamic(() =>
   import('../screens/pages').then((m) => m.FaqEditor),
 );
 const StaticPageEditor = dynamic(() =>
   import('../screens/pages').then((m) => m.StaticPageEditor),
+);
+const Website = dynamic(() =>
+  import('../screens/website').then((m) => m.Website),
 );
 const Translations = dynamic(() =>
   import('../screens/translations').then((m) => m.Translations),
@@ -111,6 +105,10 @@ const redirects: Record<string, string> = {
   '/queue': '/translations',
   '/languages': '/settings/languages',
   '/users': '/team',
+  '/prices': '/trips',
+  '/hero': '/website?tab=slides',
+  '/homepage': '/website?tab=sections',
+  '/pages': '/website?tab=pages',
 };
 
 function Routes() {
@@ -120,9 +118,9 @@ function Routes() {
     parts = path.split('/').filter(Boolean),
     [section, id, sub] = parts;
   useEffect(() => {
-    const target = redirects['/' + (section ?? '')];
+    const target = redirects[path];
     if (target) router.replace(target);
-  }, [section, router]);
+  }, [path, router]);
   const allowed = (permission: Permission | null) =>
     !permission || can(me!.role, permission);
   const guard = (permission: Permission | null, node: ReactNode) =>
@@ -138,7 +136,7 @@ function Routes() {
     case 'trips':
       screen = guard(
         'content',
-        id ? <TripEditor key={id} id={id} /> : <TripsList />,
+        id ? <TripEditor key={id} id={id} /> : <TripsIndex />,
       );
       break;
     case 'packages':
@@ -154,7 +152,8 @@ function Routes() {
       );
       break;
     case 'prices':
-      screen = guard('prices', <Prices />);
+    case 'homepage':
+      screen = null;
       break;
     case 'media':
       screen = guard(
@@ -163,20 +162,15 @@ function Routes() {
       );
       break;
     case 'hero':
-      screen = guard(
-        'heroDraft',
-        id ? <HeroEditor key={id} id={id} /> : <HeroList />,
-      );
+      screen = guard('heroDraft', id ? <HeroEditor key={id} id={id} /> : null);
       break;
-    case 'homepage':
-      screen = guard('content', <Homepage />);
+    case 'website':
+      screen = guard('content', <Website />);
       break;
     case 'pages':
       screen = guard(
         'content',
-        !id ? (
-          <PagesIndex />
-        ) : id === 'faq' ? (
+        !id ? null : id === 'faq' ? (
           <FaqEditor />
         ) : (
           <StaticPageEditor key={id} pageKey={id} />
@@ -185,16 +179,16 @@ function Routes() {
       break;
     case 'translations':
     case 'queue':
-      screen = guard('translations', <Translations />);
+      screen = guard('advanced', <Translations />);
       break;
     case 'settings':
       screen =
         id === 'languages'
-          ? guard('languages', <LanguageSettings />)
+          ? guard('advanced', <LanguageSettings />)
           : guard('settings', <SettingsScreen />);
       break;
     case 'languages':
-      screen = guard('languages', <LanguageSettings />);
+      screen = guard('advanced', <LanguageSettings />);
       break;
     case 'team':
     case 'users':
@@ -202,21 +196,21 @@ function Routes() {
       break;
     case 'seo':
       screen = guard(
-        'content',
+        'advanced',
         <Seo {...(id ? { tab: id } : {})} {...(sub ? { id: sub } : {})} />,
       );
       break;
     case 'content':
-      screen = guard('content', <ContentPages {...(id ? { id } : {})} />);
+      screen = guard('advanced', <ContentPages {...(id ? { id } : {})} />);
       break;
     case 'verification':
-      screen = guard('content', <Verification />);
+      screen = guard('advanced', <Verification />);
       break;
     case 'visibility':
-      screen = guard('content', <Visibility />);
+      screen = guard('advanced', <Visibility />);
       break;
     case 'activity':
-      screen = guard('audit', <Activity />);
+      screen = guard('advanced', <Activity />);
       break;
     case 'account':
       screen = <Account />;
@@ -234,6 +228,39 @@ function Routes() {
         {screen}
       </Suspense>
     </AppShell>
+  );
+}
+
+function TripsIndex() {
+  const { me, t } = useAdmin();
+  const tab = useSearchParams().get('tab');
+  const editingPrices = tab === 'prices';
+  const canEditPrices = can(me!.role, 'prices');
+  if (editingPrices && !canEditPrices) return <NoAccess />;
+  return (
+    <>
+      <nav className="regroup-links" aria-label={t('navTripsPrices')}>
+        <AppLink
+          className="btn"
+          href="/trips"
+          aria-current={!editingPrices ? 'page' : undefined}
+        >
+          {t('trips')}
+        </AppLink>
+        <AppLink className="btn" href="/packages">
+          {t('packages')}
+        </AppLink>
+        <AppLink className="btn" href="/collections">
+          {t('collections')}
+        </AppLink>
+        {canEditPrices && (
+          <AppLink className="btn" href="/trips?tab=prices">
+            {t('prices')}
+          </AppLink>
+        )}
+      </nav>
+      {editingPrices ? <Prices /> : <TripsList />}
+    </>
   );
 }
 

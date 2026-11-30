@@ -27,13 +27,10 @@ Users: Stella's owner and 2–5 staff. They will use it **on their phones**, oft
 
 ## 2. Navigation
 
-Bottom tab bar (mobile) / left sidebar (desktop):
+- [x] Simplified navigation and developer-only screen access (redesign step 1).
+- To provision a developer, run `pnpm admin:grant-developer <email>` with the migration database credential for an existing active non-owner account. The command ends the account’s sessions. Team invitations and role edits cannot grant developer access.
 
-1. **Requests** (badge = new)
-2. **Trips**
-3. **Prices**
-4. **Media**
-5. **More** → **Hero videos**, Collections, Packages, Homepage, FAQ & pages, **Languages**, **Translation queue**, Settings, Users, Activity log, My account
+The sidebar and mobile tab bar show Overview, Requests (with the new-request badge), Trips & prices, Photos & videos, and Website according to the account’s permissions. Settings and Team are in the account menu. Developers reach advanced screens from the desktop sidebar or the mobile account menu.
 
 ## 3. Screens
 

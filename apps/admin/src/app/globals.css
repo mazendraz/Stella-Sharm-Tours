@@ -3720,3 +3720,17 @@ input:-webkit-autofill:focus {
   flex: 1;
   min-inline-size: 0;
 }
+
+.regroup-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px 0;
+}
+.regroup-links .btn {
+  min-height: 44px;
+}
+.topbar .menu {
+  max-height: min(65dvh, 620px);
+  overflow-y: auto;
+}

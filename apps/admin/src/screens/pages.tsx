@@ -253,7 +253,7 @@ export function StaticPageEditor({ pageKey }: { pageKey: string }) {
   };
   return (
     <EditorLayout
-      back={{ href: '/pages', label: t('pages') }}
+      back={{ href: '/website?tab=pages', label: t('websitePages') }}
       title={t('page_' + pageKey)}
       loading={!v}
       editor={editor as never}
@@ -543,7 +543,7 @@ export function FaqEditor() {
   };
   return (
     <div className="page">
-      <AppLink href="/pages" className="back-link">
+      <AppLink href="/website?tab=pages" className="back-link">
         ← {t('pages')}
       </AppLink>
       <PageHeader

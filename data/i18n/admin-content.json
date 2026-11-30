@@ -1645,5 +1645,104 @@
     "Suchtexte speichern",
     "Сохранить тексты для поиска",
     "Arama metinlerini kaydet"
+  ],
+  "developer": [
+    "Developer",
+    "Sviluppatore",
+    "Desarrollador",
+    "Développeur",
+    "Entwickler",
+    "Разработчик",
+    "Geliştirici"
+  ],
+  "navTripsPrices": [
+    "Trips & prices",
+    "Escursioni e prezzi",
+    "Excursiones y precios",
+    "Excursions et tarifs",
+    "Ausflüge und Preise",
+    "Экскурсии и цены",
+    "Turlar ve fiyatlar"
+  ],
+  "navPhotosVideos": [
+    "Photos & videos",
+    "Foto e video",
+    "Fotos y vídeos",
+    "Photos et vidéos",
+    "Fotos und Videos",
+    "Фото и видео",
+    "Fotoğraf ve videolar"
+  ],
+  "navHome": [
+    "Home",
+    "Home",
+    "Inicio",
+    "Accueil",
+    "Start",
+    "Главная",
+    "Ana sayfa"
+  ],
+  "navPhotos": [
+    "Photos",
+    "Foto",
+    "Fotos",
+    "Photos",
+    "Fotos",
+    "Фото",
+    "Fotoğraf"
+  ],
+  "website": [
+    "Website",
+    "Sito web",
+    "Sitio web",
+    "Site web",
+    "Website",
+    "Сайт",
+    "Web sitesi"
+  ],
+  "websiteSlides": [
+    "Top slides",
+    "Slide di apertura",
+    "Diapositivas de portada",
+    "Diapositives d’accueil",
+    "Startfolien",
+    "Слайды главной страницы",
+    "Açılış slaytları"
+  ],
+  "websiteSections": [
+    "Homepage sections",
+    "Sezioni della home",
+    "Secciones de inicio",
+    "Sections de l’accueil",
+    "Startseitenbereiche",
+    "Разделы главной страницы",
+    "Ana sayfa bölümleri"
+  ],
+  "websitePages": [
+    "Pages & FAQ",
+    "Pagine e FAQ",
+    "Páginas y preguntas frecuentes",
+    "Pages et FAQ",
+    "Seiten und FAQ",
+    "Страницы и частые вопросы",
+    "Sayfalar ve SSS"
+  ],
+  "navSeo": [
+    "SEO",
+    "SEO",
+    "SEO",
+    "SEO",
+    "SEO",
+    "SEO",
+    "SEO"
+  ],
+  "navDeveloper": [
+    "Developer",
+    "Sviluppo",
+    "Desarrollo",
+    "Développement",
+    "Entwicklung",
+    "Разработка",
+    "Geliştirici"
   ]
 }

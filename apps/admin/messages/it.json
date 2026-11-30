@@ -1594,5 +1594,15 @@
   "platform_copilot": "Microsoft Copilot",
   "seoEditTexts": "Testi di ricerca propri ({lang})",
   "seoSocialNote": "Le anteprime social (Facebook, WhatsApp) usano lo stesso titolo e la stessa descrizione, con l'immagine di copertina dell'escursione.",
-  "seoSaveTexts": "Salva testi di ricerca"
+  "seoSaveTexts": "Salva testi di ricerca",
+  "developer": "Sviluppatore",
+  "navTripsPrices": "Escursioni e prezzi",
+  "navPhotosVideos": "Foto e video",
+  "navHome": "Home",
+  "navPhotos": "Foto",
+  "websiteSlides": "Slide di apertura",
+  "websiteSections": "Sezioni della home",
+  "websitePages": "Pagine e FAQ",
+  "navSeo": "SEO",
+  "navDeveloper": "Sviluppo"
 }

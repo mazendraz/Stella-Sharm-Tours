@@ -4,19 +4,12 @@ import {
   LayoutDashboard,
   Inbox,
   Map,
-  Package,
-  Layers,
-  Tags,
   House,
-  Film,
   Images,
-  FileText,
   Languages,
   Globe,
-  Settings,
   Users,
   History,
-  Grid2X2,
   ChevronRight,
   SearchCheck,
   BookOpen,
@@ -46,99 +39,72 @@ export const navGroups: {
     label: null,
     items: [
       { id: 'overview', href: '/', icon: LayoutDashboard, permission: null },
-    ],
-  },
-  {
-    label: 'navSales',
-    items: [
       {
         id: 'requests',
         href: '/requests',
         icon: Inbox,
         permission: 'requests',
       },
-    ],
-  },
-  {
-    label: 'navCatalog',
-    items: [
-      { id: 'trips', href: '/trips', icon: Map, permission: 'content' },
       {
-        id: 'packages',
-        href: '/packages',
-        icon: Package,
+        id: 'navTripsPrices',
+        href: '/trips',
+        icon: Map,
         permission: 'content',
       },
       {
-        id: 'collections',
-        href: '/collections',
-        icon: Layers,
+        id: 'navPhotosVideos',
+        href: '/media',
+        icon: Images,
         permission: 'content',
       },
-      { id: 'prices', href: '/prices', icon: Tags, permission: 'prices' },
+      { id: 'website', href: '/website', icon: House, permission: 'content' },
     ],
   },
   {
-    label: 'navWebsite',
+    label: 'navDeveloper',
     items: [
-      { id: 'homepage', href: '/homepage', icon: House, permission: 'content' },
-      { id: 'hero', href: '/hero', icon: Film, permission: 'heroDraft' },
-      { id: 'media', href: '/media', icon: Images, permission: 'content' },
-      { id: 'pages', href: '/pages', icon: FileText, permission: 'content' },
       {
         id: 'seoSearch',
         href: '/seo',
         icon: SearchCheck,
-        permission: 'content',
+        permission: 'advanced',
       },
       {
         id: 'travelContent',
         href: '/content',
         icon: BookOpen,
-        permission: 'content',
+        permission: 'advanced',
       },
       {
         id: 'verificationCenter',
         href: '/verification',
         icon: ClipboardCheck,
-        permission: 'content',
+        permission: 'advanced',
       },
       {
         id: 'aiVisibility',
         href: '/visibility',
         icon: Radar,
-        permission: 'content',
+        permission: 'advanced',
       },
-    ],
-  },
-  {
-    label: 'navLanguages',
-    items: [
       {
         id: 'translations',
         href: '/translations',
         icon: Languages,
-        permission: 'translations',
+        permission: 'advanced',
       },
       {
         id: 'languageSettings',
         href: '/settings/languages',
         icon: Globe,
-        permission: 'languages',
+        permission: 'advanced',
       },
-    ],
-  },
-  {
-    label: 'navAdmin',
-    items: [
       {
-        id: 'settings',
-        href: '/settings',
-        icon: Settings,
-        permission: 'settings',
+        id: 'activity',
+        href: '/activity',
+        icon: History,
+        permission: 'advanced',
       },
-      { id: 'team', href: '/team', icon: Users, permission: 'users' },
-      { id: 'activity', href: '/activity', icon: History, permission: 'audit' },
     ],
   },
 ];
@@ -171,6 +137,14 @@ export function activeNav(path: string) {
   return (
     (
       {
+        trips: 'navTripsPrices',
+        packages: 'navTripsPrices',
+        collections: 'navTripsPrices',
+        prices: 'navTripsPrices',
+        media: 'navPhotosVideos',
+        hero: 'website',
+        homepage: 'website',
+        pages: 'website',
         queue: 'translations',
         languages: 'languageSettings',
         users: 'team',
@@ -213,7 +187,8 @@ function initials(name: string) {
 
 function AccountMenu({ compact = false }: { compact?: boolean }) {
   const { me, t, locale, setLocale, request, clear, report } = useAdmin(),
-    { navigate } = useGuard();
+    { navigate } = useGuard(),
+    groups = useNav();
   if (!me) return null;
   return (
     <Menu
@@ -236,6 +211,27 @@ function AccountMenu({ compact = false }: { compact?: boolean }) {
       }
       items={[
         { label: t('account'), onSelect: () => void navigate('/account') },
+        ...(can(me.role, 'settings')
+          ? [
+              {
+                label: t('settings'),
+                onSelect: () => void navigate('/settings'),
+              },
+            ]
+          : []),
+        ...(can(me.role, 'users')
+          ? [{ label: t('team'), onSelect: () => void navigate('/team') }]
+          : []),
+        ...(compact
+          ? groups
+              .filter((group) => group.label === 'navDeveloper')
+              .flatMap((group) =>
+                group.items.map((item) => ({
+                  label: t(item.id === 'seoSearch' ? 'navSeo' : item.id),
+                  onSelect: () => void navigate(item.href),
+                })),
+              )
+          : []),
         'separator',
         ...locales.map((code) => ({
           label: languageNames[code],
@@ -271,11 +267,12 @@ export function AppShell({
   const { t } = useAdmin(),
     groups = useNav(),
     current = activeNav(path),
-    flat = groups.flatMap((group) => group.items),
-    bottom = ['overview', 'requests', 'trips', 'media']
-      .map((id) => flat.find((item) => item.id === id))
-      .filter(Boolean) as Omit<NavItem, 'label'>[],
-    inBottom = bottom.some((item) => item.id === current);
+    bottom = groups.find((group) => group.label === null)?.items ?? [];
+  const mobileLabels: Record<string, string> = {
+    overview: 'navHome',
+    navTripsPrices: 'trips',
+    navPhotosVideos: 'navPhotos',
+  };
   return (
     <div className="shell">
       <a className="skip" href="#main">
@@ -313,10 +310,12 @@ export function AppShell({
                         href={item.href}
                         className="nav-link"
                         aria-current={current === item.id ? 'page' : undefined}
-                        title={t(item.id)}
+                        title={t(item.id === 'seoSearch' ? 'navSeo' : item.id)}
                       >
                         <Icon size={20} aria-hidden />
-                        <span className="nav-text">{t(item.id)}</span>
+                        <span className="nav-text">
+                          {t(item.id === 'seoSearch' ? 'navSeo' : item.id)}
+                        </span>
                         {item.id === 'requests' && <NewRequestsBadge />}
                       </AppLink>
                     </li>
@@ -360,20 +359,10 @@ export function AppShell({
                   <NewRequestsBadge className="bottom-badge" />
                 )}
               </span>
-              <span>{t(item.id)}</span>
+              <span>{t(mobileLabels[item.id] ?? item.id)}</span>
             </AppLink>
           );
         })}
-        <AppLink
-          href="/more"
-          className="bottom-link"
-          aria-current={!inBottom ? 'page' : undefined}
-        >
-          <span className="bottom-icon">
-            <Grid2X2 size={22} aria-hidden />
-          </span>
-          <span>{t('more')}</span>
-        </AppLink>
       </nav>
     </div>
   );
@@ -400,7 +389,9 @@ export function MorePage() {
                 <li key={item.id}>
                   <AppLink href={item.href} className="more-link">
                     <Icon size={20} aria-hidden />
-                    <span>{t(item.id)}</span>
+                    <span>
+                      {t(item.id === 'seoSearch' ? 'navSeo' : item.id)}
+                    </span>
                     {item.id === 'requests' && <NewRequestsBadge />}
                     <ChevronRight size={18} aria-hidden className="chev" />
                   </AppLink>

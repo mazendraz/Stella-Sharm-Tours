@@ -1,9 +1,10 @@
+import type { Role } from '@stella/shared/admin';
 import type { IncomingMessage } from 'node:http';
 export type Principal = {
   id: string;
   email: string;
   name: string;
-  role: 'owner' | 'manager' | 'editor' | 'sales';
+  role: Role;
   sessionId: string;
   reauthAt: Date | null;
 };

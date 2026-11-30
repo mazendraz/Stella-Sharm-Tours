@@ -543,7 +543,7 @@ export function HeroEditor({ id }: { id: string }) {
             : [];
   return (
     <EditorLayout
-      back={{ href: '/hero', label: t('hero') }}
+      back={{ href: '/website?tab=slides', label: t('websiteSlides') }}
       title={name || t('untitledSlide')}
       loading={!v}
       editor={editor as never}
@@ -580,7 +580,7 @@ export function HeroEditor({ id }: { id: string }) {
                       {},
                       { success: t('slideArchived') },
                     );
-                    await navigate('/hero');
+                    await navigate('/website?tab=slides');
                   }
                 : undefined
             }

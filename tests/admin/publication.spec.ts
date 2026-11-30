@@ -46,7 +46,7 @@ test.fixme('owner UI price and third hero changes reach the real public site wit
     await expect(page.locator('main h1')).toHaveText(en.requests);
     await web.goto('http://localhost:4983/en/t/tiran-island-boat');
     await expect(web.locator('.price-row').first()).toContainText(String(old));
-    await page.goto('/prices');
+    await page.goto('/trips?tab=prices');
     await page.getByRole('searchbox').fill(trip.title.en);
     await page
       .getByRole('button')

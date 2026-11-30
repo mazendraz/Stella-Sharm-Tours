@@ -22,7 +22,7 @@ const api =
   (verify ? 'http://localhost:4984' : 'http://localhost:4000');
 // Optional: directory for screenshots kept as QA evidence (never committed).
 const evidence = process.env.STELLA_QA_EVIDENCE;
-type Role = 'owner' | 'manager' | 'editor' | 'sales';
+type Role = 'owner' | 'manager' | 'editor' | 'sales' | 'developer';
 type Pool = Awaited<ReturnType<typeof localDatabase>>['pool'];
 
 async function staff(pool: Pool, role: Role) {
@@ -136,24 +136,37 @@ test.describe('SEO content admin', () => {
     const users: Staff[] = [];
     try {
       const owner = await staff(pool, 'owner');
-      users.push(owner);
+      const developer = await staff(pool, 'developer');
+      users.push(owner, developer);
       await login(page, owner);
+      await expect(page.locator('.sidebar-nav a[href="/seo"]')).toHaveCount(0);
+      await page.goto('/seo');
+      await expect(page.getByText(en.noAccessTitle)).toBeVisible();
+      await page.goto('/team');
+      await page.getByRole('button', { name: en.invite, exact: true }).click();
+      await expect(page.getByRole('dialog').getByRole('radio')).toHaveCount(4);
+      await expect(
+        page.getByRole('dialog').getByRole('radio', { name: en.developer }),
+      ).toHaveCount(0);
+      await login(page, developer);
       for (const [href, title] of [
         ['/seo', en.seoSearch],
         ['/content', en.travelContent],
         ['/verification', en.verificationCenter],
         ['/visibility', en.aiVisibility],
       ] as const) {
-        // Reach every screen through the navigation, as a user would.
-        // Phones reach the Website section through the "More" page.
-        const more = page
-          .getByRole('navigation', { name: en.mainNav })
-          .getByRole('link', { name: en.more, exact: true });
-        if (await more.isVisible()) await more.click();
-        await page
-          .getByRole('link', { name: title, exact: true })
-          .first()
-          .click();
+        const sidebar = page.locator('.sidebar-nav:visible');
+        if (await sidebar.isVisible()) {
+          await sidebar.locator('a[href="' + href + '"]').click();
+        } else {
+          await page.locator('.avatar-btn:visible').click();
+          await page
+            .getByRole('menuitem', {
+              name: href === '/seo' ? en.navSeo : title,
+              exact: true,
+            })
+            .click();
+        }
         await expect(page).toHaveURL(new RegExp(href + '$'));
         await expect(page.locator('main h1')).toHaveText(title);
         await expect(page.locator('.skeleton')).toHaveCount(0, {
@@ -195,13 +208,13 @@ test.describe('SEO content admin', () => {
       "select slug, title->>'en' as title from trips where status='published' and kind='trip' order by sort limit 1",
     );
     try {
-      const owner = await staff(pool, 'owner'),
+      const owner = await staff(pool, 'developer'),
         editor = await staff(pool, 'editor'),
         sales = await staff(pool, 'sales');
       users.push(owner, editor, sales);
 
-      // 1. Editor creates a draft with too little content.
-      await login(page, editor);
+      // 1. Developer creates a draft with too little content.
+      await login(page, owner);
       await page.goto('/content');
       await expect(page.locator('main h1')).toHaveText(en.travelContent);
       await page
@@ -234,10 +247,6 @@ test.describe('SEO content admin', () => {
             { exact: true },
           ),
         ).toBeVisible();
-      // Editors never see publication controls; the API refuses them too.
-      await expect(
-        page.getByRole('button', { name: en.contentPublish, exact: true }),
-      ).toHaveCount(0);
       await axe(page);
       await shot(page, 'guide-draft-blockers', info.project.name);
 
@@ -410,10 +419,7 @@ test.describe('SEO content admin', () => {
       // 4. Roles: an editor cannot change or unpublish a live page.
       await login(page, editor);
       await page.goto('/content/' + id);
-      await expect(page.getByText(en.contentLockedPublished)).toBeVisible();
-      await expect(
-        page.getByRole('button', { name: en.contentSave, exact: true }),
-      ).toBeDisabled();
+      await expect(page.getByText(en.noAccessTitle)).toBeVisible();
       const editorCookies = (await page.context().cookies())
         .map((c) => c.name + '=' + c.value)
         .join('; ');
@@ -485,7 +491,7 @@ test.describe('SEO content admin', () => {
     );
     const users: Staff[] = [];
     try {
-      const owner = await staff(pool, 'owner'),
+      const owner = await staff(pool, 'developer'),
         editor = await staff(pool, 'editor');
       users.push(owner, editor);
       await login(page, owner);
@@ -560,10 +566,10 @@ test.describe('SEO content admin', () => {
         '/v1/public/trips?locale=en',
       ])
         expect(await (await fetch(api + path)).text()).not.toContain(note);
-      // Editors can read but not record answers (UI and API).
+      // Editors cannot open the screen or record answers.
       await login(page, editor);
       await page.goto('/verification');
-      await expect(page.getByText(en.verifyOwnerOnly)).toBeVisible();
+      await expect(page.getByText(en.noAccessTitle)).toBeVisible();
       await expect(
         page.getByRole('button', { name: en.verifySave, exact: true }),
       ).toHaveCount(0);
@@ -599,8 +605,8 @@ test.describe('SEO content admin', () => {
     );
     const users: Staff[] = [];
     try {
-      const owner = await staff(pool, 'owner'),
-        editor = await staff(pool, 'editor');
+      const owner = await staff(pool, 'developer'),
+        editor = await staff(pool, 'developer');
       users.push(owner, editor);
       const existing = Number(
         (await pool.query('select count(*) from visibility_measurements'))
@@ -611,7 +617,7 @@ test.describe('SEO content admin', () => {
       await expect(page.locator('main h1')).toHaveText(en.aiVisibility);
       if (!existing)
         await expect(page.getByText(en.visibilityEmpty)).toBeVisible();
-      // Add one check (editor may record; deleting needs owner/manager).
+      // Record one check.
       const question = '=HYPERLINK("http://x") best excursions QA';
       await page.getByLabel(en.visibilityQuery, { exact: true }).fill(question);
       await page.getByLabel(en.visibilityMentionedQ).check();
@@ -620,9 +626,6 @@ test.describe('SEO content admin', () => {
         .click();
       await expect(page.getByText(en.visibilitySaved).first()).toBeVisible();
       await expect(page.getByRole('cell', { name: question })).toBeVisible();
-      await expect(
-        page.getByRole('button', { name: en.visibilityDelete, exact: true }),
-      ).toHaveCount(0);
       // Invalid input is refused (position must be ≥ 1).
       await page
         .getByLabel(en.visibilityQuery, { exact: true })
@@ -737,7 +740,7 @@ test.describe('SEO content admin', () => {
       "select id, slug, seo_title, seo_description from trips where status='published' and kind='trip' and seo_title is null order by sort limit 1",
     );
     try {
-      const owner = await staff(pool, 'owner');
+      const owner = await staff(pool, 'developer');
       users.push(owner);
       await login(page, owner);
       await page.goto('/seo/tours/' + trip.id);

@@ -82,7 +82,7 @@ test.fixme('real price, request and hero edits save and Undo through accessible 
     await page.getByLabel(en.password, { exact: true }).fill(password);
     await page.getByRole('button', { name: en.login, exact: true }).click();
     await expect(page.locator('main h1')).toHaveText(en.requests);
-    await page.goto('/prices');
+    await page.goto('/trips?tab=prices');
     await page.getByRole('searchbox').fill(String(title.en));
     await page
       .getByRole('button')

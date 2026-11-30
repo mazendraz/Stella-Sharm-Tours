@@ -1594,5 +1594,15 @@
   "platform_copilot": "Microsoft Copilot",
   "seoEditTexts": "Textos de búsqueda propios ({lang})",
   "seoSocialNote": "Las vistas previas en redes (Facebook, WhatsApp) usan el mismo título y descripción, con la imagen de portada de la excursión.",
-  "seoSaveTexts": "Guardar textos de búsqueda"
+  "seoSaveTexts": "Guardar textos de búsqueda",
+  "developer": "Desarrollador",
+  "navTripsPrices": "Excursiones y precios",
+  "navPhotosVideos": "Fotos y vídeos",
+  "navHome": "Inicio",
+  "navPhotos": "Fotos",
+  "websiteSlides": "Diapositivas de portada",
+  "websiteSections": "Secciones de inicio",
+  "websitePages": "Páginas y preguntas frecuentes",
+  "navSeo": "SEO",
+  "navDeveloper": "Desarrollo"
 }

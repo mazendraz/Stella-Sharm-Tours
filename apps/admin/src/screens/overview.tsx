@@ -50,7 +50,7 @@ export function Overview() {
       .map((code) => ({
         queryKey: ['/v1/admin/i18n/queue?locale=' + code],
         queryFn: () => request<Row[]>('/v1/admin/i18n/queue?locale=' + code),
-        enabled: can(role, 'translations'),
+        enabled: can(role, 'advanced'),
         staleTime: 60000,
       })),
   });
@@ -162,7 +162,7 @@ export function Overview() {
       href: '/trips?missing=price',
       done: t('allSet'),
     },
-    can(role, 'translations') && {
+    can(role, 'advanced') && {
       key: 'i18n',
       label: t('statTranslate'),
       value: toTranslate ?? undefined,
