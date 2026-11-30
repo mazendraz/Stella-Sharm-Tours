@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
-import { getFaq } from '@/lib/api';
+import Link from 'next/link';
+import { getFaq, getSavedTrips } from '@/lib/api';
 import { Content } from '@/components/text';
 import { Markdown } from '@/components/markdown';
 import { metadataFor, JsonLd } from '@/lib/seo';
@@ -23,11 +24,23 @@ export default async function FaqPage({
   const { locale } = await params,
     t = await getTranslations();
   let items;
+  const alternatives = getSavedTrips(
+    [
+      'ras-mohammed-bus',
+      'ras-mohammed-private-car',
+      'ras-mohammed-white-island-boat',
+      'ras-mohammed-white-island-vip-boat',
+    ],
+    locale,
+  ).catch(() => []);
   try {
     items = await getFaq(locale);
   } catch {
     return <Unavailable />;
   }
+  const trips = (await alternatives).flatMap((entry) =>
+    entry.status === 'available' ? [entry.trip] : [],
+  );
   return (
     <main id="main" className="wrap content-page">
       <p className="kicker">Stella Sharm Tours</p>
@@ -43,8 +56,33 @@ export default async function FaqPage({
             </div>
           </details>
         ))
-      ) : (
+      ) : trips.length < 2 ? (
         <p>{t('contentPending')}</p>
+      ) : null}
+      {trips.length >= 2 && (
+        <details className="faq-item">
+          <summary>{t('compareRasMohammed')}</summary>
+          <ul>
+            {trips.map((trip) => (
+              <li key={trip.slug}>
+                <Link href={'/' + locale + '/t/' + trip.slug}>
+                  <Content value={trip.title} />
+                </Link>
+                {trip.duration_label && (
+                  <>
+                    {' '}
+                    · <Content value={trip.duration_label} />
+                  </>
+                )}
+                {trip.summary && (
+                  <p>
+                    <Content value={trip.summary} />
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       {items.length > 0 && (
         // Valid FAQPage markup; Google shows FAQ rich results only for
