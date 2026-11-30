@@ -1,7 +1,7 @@
 import { storyPatch } from '@stella/shared/story';
 import { z } from 'zod';
 import {
-  roles,
+  teamRoles,
   localizedSchema,
   slugSchema,
   loginSchema,
@@ -20,6 +20,7 @@ import {
   reorderSchema,
   requestPatchSchema,
   heroSchema,
+  heroVisibilitySchema,
   collectionEditSchema,
   mediaPatchSchema,
   type Permission,
@@ -520,7 +521,10 @@ export const adminContracts: AdminContract[] = [
       method: 'post' as const,
       path: '/hero-slides/:id/' + action,
       permission: 'heroLive' as const,
-      body: empty,
+      body:
+        action === 'publish' || action === 'unpublish'
+          ? heroVisibilitySchema
+          : empty,
     }),
   ),
   {
@@ -609,7 +613,7 @@ export const adminContracts: AdminContract[] = [
     body: z.strictObject({
       email: z.email().max(254),
       name: z.string().trim().min(1).max(80),
-      role: z.enum(roles),
+      role: z.enum(teamRoles),
     }),
   },
   {
@@ -618,7 +622,7 @@ export const adminContracts: AdminContract[] = [
     permission: 'users',
     body: z.strictObject({
       name: z.string().trim().min(1).max(80).optional(),
-      role: z.enum(roles).optional(),
+      role: z.enum(teamRoles).optional(),
       disabled: z.boolean().optional(),
     }),
   },

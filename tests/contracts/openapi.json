@@ -16130,7 +16130,12 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {},
+                "properties": {
+                  "pairedId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
                 "additionalProperties": false
               }
             }
@@ -16273,7 +16278,12 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {},
+                "properties": {
+                  "pairedId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
                 "additionalProperties": false
               }
             }

@@ -1,4 +1,5 @@
 'use client';
+import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { can } from '@stella/shared/admin';
@@ -35,13 +36,6 @@ import {
   keywordsOut,
 } from '../components/search-keywords';
 
-const typeKey = (kind: unknown) =>
-  kind === 'private_virtual'
-    ? 'colVirtual'
-    : kind === 'packages'
-      ? 'colPackages'
-      : 'colNormal';
-
 function usePrivateSlugs() {
   const homepage = useData<Row>('/v1/admin/homepage');
   return useMemo(() => {
@@ -51,7 +45,7 @@ function usePrivateSlugs() {
   }, [homepage.data]);
 }
 
-export function CollectionsList() {
+export function CollectionsList({ tabs }: { tabs?: ReactNode }) {
   const { t, tp, locale, me, save } = useAdmin(),
     [archived, setArchived] = useState(false),
     list = useData<Row[]>(
@@ -81,23 +75,23 @@ export function CollectionsList() {
         : (trips.data ?? []).filter(
             (r) => r.kind === 'trip' && r.collectionId === row.id,
           ).length;
+  const subtitle = (row: Row) =>
+    row.kind === 'private_virtual'
+      ? t('privateFilledAutomatically')
+      : tp(
+          row.kind === 'packages' ? 'packagesCount' : 'tripsCount',
+          count(row),
+        );
   const columns: Column<Row>[] = [
     {
       key: 'name',
       header: t('name'),
       cell: (row) => (
-        <span className="strong">{content(row.name, locale)}</span>
+        <span className="cell-title">
+          <span className="strong">{content(row.name, locale)}</span>
+          <span className="muted small">{subtitle(row)}</span>
+        </span>
       ),
-    },
-    { key: 'type', header: t('type'), cell: (row) => t(typeKey(row.kind)) },
-    {
-      key: 'count',
-      header: t('trips'),
-      cell: (row) =>
-        tp(
-          row.kind === 'packages' ? 'packagesCount' : 'tripsCount',
-          count(row),
-        ),
     },
     {
       key: 'status',
@@ -202,13 +196,17 @@ export function CollectionsList() {
           label: t('newCollection'),
           onClick: () => setCreating(true),
         }}
-        menu={[
-          {
-            label: archived ? t('showActive') : t('showArchived'),
-            onSelect: () => setArchived((v) => !v),
-          },
-        ]}
+        secondary={
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setArchived((value) => !value)}
+          >
+            {t(archived ? 'showActive' : 'showArchived')}
+          </button>
+        }
       />
+      {tabs}
       <DataTable
         caption={t('collections')}
         columns={columns}
@@ -220,13 +218,7 @@ export function CollectionsList() {
         )}
         mobile={{
           title: (row) => content(row.name, locale),
-          meta: (row) =>
-            t(typeKey(row.kind)) +
-            ' · ' +
-            tp(
-              row.kind === 'packages' ? 'packagesCount' : 'tripsCount',
-              count(row),
-            ),
+          meta: subtitle,
           badge: (row) => <StatusBadge status={contentStatus(row)} />,
         }}
         menu={menu}
@@ -383,7 +375,7 @@ export function CollectionEditor({ id }: { id: string }) {
     : [];
   return (
     <EditorLayout
-      back={{ href: '/collections', label: t('collections') }}
+      back={{ href: '/trips?tab=collections', label: t('collections') }}
       title={name}
       loading={!v}
       editor={editor as never}

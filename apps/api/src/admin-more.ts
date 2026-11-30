@@ -14,7 +14,7 @@ import type { Database } from '@stella/db';
 import * as s from '@stella/db/schema';
 import {
   localizedSchema,
-  roles,
+  teamRoles,
   can,
   basicsSchema,
   scheduleSchema,
@@ -108,7 +108,7 @@ export function registerMore(
         z.strictObject({
           email: z.email().max(254),
           name: z.string().trim().min(1).max(80),
-          role: z.enum(roles),
+          role: z.enum(teamRoles),
         }),
       ),
       raw = opaque();
@@ -152,7 +152,7 @@ export function registerMore(
         c,
         z.strictObject({
           name: z.string().trim().min(1).max(80).optional(),
-          role: z.enum(roles).optional(),
+          role: z.enum(teamRoles).optional(),
           disabled: z.boolean().optional(),
         }),
       );

@@ -43,7 +43,7 @@ test('trip editor: duplicate, guard, seven-language save, Undo and no-op save', 
     await page.getByLabel(en.email, { exact: true }).fill(email);
     await page.getByLabel(en.password, { exact: true }).fill(password);
     await page.getByRole('button', { name: en.login, exact: true }).click();
-    await expect(page.locator('main h1')).toHaveText(en.overview);
+    await expect(page.locator('.overview-page h1')).toBeVisible();
     await page.goto('/trips/' + source.id);
     await page
       .locator('.editor-actions')
@@ -77,8 +77,8 @@ test('trip editor: duplicate, guard, seven-language save, Undo and no-op save', 
     await page.getByLabel(en.summary, { exact: true }).fill('QA summary');
     await expect(page.locator('.save-bar')).toContainText(en.basics);
     await page
-      .locator('.sidebar')
-      .getByRole('link', { name: en.trips })
+      .locator('.sidebar:visible, .bottom-nav:visible')
+      .locator('a[href="/trips"]')
       .click();
     await expect(page.getByRole('alertdialog')).toContainText(en.discardTitle);
     await page
@@ -186,7 +186,7 @@ test('trip editor: duplicate, guard, seven-language save, Undo and no-op save', 
         ).rows[0].amount_eur,
       );
     const original = await price();
-    await page.goto('/prices');
+    await page.goto('/trips?tab=prices');
     const row = page
       .locator('.data-table tr')
       .filter({ hasText: 'Quad Bike Safari (copy)' });

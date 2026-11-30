@@ -26,7 +26,12 @@ import { AppLink } from '../components/ui/link';
 import type { MenuItem } from '../components/ui/menu';
 import { HistorySection } from '../components/history';
 
-const staticPages = ['contact', 'terms', 'privacy', 'cancellation'] as const;
+export const staticPages = [
+  'contact',
+  'terms',
+  'privacy',
+  'cancellation',
+] as const;
 
 function pageState(blocks: Row[] | undefined) {
   if (!blocks) return null;
@@ -36,15 +41,20 @@ function pageState(blocks: Row[] | undefined) {
   return 'published';
 }
 
-export function PagesIndex() {
-  const { t, tp, locale, request } = useAdmin(),
-    faqs = useData<Row[]>('/v1/admin/faqs');
-  const blocks = useQueries({
+export function useStaticPageBlocks() {
+  const { request } = useAdmin();
+  return useQueries({
     queries: staticPages.map((key) => ({
       queryKey: ['/v1/admin/pages/' + key + '/blocks'],
       queryFn: () => request<Row[]>('/v1/admin/pages/' + key + '/blocks'),
     })),
   });
+}
+
+export function PagesIndex() {
+  const { t, tp, locale } = useAdmin();
+  const faqs = useData<Row[]>('/v1/admin/faqs');
+  const blocks = useStaticPageBlocks();
   usePageTitle(t('pages'));
   const data: Row[] = [
     {
@@ -117,7 +127,7 @@ export function PagesIndex() {
   ];
   return (
     <div className="page">
-      <PageHeader title={t('pages')} description={t('pagesDesc')} />
+      <PageHeader title={t('websitePages')} description={t('pagesDesc')} />
       <DataTable
         caption={t('pages')}
         columns={columns}
@@ -253,7 +263,7 @@ export function StaticPageEditor({ pageKey }: { pageKey: string }) {
   };
   return (
     <EditorLayout
-      back={{ href: '/pages', label: t('pages') }}
+      back={{ href: '/website?tab=pages', label: t('websitePages') }}
       title={t('page_' + pageKey)}
       loading={!v}
       editor={editor as never}
@@ -543,7 +553,7 @@ export function FaqEditor() {
   };
   return (
     <div className="page">
-      <AppLink href="/pages" className="back-link">
+      <AppLink href="/website?tab=pages" className="back-link">
         ← {t('pages')}
       </AppLink>
       <PageHeader

@@ -1,9 +1,10 @@
 'use client';
 import { Suspense, useEffect, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { can, type Permission } from '@stella/shared/admin';
-import { useAdmin } from '../lib/admin-context';
+import { useAdmin, useData } from '../lib/admin-context';
+import type { Row } from '../lib/content';
 import { GuardProvider } from '../lib/guard';
 import { Auth } from './auth';
 import { ConfirmProvider } from './ui/dialog';
@@ -42,23 +43,17 @@ const MediaLibrary = dynamic(() =>
 const MediaDetail = dynamic(() =>
   import('../screens/media').then((m) => m.MediaDetail),
 );
-const HeroList = dynamic(() =>
-  import('../screens/hero').then((m) => m.HeroList),
-);
 const HeroEditor = dynamic(() =>
   import('../screens/hero').then((m) => m.HeroEditor),
-);
-const Homepage = dynamic(() =>
-  import('../screens/homepage').then((m) => m.Homepage),
-);
-const PagesIndex = dynamic(() =>
-  import('../screens/pages').then((m) => m.PagesIndex),
 );
 const FaqEditor = dynamic(() =>
   import('../screens/pages').then((m) => m.FaqEditor),
 );
 const StaticPageEditor = dynamic(() =>
   import('../screens/pages').then((m) => m.StaticPageEditor),
+);
+const Website = dynamic(() =>
+  import('../screens/website').then((m) => m.Website),
 );
 const Translations = dynamic(() =>
   import('../screens/translations').then((m) => m.Translations),
@@ -111,18 +106,30 @@ const redirects: Record<string, string> = {
   '/queue': '/translations',
   '/languages': '/settings/languages',
   '/users': '/team',
+  '/prices': '/trips',
+  '/packages': '/trips?tab=packages',
+  '/collections': '/trips?tab=collections',
+  '/hero': '/website?tab=slides',
+  '/homepage': '/website?tab=sections',
+  '/pages': '/website?tab=pages',
 };
 
 function Routes() {
   const { me, t } = useAdmin(),
     path = usePathname() || '/',
+    search = useSearchParams(),
     router = useRouter(),
     parts = path.split('/').filter(Boolean),
     [section, id, sub] = parts;
   useEffect(() => {
-    const target = redirects['/' + (section ?? '')];
-    if (target) router.replace(target);
-  }, [section, router]);
+    const target = redirects[path];
+    if (!target) return;
+    const [destination, query] = target.split('?');
+    const params = new URLSearchParams(search.toString());
+    for (const [key, value] of new URLSearchParams(query))
+      params.set(key, value);
+    router.replace(destination + (params.size ? '?' + params : ''));
+  }, [path, search, router]);
   const allowed = (permission: Permission | null) =>
     !permission || can(me!.role, permission);
   const guard = (permission: Permission | null, node: ReactNode) =>
@@ -138,23 +145,21 @@ function Routes() {
     case 'trips':
       screen = guard(
         'content',
-        id ? <TripEditor key={id} id={id} /> : <TripsList />,
+        id ? <TripEditor key={id} id={id} /> : <TripsIndex />,
       );
       break;
     case 'packages':
-      screen = guard(
-        'content',
-        id ? <PackageEditor key={id} id={id} /> : <PackagesList />,
-      );
+      screen = guard('content', id ? <PackageEditor key={id} id={id} /> : null);
       break;
     case 'collections':
       screen = guard(
         'content',
-        id ? <CollectionEditor key={id} id={id} /> : <CollectionsList />,
+        id ? <CollectionEditor key={id} id={id} /> : null,
       );
       break;
     case 'prices':
-      screen = guard('prices', <Prices />);
+    case 'homepage':
+      screen = null;
       break;
     case 'media':
       screen = guard(
@@ -163,20 +168,15 @@ function Routes() {
       );
       break;
     case 'hero':
-      screen = guard(
-        'heroDraft',
-        id ? <HeroEditor key={id} id={id} /> : <HeroList />,
-      );
+      screen = guard('heroDraft', id ? <HeroEditor key={id} id={id} /> : null);
       break;
-    case 'homepage':
-      screen = guard('content', <Homepage />);
+    case 'website':
+      screen = guard('content', <Website />);
       break;
     case 'pages':
       screen = guard(
         'content',
-        !id ? (
-          <PagesIndex />
-        ) : id === 'faq' ? (
+        !id ? null : id === 'faq' ? (
           <FaqEditor />
         ) : (
           <StaticPageEditor key={id} pageKey={id} />
@@ -185,16 +185,16 @@ function Routes() {
       break;
     case 'translations':
     case 'queue':
-      screen = guard('translations', <Translations />);
+      screen = guard('advanced', <Translations />);
       break;
     case 'settings':
       screen =
         id === 'languages'
-          ? guard('languages', <LanguageSettings />)
+          ? guard('advanced', <LanguageSettings />)
           : guard('settings', <SettingsScreen />);
       break;
     case 'languages':
-      screen = guard('languages', <LanguageSettings />);
+      screen = guard('advanced', <LanguageSettings />);
       break;
     case 'team':
     case 'users':
@@ -202,21 +202,21 @@ function Routes() {
       break;
     case 'seo':
       screen = guard(
-        'content',
+        'advanced',
         <Seo {...(id ? { tab: id } : {})} {...(sub ? { id: sub } : {})} />,
       );
       break;
     case 'content':
-      screen = guard('content', <ContentPages {...(id ? { id } : {})} />);
+      screen = guard('advanced', <ContentPages {...(id ? { id } : {})} />);
       break;
     case 'verification':
-      screen = guard('content', <Verification />);
+      screen = guard('advanced', <Verification />);
       break;
     case 'visibility':
-      screen = guard('content', <Visibility />);
+      screen = guard('advanced', <Visibility />);
       break;
     case 'activity':
-      screen = guard('audit', <Activity />);
+      screen = guard('advanced', <Activity />);
       break;
     case 'account':
       screen = <Account />;
@@ -235,6 +235,42 @@ function Routes() {
       </Suspense>
     </AppShell>
   );
+}
+
+function TripsIndex() {
+  const { me, t } = useAdmin();
+  const tab = useSearchParams().get('tab');
+  const trips = useData<Row[]>('/v1/admin/trips');
+  const packages = useData<Row[]>('/v1/admin/packages');
+  const collections = useData<Row[]>('/v1/admin/collections');
+  const selected = tab === 'packages' || tab === 'collections' ? tab : 'trips';
+  if (tab === 'prices')
+    return can(me!.role, 'prices') ? <Prices /> : <NoAccess />;
+  const tabs = (
+    <nav className="catalog-chips" aria-label={t('navTripsPrices')}>
+      {[
+        {
+          id: 'trips',
+          count: trips.data?.filter((row) => row.kind === 'trip').length,
+        },
+        { id: 'packages', count: packages.data?.length },
+        { id: 'collections', count: collections.data?.length },
+      ].map(({ id, count }) => (
+        <AppLink
+          className="btn"
+          key={id}
+          href={id === 'trips' ? '/trips' : '/trips?tab=' + id}
+          aria-current={selected === id ? 'page' : undefined}
+        >
+          {t(id)}
+          {count === undefined ? '' : ' · ' + count}
+        </AppLink>
+      ))}
+    </nav>
+  );
+  if (selected === 'packages') return <PackagesList tabs={tabs} />;
+  if (selected === 'collections') return <CollectionsList tabs={tabs} />;
+  return <TripsList tabs={tabs} />;
 }
 
 function NoAccess() {

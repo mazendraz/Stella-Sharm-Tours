@@ -11,7 +11,6 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { can } from '@stella/shared/admin';
-import { isCoreLocale, type Locale } from '@stella/shared';
 import {
   scheduleNotice,
   storedScheduleNotice,
@@ -19,7 +18,7 @@ import {
 import { bookingArea } from '@stella/shared/i18n/guests';
 import { useAdmin, useData } from '../lib/admin-context';
 import { content, obj, rows, type Row } from '../lib/content';
-import { addDays, dateTime, dayLabel, money, relative } from '../lib/format';
+import { dateTime, dayLabel, money, relative } from '../lib/format';
 import { usePriceText, formatLabelKey } from '../lib/catalog';
 import { useGuard } from '../lib/guard';
 import { AppLink } from '../components/ui/link';
@@ -30,24 +29,18 @@ import { useConfirm } from '../components/ui/dialog';
 import { WhatsAppIcon } from '../components/ui/whatsapp-icon';
 import { EmptyState, LoadError, Skeleton } from '../components/ui/states';
 import { FormField, AutoTextarea } from '../components/ui/field';
+import { requestWhatsApp, tripDate } from '../lib/request-contact';
 import { usePageTitle } from '../components/ui/editor';
 
-const replies: Record<string, string> = {
-  en: 'Hello {name}, this is Stella Sharm Tours about your request {ref}.\n{trips}\nPickup: {pickup}\nPickup time: [to confirm]',
-  it: 'Ciao {name}, siamo Stella Sharm Tours e ti contattiamo per la richiesta {ref}.\n{trips}\nRitiro: {pickup}\nOrario di ritiro: [da confermare]',
-  es: 'Hola {name}, somos Stella Sharm Tours y te escribimos sobre tu solicitud {ref}.\n{trips}\nRecogida: {pickup}\nHora de recogida: [por confirmar]',
-  fr: 'Bonjour {name}, ici Stella Sharm Tours au sujet de votre demande {ref}.\n{trips}\nPrise en charge : {pickup}\nHeure de prise en charge : [à confirmer]',
-  de: 'Hallo {name}, hier ist Stella Sharm Tours zu deiner Anfrage {ref}.\n{trips}\nAbholung: {pickup}\nAbholzeit: [noch zu bestätigen]',
-  ru: 'Здравствуйте, {name}! Это Stella Sharm Tours по вашей заявке {ref}.\n{trips}\nМесто трансфера: {pickup}\nВремя трансфера: [уточняется]',
-  tr: 'Merhaba {name}, {ref} talebiniz için Stella Sharm Tours olarak yazıyoruz.\n{trips}\nAlınış yeri: {pickup}\nAlınış saati: [teyit edilecek]',
-};
-const mainTabs = ['new', 'contacted', 'confirmed'] as const;
-const moreTabs = ['completed', 'cancelled', 'spam', 'all'] as const;
-const tabs = [...mainTabs, ...moreTabs] as const;
-
-/** Trip date = request start date + (dayIndex − 1); dayIndex is 1-based. */
-const tripDate = (start: unknown, dayIndex: unknown) =>
-  start ? addDays(String(start), Number(dayIndex ?? 1) - 1) : null;
+const tabs = [
+  'new',
+  'contacted',
+  'confirmed',
+  'completed',
+  'cancelled',
+  'spam',
+  'all',
+] as const;
 
 export function Requests({ id }: { id?: string }) {
   const { t, tp, locale, me, request, report, notify } = useAdmin(),
@@ -135,56 +128,29 @@ export function Requests({ id }: { id?: string }) {
             />
           )}
         </header>
-        <div className="tabs-row">
-          <div className="tabs" role="tablist" aria-label={t('requestStatus')}>
-            {[
-              ...mainTabs,
-              ...((moreTabs as readonly string[]).includes(status)
-                ? [status]
-                : []),
-            ].map((value) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={status === value}
-                className="tab"
-                onClick={() => setStatus(value)}
-              >
-                {t(value === 'all' ? 'all' : 'req_' + value)}
-                <span className="tab-count">
-                  {counts.data
-                    ? new Intl.NumberFormat(locale).format(
-                        counts.data[value] ?? 0,
-                      )
-                    : ''}
-                </span>
-              </button>
-            ))}
-          </div>
-          <Menu
-            label={t('moreStatuses')}
-            triggerClass="tab tab-more"
-            trigger={
-              <>
-                {t('moreTab')}
-                <ChevronDown size={16} aria-hidden />
-              </>
-            }
-            items={moreTabs
-              .filter((value) => value !== status)
-              .map((value) => ({
-                label:
-                  t(value === 'all' ? 'all' : 'req_' + value) +
-                  (counts.data
-                    ? ' · ' +
-                      new Intl.NumberFormat(locale).format(
-                        counts.data[value] ?? 0,
-                      )
-                    : ''),
-                onSelect: () => setStatus(value),
-              }))}
-          />
+        <div
+          className="request-status-chips"
+          role="group"
+          aria-label={t('requestStatus')}
+        >
+          {tabs.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={status === value}
+              className="btn"
+              onClick={() => setStatus(value)}
+            >
+              {t(value === 'all' ? 'all' : 'req_' + value)}
+              <span className="tab-count">
+                {counts.data
+                  ? new Intl.NumberFormat(locale).format(
+                      counts.data[value] ?? 0,
+                    )
+                  : ''}
+              </span>
+            </button>
+          ))}
         </div>
         <div className="inbox-tools">
           <SearchBox
@@ -499,32 +465,16 @@ function RequestDetail({
   );
   if (query.isPending) return <Skeleton variant="editor" rows={4} />;
   if (!row) return <LoadError retry={() => void query.refetch()} />;
-  const customerLocale: Locale = isCoreLocale(String(row.locale))
-    ? (String(row.locale) as Locale)
-    : 'en';
   const dates = items.map((item) => tripDate(row.startDate, item.dayIndex));
   const dupes = new Set(dates.filter((d, i) => d && dates.indexOf(d) !== i));
-  const message = (replies[customerLocale] ?? replies.en!).replace(
-    /\{(name|ref|trips|pickup)\}/g,
-    (_, key: string) =>
-      ({
-        name: String(row.name),
-        ref: String(row.ref),
-        trips: items
-          .map(
-            (item, index) =>
-              (dates[index]
-                ? dayLabel(dates[index]!, customerLocale) + ' — '
-                : '') + content(item.title, customerLocale),
-          )
-          .join('\n'),
-        pickup: bookingArea(String(row.pickupArea ?? ''), customerLocale),
-      })[key] ?? '',
-  );
-  const phone = String(row.phone ?? ''),
-    validPhone = /^\+[1-9]\d{7,14}$/.test(phone),
-    anonymized = !!row.anonymizedAt,
-    status = String(row.status);
+  const {
+    phone,
+    validPhone,
+    href: whatsappHref,
+    customerLocale,
+  } = requestWhatsApp(row, items);
+  const anonymized = !!row.anonymizedAt;
+  const status = String(row.status);
   const forward: Record<string, string | undefined> = {
     new: 'contacted',
     contacted: 'confirmed',
@@ -627,12 +577,7 @@ function RequestDetail({
           {validPhone && (
             <a
               className="btn btn-whatsapp"
-              href={
-                'https://wa.me/' +
-                phone.slice(1) +
-                '?text=' +
-                encodeURIComponent(message)
-              }
+              href={whatsappHref ?? undefined}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => status === 'new' && setAskContacted(true)}
