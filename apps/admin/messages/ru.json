@@ -1604,5 +1604,12 @@
   "websiteSections": "Разделы главной страницы",
   "websitePages": "Страницы и частые вопросы",
   "navSeo": "SEO",
-  "navDeveloper": "Разработка"
+  "navDeveloper": "Разработка",
+  "bulkTogether": "Повысить или снизить цены вместе",
+  "previousPrice": "было {price}",
+  "savePriceLive": "Сохранить — сайт обновится сразу",
+  "privateOnly": "Только индивидуальная",
+  "groupOrPrivate": "Групповая или индивидуальная",
+  "shownOnWebsite": "Показано на сайте",
+  "privateFilledAutomatically": "Автоматически добавляются индивидуальные экскурсии"
 }

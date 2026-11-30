@@ -1604,5 +1604,12 @@
   "websiteSections": "Secciones de inicio",
   "websitePages": "Páginas y preguntas frecuentes",
   "navSeo": "SEO",
-  "navDeveloper": "Desarrollo"
+  "navDeveloper": "Desarrollo",
+  "bulkTogether": "Subir o bajar precios en conjunto",
+  "previousPrice": "antes {price}",
+  "savePriceLive": "Guardar — el sitio se actualiza ahora",
+  "privateOnly": "Solo privada",
+  "groupOrPrivate": "En grupo o privada",
+  "shownOnWebsite": "Visible en el sitio web",
+  "privateFilledAutomatically": "Se completa automáticamente con excursiones privadas"
 }

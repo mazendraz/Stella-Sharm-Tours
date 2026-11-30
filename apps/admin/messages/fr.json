@@ -1604,5 +1604,12 @@
   "websiteSections": "Sections de l’accueil",
   "websitePages": "Pages et FAQ",
   "navSeo": "SEO",
-  "navDeveloper": "Développement"
+  "navDeveloper": "Développement",
+  "bulkTogether": "Augmenter ou baisser les tarifs ensemble",
+  "previousPrice": "auparavant {price}",
+  "savePriceLive": "Enregistrer — mise à jour immédiate du site",
+  "privateOnly": "Privée uniquement",
+  "groupOrPrivate": "En groupe ou privée",
+  "shownOnWebsite": "Visible sur le site",
+  "privateFilledAutomatically": "Alimentée automatiquement par les excursions privées"
 }

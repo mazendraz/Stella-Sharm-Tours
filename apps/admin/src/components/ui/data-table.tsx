@@ -137,6 +137,7 @@ type Props<T> = {
     title: (row: T) => ReactNode;
     meta?: (row: T) => ReactNode;
     badge?: (row: T) => ReactNode;
+    actions?: (row: T) => ReactNode;
   };
   menu?: (row: T) => MenuItem[];
   loading?: boolean;
@@ -431,7 +432,9 @@ function MobileGroup<T>({
           <li
             key={key}
             className={
-              'data-list-item' + (props.selectedKey === key ? ' selected' : '')
+              'data-list-item' +
+              (props.mobile.actions ? ' has-list-actions' : '') +
+              (props.selectedKey === key ? ' selected' : '')
             }
           >
             {href ? (
@@ -442,6 +445,9 @@ function MobileGroup<T>({
               <div className="list-link">{inner}</div>
             )}
             {menu.length > 0 && <Menu items={menu} label={t('moreActions')} />}
+            {props.mobile.actions && (
+              <div className="list-actions">{props.mobile.actions(row)}</div>
+            )}
           </li>
         );
       })}

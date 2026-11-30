@@ -27,6 +27,7 @@ Users: Stella's owner and 2–5 staff. They will use it **on their phones**, oft
 
 ## 2. Navigation
 
+- [x] Trips & prices tabs, inline price editing and website visibility (redesign step 2).
 - [x] Simplified navigation and developer-only screen access (redesign step 1).
 - To provision a developer, run `pnpm admin:grant-developer <email>` with the migration database credential for an existing active non-owner account. The command ends the account’s sessions. Team invitations and role edits cannot grant developer access.
 

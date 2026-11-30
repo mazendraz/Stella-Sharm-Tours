@@ -4,19 +4,14 @@ import { useUrlState } from '../lib/url-state';
 import { can } from '@stella/shared/admin';
 import { useAdmin, useData } from '../lib/admin-context';
 import { content, obj, type Row } from '../lib/content';
-import { relative } from '../lib/format';
-import {
-  formatLabelKey,
-  translationProgress,
-  usePriceText,
-  usePreview,
-} from '../lib/catalog';
+import { translationProgress, usePriceText, usePreview } from '../lib/catalog';
 import { useTripActions, useDebouncedReorder } from '../lib/trip-actions';
 import { useGuard } from '../lib/guard';
 import { useMediaMap } from '../lib/catalog';
 import { PageHeader } from '../components/ui/page-header';
 import { DataTable, SearchBox, type Column } from '../components/ui/data-table';
-import { FilterBar } from '../components/ui/filter-bar';
+import { BulkDialog, InlinePrice, useInlinePrice } from './prices';
+import { type ReactNode } from 'react';
 import { StatusBadge, contentStatus } from '../components/ui/status';
 import { MediaThumb } from '../components/ui/media-picker';
 import { Toggle } from '../components/ui/field';
@@ -49,23 +44,21 @@ export function TranslationMeter({ row }: { row: Row }) {
   );
 }
 
-export function TripsList() {
+export function TripsList({ tabs }: { tabs?: ReactNode }) {
   const { t, tp, locale, me, save } = useAdmin(),
     [filters, setFilters] = useUrlState({
       q: '',
       collection: '',
       status: '',
       format: '',
-      group: '1',
       missing: '',
     }),
     { q, collection, status, format, missing } = filters,
-    grouped = filters.group === '1',
+    grouped = !collection,
     setQ = (v: string) => setFilters({ q: v }),
     setCollection = (v: string) => setFilters({ collection: v }),
-    setStatus = (v: string) => setFilters({ status: v }),
-    setFormat = (v: string) => setFilters({ format: v }),
-    setGrouped = (v: boolean) => setFilters({ group: v ? '1' : '0' }),
+    [bulk, setBulk] = useState(false),
+    [publishing, setPublishing] = useState<string | null>(null),
     [creating, setCreating] = useState(false),
     [localOrder, setLocalOrder] = useState<string[] | null>(null),
     archivedView = status === 'archived',
@@ -76,6 +69,14 @@ export function TripsList() {
     homepage = useData<Row>('/v1/admin/homepage'),
     media = useMediaMap(),
     priceText = usePriceText(),
+    canPrice = can(me!.role, 'prices'),
+    priceList = useData<Row[]>(
+      '/v1/admin/price-list',
+      canPrice && !archivedView,
+    ),
+    editor = useInlinePrice('trips-inline-price', async () =>
+      Promise.all([priceList.refetch(), trips.refetch()]),
+    ),
     preview = usePreview(),
     actions = useTripActions('trip'),
     confirm = useConfirm(),
@@ -146,6 +147,69 @@ export function TripsList() {
           },
         ])
     : undefined;
+  const subtitle = (row: Row) =>
+    [
+      collectionName(row.collectionId),
+      t(
+        row.format === 'private'
+          ? 'privateOnly'
+          : row.format === 'group'
+            ? 'fmtGroup'
+            : 'groupOrPrivate',
+      ),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  const priceCell = (row: Row, mobile = false) => {
+    const fallback = priceText(
+      row.primaryUnit
+        ? { amountEur: row.primaryAmountEur, unit: row.primaryUnit }
+        : null,
+      !!row.onRequest,
+    );
+    const priced = priceList.data?.find((item) => item.id === row.id);
+    return canPrice && priced ? (
+      <InlinePrice
+        row={priced}
+        fallback={fallback}
+        editor={editor}
+        mobile={mobile}
+      />
+    ) : (
+      fallback
+    );
+  };
+  const changeVisibility = async (row: Row) => {
+    if (publishing) return;
+    setPublishing(row.id);
+    try {
+      if (row.status === 'published') {
+        if (
+          await confirm({
+            title: t('unpublishTitle', { name: content(row.title, locale) }),
+            body: t('unpublishBody'),
+            confirmLabel: t('unpublish'),
+          })
+        )
+          await actions.unpublish(row.id);
+      } else await actions.publish(row.id);
+    } catch {
+      // The shared action reports the error.
+    } finally {
+      setPublishing(null);
+    }
+  };
+  const visibility = (row: Row) =>
+    canPublish && !archivedView ? (
+      <Toggle
+        checked={row.status === 'published'}
+        disabled={!!publishing}
+        onChange={() => void changeVisibility(row)}
+        label={t('shownOnWebsite')}
+      />
+    ) : (
+      <StatusBadge status={contentStatus(row)} />
+    );
   const columns: Column<Row>[] = [
     {
       key: 'title',
@@ -155,55 +219,12 @@ export function TripsList() {
           <span className="strong">
             {content(row.title, locale) || t('untitled')}
           </span>
-          <span className="muted small mono">{String(row.slug)}</span>
+          <span className="muted small">{subtitle(row)}</span>
         </span>
       ),
     },
-    ...(grouped
-      ? []
-      : [
-          {
-            key: 'collection',
-            header: t('collection'),
-            className: 'hide-md nowrap',
-            cell: (row: Row) => collectionName(row.collectionId),
-          },
-        ]),
-    {
-      key: 'format',
-      header: t('format'),
-      className: 'hide-md nowrap',
-      cell: (row) => t(formatLabelKey(row.format)),
-    },
-    {
-      key: 'price',
-      header: t('mainPrice'),
-      className: 'nowrap',
-      cell: (row) =>
-        priceText(
-          row.primaryUnit
-            ? { amountEur: row.primaryAmountEur, unit: row.primaryUnit }
-            : null,
-          !!row.onRequest,
-        ),
-    },
-    {
-      key: 'i18n',
-      header: t('translationsShort'),
-      className: 'hide-lg',
-      cell: (row) => <TranslationMeter row={row} />,
-    },
-    {
-      key: 'status',
-      header: t('status'),
-      cell: (row) => <StatusBadge status={contentStatus(row)} />,
-    },
-    {
-      key: 'updated',
-      header: t('updated'),
-      className: 'hide-lg nowrap muted',
-      cell: (row) => relative(String(row.updatedAt), locale),
-    },
+    { key: 'price', header: t('mainPrice'), cell: (row) => priceCell(row) },
+    { key: 'status', header: t('status'), cell: visibility },
   ];
   const menu = (row: Row): MenuItem[] => {
     const name = content(row.title, locale);
@@ -228,33 +249,10 @@ export function TripsList() {
     });
     if (canPublish)
       items.push(
-        row.status === 'published'
-          ? {
-              label: t('unpublish'),
-              onSelect: async () => {
-                if (
-                  await confirm({
-                    title: t('unpublishTitle', { name }),
-                    body: t('unpublishBody'),
-                    confirmLabel: t('unpublish'),
-                  })
-                )
-                  await actions.unpublish(row.id).catch(() => {});
-              },
-            }
-          : {
-              label: t('publish'),
-              onSelect: async () => {
-                if (
-                  await confirm({
-                    title: t('publishTitle', { name }),
-                    body: t('publishBody'),
-                    confirmLabel: t('publish'),
-                  })
-                )
-                  await actions.publish(row.id).catch(() => {});
-              },
-            },
+        {
+          label: t(row.status === 'published' ? 'unpublish' : 'publish'),
+          onSelect: () => void changeVisibility(row),
+        },
         'separator',
         {
           label: t('archive'),
@@ -277,10 +275,17 @@ export function TripsList() {
   return (
     <div className="page">
       <PageHeader
-        title={t('trips')}
-        description={t('tripsDesc')}
+        title={t('navTripsPrices')}
+        secondary={
+          canPrice && (
+            <button type="button" className="btn" onClick={() => setBulk(true)}>
+              {t('bulkTogether')}
+            </button>
+          )
+        }
         primary={{ label: t('newTrip'), onClick: () => setCreating(true) }}
       />
+      {tabs}
       <DataTable
         caption={t('trips')}
         columns={columns}
@@ -293,15 +298,13 @@ export function TripsList() {
         )}
         mobile={{
           title: (row) => content(row.title, locale) || t('untitled'),
-          meta: (row) =>
-            (grouped ? '' : collectionName(row.collectionId) + ' · ') +
-            priceText(
-              row.primaryUnit
-                ? { amountEur: row.primaryAmountEur, unit: row.primaryUnit }
-                : null,
-              !!row.onRequest,
-            ),
-          badge: (row) => <StatusBadge status={contentStatus(row)} />,
+          meta: subtitle,
+          actions: (row) => (
+            <>
+              {priceCell(row, true)}
+              {visibility(row)}
+            </>
+          ),
         }}
         menu={menu}
         loading={trips.isPending || collections.isPending}
@@ -339,74 +342,74 @@ export function TripsList() {
           },
         }}
         toolbar={
-          <FilterBar
-            search={
-              <SearchBox
-                value={q}
-                onChange={setQ}
-                placeholder={t('searchTrips')}
-              />
-            }
-            active={[collection, status, format].filter(Boolean).length}
-            pinned={
-              missing && (
+          <div className="catalog-filters">
+            <SearchBox
+              value={q}
+              onChange={setQ}
+              placeholder={t('searchTrips')}
+            />
+            <div className="catalog-chips">
+              {[
+                { id: '', label: t('all'), count: all.length },
+                {
+                  id: 'private-home',
+                  label: t('onHomePrivate'),
+                  count: all.filter((row) => privateSlugs.has(String(row.slug)))
+                    .length,
+                },
+                ...normal.map((c) => ({
+                  id: c.id,
+                  label: content(c.name, locale),
+                  count: all.filter((row) => row.collectionId === c.id).length,
+                })),
+              ].map(({ id, label, count }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="btn"
+                  aria-pressed={collection === id}
+                  onClick={() => setCollection(id)}
+                >
+                  {label} · {count}
+                </button>
+              ))}
+            </div>
+            <div className="catalog-chips">
+              <button
+                type="button"
+                className="btn"
+                aria-pressed={archivedView}
+                onClick={() =>
+                  setFilters({ status: archivedView ? '' : 'archived' })
+                }
+              >
+                {t(archivedView ? 'showActive' : 'showArchived')}
+              </button>
+              {missing && (
                 <button
                   type="button"
-                  className="chip removable filter-chip"
+                  className="btn"
                   onClick={() => setFilters({ missing: '' })}
                 >
                   {t(
                     missing === 'price'
                       ? 'filterMissingPrice'
                       : 'filterMissingCover',
-                  )}
-                  <span aria-hidden> ✕</span>
-                  <span className="sr-only"> — {t('clearFilters')}</span>
+                  )}{' '}
+                  ×
                 </button>
-              )
-            }
-          >
-            <select
-              aria-label={t('collection')}
-              value={collection}
-              onChange={(event) => setCollection(event.target.value)}
-            >
-              <option value="">{t('allCollections')}</option>
-              <option value="private-home">{t('onHomePrivate')}</option>
-              {normal.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {content(c.name, locale)}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label={t('status')}
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-            >
-              <option value="">{t('allStatuses')}</option>
-              <option value="published">{t('published')}</option>
-              <option value="draft">{t('draft')}</option>
-              <option value="archived">{t('archived')}</option>
-            </select>
-            <select
-              aria-label={t('format')}
-              value={format}
-              onChange={(e) => setFormat(e.target.value)}
-            >
-              <option value="">{t('allFormats')}</option>
-              <option value="group">{t('fmtGroup')}</option>
-              <option value="private">{t('fmtPrivate')}</option>
-              <option value="both">{t('fmtBoth')}</option>
-            </select>
-            <Toggle
-              checked={grouped}
-              onChange={setGrouped}
-              label={t('groupByCollection')}
-            />
-          </FilterBar>
+              )}
+            </div>
+          </div>
         }
       />
+      {bulk && (
+        <BulkDialog
+          onClose={() => setBulk(false)}
+          collections={normal}
+          trips={all}
+        />
+      )}
       {creating && (
         <CreateDialog
           title={t('newTrip')}

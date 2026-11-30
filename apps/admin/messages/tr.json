@@ -1604,5 +1604,12 @@
   "websiteSections": "Ana sayfa bölümleri",
   "websitePages": "Sayfalar ve SSS",
   "navSeo": "SEO",
-  "navDeveloper": "Geliştirici"
+  "navDeveloper": "Geliştirici",
+  "bulkTogether": "Fiyatları topluca artır veya düşür",
+  "previousPrice": "önceki fiyat {price}",
+  "savePriceLive": "Kaydet — site hemen güncellenir",
+  "privateOnly": "Yalnızca özel",
+  "groupOrPrivate": "Grup veya özel",
+  "shownOnWebsite": "Sitede gösteriliyor",
+  "privateFilledAutomatically": "Özel turlar otomatik olarak eklenir"
 }

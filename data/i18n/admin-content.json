@@ -1744,5 +1744,68 @@
     "Entwicklung",
     "Разработка",
     "Geliştirici"
+  ],
+  "bulkTogether": [
+    "Raise or lower prices together",
+    "Aumenta o riduci i prezzi insieme",
+    "Subir o bajar precios en conjunto",
+    "Augmenter ou baisser les tarifs ensemble",
+    "Preise gemeinsam erhöhen oder senken",
+    "Повысить или снизить цены вместе",
+    "Fiyatları topluca artır veya düşür"
+  ],
+  "previousPrice": [
+    "was {price}",
+    "prima {price}",
+    "antes {price}",
+    "auparavant {price}",
+    "vorher {price}",
+    "было {price}",
+    "önceki fiyat {price}"
+  ],
+  "savePriceLive": [
+    "Save — website updates now",
+    "Salva — il sito si aggiorna subito",
+    "Guardar — el sitio se actualiza ahora",
+    "Enregistrer — mise à jour immédiate du site",
+    "Speichern — Website wird sofort aktualisiert",
+    "Сохранить — сайт обновится сразу",
+    "Kaydet — site hemen güncellenir"
+  ],
+  "privateOnly": [
+    "Private only",
+    "Solo privata",
+    "Solo privada",
+    "Privée uniquement",
+    "Nur privat",
+    "Только индивидуальная",
+    "Yalnızca özel"
+  ],
+  "groupOrPrivate": [
+    "Group or private",
+    "Di gruppo o privata",
+    "En grupo o privada",
+    "En groupe ou privée",
+    "Gruppe oder privat",
+    "Групповая или индивидуальная",
+    "Grup veya özel"
+  ],
+  "shownOnWebsite": [
+    "Shown on website",
+    "Visibile sul sito",
+    "Visible en el sitio web",
+    "Visible sur le site",
+    "Auf der Website sichtbar",
+    "Показано на сайте",
+    "Sitede gösteriliyor"
+  ],
+  "privateFilledAutomatically": [
+    "Filled automatically with private trips",
+    "Si aggiorna automaticamente con le escursioni private",
+    "Se completa automáticamente con excursiones privadas",
+    "Alimentée automatiquement par les excursions privées",
+    "Wird automatisch mit privaten Ausflügen gefüllt",
+    "Автоматически добавляются индивидуальные экскурсии",
+    "Özel turlar otomatik olarak eklenir"
   ]
 }

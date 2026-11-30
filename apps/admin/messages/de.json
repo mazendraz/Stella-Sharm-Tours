@@ -1604,5 +1604,12 @@
   "websiteSections": "Startseitenbereiche",
   "websitePages": "Seiten und FAQ",
   "navSeo": "SEO",
-  "navDeveloper": "Entwicklung"
+  "navDeveloper": "Entwicklung",
+  "bulkTogether": "Preise gemeinsam erhöhen oder senken",
+  "previousPrice": "vorher {price}",
+  "savePriceLive": "Speichern — Website wird sofort aktualisiert",
+  "privateOnly": "Nur privat",
+  "groupOrPrivate": "Gruppe oder privat",
+  "shownOnWebsite": "Auf der Website sichtbar",
+  "privateFilledAutomatically": "Wird automatisch mit privaten Ausflügen gefüllt"
 }

@@ -3734,3 +3734,50 @@ input:-webkit-autofill:focus {
   max-height: min(65dvh, 620px);
   overflow-y: auto;
 }
+
+.catalog-chips,
+.list-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.catalog-chips {
+  overflow-x: auto;
+  padding: 4px;
+}
+.catalog-chips .btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+}
+.catalog-chips .btn:is([aria-pressed='true'], [aria-current='page']) {
+  color: var(--surface);
+  background: var(--ink);
+}
+.catalog-filters {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+.has-list-actions {
+  flex-wrap: wrap;
+}
+.has-list-actions .list-actions {
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+}
+.inline-edit {
+  min-height: 44px;
+  border: 1px dashed var(--line);
+}
+.inline-price-editor {
+  display: grid;
+  gap: 8px;
+}
+.inline-price-editor p {
+  margin: 0;
+}
+.inline-price-editor .btn,
+.inline-price-editor .inline-input {
+  min-height: 44px;
+}

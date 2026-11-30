@@ -3,7 +3,8 @@ import { Suspense, useEffect, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { can, type Permission } from '@stella/shared/admin';
-import { useAdmin } from '../lib/admin-context';
+import { useAdmin, useData } from '../lib/admin-context';
+import type { Row } from '../lib/content';
 import { GuardProvider } from '../lib/guard';
 import { Auth } from './auth';
 import { ConfirmProvider } from './ui/dialog';
@@ -106,6 +107,8 @@ const redirects: Record<string, string> = {
   '/languages': '/settings/languages',
   '/users': '/team',
   '/prices': '/trips',
+  '/packages': '/trips?tab=packages',
+  '/collections': '/trips?tab=collections',
   '/hero': '/website?tab=slides',
   '/homepage': '/website?tab=sections',
   '/pages': '/website?tab=pages',
@@ -114,13 +117,19 @@ const redirects: Record<string, string> = {
 function Routes() {
   const { me, t } = useAdmin(),
     path = usePathname() || '/',
+    search = useSearchParams(),
     router = useRouter(),
     parts = path.split('/').filter(Boolean),
     [section, id, sub] = parts;
   useEffect(() => {
     const target = redirects[path];
-    if (target) router.replace(target);
-  }, [path, router]);
+    if (!target) return;
+    const [destination, query] = target.split('?');
+    const params = new URLSearchParams(search.toString());
+    for (const [key, value] of new URLSearchParams(query))
+      params.set(key, value);
+    router.replace(destination + (params.size ? '?' + params : ''));
+  }, [path, search, router]);
   const allowed = (permission: Permission | null) =>
     !permission || can(me!.role, permission);
   const guard = (permission: Permission | null, node: ReactNode) =>
@@ -140,15 +149,12 @@ function Routes() {
       );
       break;
     case 'packages':
-      screen = guard(
-        'content',
-        id ? <PackageEditor key={id} id={id} /> : <PackagesList />,
-      );
+      screen = guard('content', id ? <PackageEditor key={id} id={id} /> : null);
       break;
     case 'collections':
       screen = guard(
         'content',
-        id ? <CollectionEditor key={id} id={id} /> : <CollectionsList />,
+        id ? <CollectionEditor key={id} id={id} /> : null,
       );
       break;
     case 'prices':
@@ -234,34 +240,37 @@ function Routes() {
 function TripsIndex() {
   const { me, t } = useAdmin();
   const tab = useSearchParams().get('tab');
-  const editingPrices = tab === 'prices';
-  const canEditPrices = can(me!.role, 'prices');
-  if (editingPrices && !canEditPrices) return <NoAccess />;
-  return (
-    <>
-      <nav className="regroup-links" aria-label={t('navTripsPrices')}>
+  const trips = useData<Row[]>('/v1/admin/trips');
+  const packages = useData<Row[]>('/v1/admin/packages');
+  const collections = useData<Row[]>('/v1/admin/collections');
+  const selected = tab === 'packages' || tab === 'collections' ? tab : 'trips';
+  if (tab === 'prices')
+    return can(me!.role, 'prices') ? <Prices /> : <NoAccess />;
+  const tabs = (
+    <nav className="catalog-chips" aria-label={t('navTripsPrices')}>
+      {[
+        {
+          id: 'trips',
+          count: trips.data?.filter((row) => row.kind === 'trip').length,
+        },
+        { id: 'packages', count: packages.data?.length },
+        { id: 'collections', count: collections.data?.length },
+      ].map(({ id, count }) => (
         <AppLink
           className="btn"
-          href="/trips"
-          aria-current={!editingPrices ? 'page' : undefined}
+          key={id}
+          href={id === 'trips' ? '/trips' : '/trips?tab=' + id}
+          aria-current={selected === id ? 'page' : undefined}
         >
-          {t('trips')}
+          {t(id)}
+          {count === undefined ? '' : ' · ' + count}
         </AppLink>
-        <AppLink className="btn" href="/packages">
-          {t('packages')}
-        </AppLink>
-        <AppLink className="btn" href="/collections">
-          {t('collections')}
-        </AppLink>
-        {canEditPrices && (
-          <AppLink className="btn" href="/trips?tab=prices">
-            {t('prices')}
-          </AppLink>
-        )}
-      </nav>
-      {editingPrices ? <Prices /> : <TripsList />}
-    </>
+      ))}
+    </nav>
   );
+  if (selected === 'packages') return <PackagesList tabs={tabs} />;
+  if (selected === 'collections') return <CollectionsList tabs={tabs} />;
+  return <TripsList tabs={tabs} />;
 }
 
 function NoAccess() {

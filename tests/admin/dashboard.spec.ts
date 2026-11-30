@@ -90,6 +90,37 @@ test('seven-language login and authenticated navigation, accessibility and priva
       await page.goto(old);
       await expect(page).toHaveURL(new URL(target, page.url()).href);
     }
+    await page.goto('/trips');
+    const priceButton = page.locator('.inline-edit:visible').first();
+    const priceLabel = await priceButton.textContent();
+    const priceEdits: unknown[] = [];
+    await page.route('**/v1/admin/trips/*/prices', async (route) => {
+      if (route.request().method() !== 'PUT') return route.fallback();
+      priceEdits.push(route.request().postDataJSON());
+      await route.fulfill({ status: 200, json: {} });
+    });
+    await priceButton.click();
+    const input = page.getByRole('spinbutton');
+    const original = Number(await input.inputValue());
+    await input.fill('-1');
+    await input.press('Enter');
+    await expect(page.getByText(en.pricesInvalidAmount)).toBeVisible();
+    expect(priceEdits).toHaveLength(0);
+    await input.press('Escape');
+    await expect(input).toHaveCount(0);
+    expect(await priceButton.textContent()).toBe(priceLabel);
+    await priceButton.click();
+    await input.fill(String(original + 1));
+    await input.press('Enter');
+    await expect(page.getByText(en.priceUpdated).first()).toBeVisible();
+    expect(priceEdits).toHaveLength(1);
+    expect(priceEdits[0]).toMatchObject({
+      rows: expect.arrayContaining([
+        expect.objectContaining({ isPrimary: true, amountEur: original + 1 }),
+      ]),
+    });
+    await page.unroute('**/v1/admin/trips/*/prices');
+
     const native = {
       en: 'English',
       it: 'Italiano',

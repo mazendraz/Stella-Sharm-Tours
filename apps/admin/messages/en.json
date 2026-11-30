@@ -1604,5 +1604,12 @@
   "websiteSections": "Homepage sections",
   "websitePages": "Pages & FAQ",
   "navSeo": "SEO",
-  "navDeveloper": "Developer"
+  "navDeveloper": "Developer",
+  "bulkTogether": "Raise or lower prices together",
+  "previousPrice": "was {price}",
+  "savePriceLive": "Save — website updates now",
+  "privateOnly": "Private only",
+  "groupOrPrivate": "Group or private",
+  "shownOnWebsite": "Shown on website",
+  "privateFilledAutomatically": "Filled automatically with private trips"
 }

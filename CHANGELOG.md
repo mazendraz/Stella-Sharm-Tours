@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Trips & prices now groups trips, packages and collections under one destination, with quick trip price edits, bulk price changes and website visibility switches.
+
 - Simplified the admin navigation to five main destinations. Settings and Team moved to the account menu, and seven advanced screens require the developer role. Old list URLs redirect to their new destinations.
 
 - **My trip shows your requests and their status** (owner request, 2026-11-29) — after sending a request, My trip lists it under "Your requests": the reference, when it was sent, the trips with their dates, guests and a live status from the team (Received, In progress, Confirmed, Completed, Cancelled; spam always shows as Received), with a refresh button, "Continue on WhatsApp" and "Remove from this device". The "Request sent STL-…" shortcut now opens My trip's requests instead of the confirmation page, and an old confirmation link no longer dead-ends: it shows the saved request again, or, from another device, a short explanation with My trip and Contact buttons. Privacy: the request is kept only in the guest's browser for 90 days (or a week after the last trip day), without name or hotel. `POST /v1/requests` now also returns a `status_token` (an HMAC of the reference with `SESSION_SECRET`, nothing stored), and the new `POST /v1/requests/status` `{ref, token}` answers only with the matching key (same 404 for a wrong key or unknown reference; 60 lookups/min per IP; `no-store`; anonymised requests are not found). New strings in all seven languages.
