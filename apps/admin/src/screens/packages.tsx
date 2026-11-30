@@ -1,4 +1,5 @@
 'use client';
+import { useUrlState } from '../lib/url-state';
 import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
@@ -55,7 +56,9 @@ const packagePriceText = (
 export function PackagesList({ tabs }: { tabs?: ReactNode }) {
   const { t, tp, locale, save, me } = useAdmin(),
     [q, setQ] = useState(''),
-    [status, setStatus] = useState(''),
+    [filters, setFilters] = useUrlState({ status: '' }),
+    status = filters.status,
+    setStatus = (value: string) => setFilters({ status: value }),
     [creating, setCreating] = useState(false),
     archivedView = status === 'archived',
     list = useData<Row[]>(

@@ -1,28 +1,40 @@
 'use client';
-import { useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
-import { AlertCircle, ChevronRight } from 'lucide-react';
+import { AlertCircle, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { can } from '@stella/shared/admin';
 import { locales } from '@stella/shared';
 import { useAdmin, useData } from '../lib/admin-context';
 import { content, obj, rows, type Row } from '../lib/content';
-import { addDays, dayLabel, relative } from '../lib/format';
-import { PageHeader } from '../components/ui/page-header';
+import { addDays, money, relative, TZ } from '../lib/format';
+import { usePageTitle } from '../components/ui/editor';
+import { WhatsAppIcon } from '../components/ui/whatsapp-icon';
+import { requestWhatsApp } from '../lib/request-contact';
 import { AppLink } from '../components/ui/link';
-import { StatusBadge } from '../components/ui/status';
-import { EmptyState, Skeleton } from '../components/ui/states';
+import { EmptyState, LoadError, Skeleton } from '../components/ui/states';
 
-const cairoToday = () =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(
-    new Date(),
-  );
+const pageSize = 50;
+const oneDay = 86400000;
 
 export function Overview() {
-  const { t, tp, me, locale, request } = useAdmin(),
+  const { t, tp, me, locale, request, webOrigin } = useAdmin(),
     role = me!.role,
     sales = can(role, 'requests'),
     contentRole = can(role, 'content'),
-    weekStart = addDays(cairoToday(), -6);
+    now = new Date(),
+    today = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(now),
+    weekday = new Date(today + 'T12:00:00Z').getUTCDay(),
+    weekStart = addDays(today, -((weekday + 6) % 7));
+  const hour = Number(
+    new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      hourCycle: 'h23',
+      timeZone: TZ,
+    }).format(now),
+  );
+  const greeting = t(
+    hour < 12 ? 'goodMorning' : hour < 18 ? 'goodAfternoon' : 'goodEvening',
+  );
+  usePageTitle(t('overview'));
   const counts = useData<Record<string, number>>(
       '/v1/admin/requests/counts',
       sales,
@@ -31,12 +43,18 @@ export function Overview() {
       '/v1/admin/requests/counts?from=' + weekStart,
       sales,
     ),
-    latest = useData<Row[]>('/v1/admin/requests?page=1', sales),
+    latest = useData<Row[]>('/v1/admin/requests?page=1&status=new', sales),
     trips = useData<Row[]>('/v1/admin/trips', contentRole),
     packages = useData<Row[]>('/v1/admin/packages', contentRole),
     settings = useData<Row>('/v1/admin/settings', can(role, 'settings')),
-    faqs = useData<Row[]>('/v1/admin/faqs', contentRole),
-    [showAll, setShowAll] = useState(false);
+    faqs = useData<Row[]>('/v1/admin/faqs', contentRole);
+  const newCount = counts.data?.new ?? 0;
+  const oldestPage = Math.ceil(newCount / pageSize);
+  const oldest = useData<Row[]>(
+    '/v1/admin/requests?page=' + oldestPage + '&status=new',
+    sales && oldestPage > 1,
+  );
+  const firstWaiting = (oldestPage > 1 ? oldest.data : latest.data)?.at(-1);
   const pages = useQueries({
     queries: ['contact', 'terms', 'privacy', 'cancellation'].map((key) => ({
       queryKey: ['/v1/admin/pages/' + key + '/blocks'],
@@ -55,6 +73,10 @@ export function Overview() {
       })),
   });
   const tripRows = (trips.data ?? []).filter((row) => row.kind === 'trip'),
+    publishedTrips = tripRows.filter((row) => row.status === 'published'),
+    publishedMissingPrice = publishedTrips.filter(
+      (row) => row.primaryUnit == null && !row.onRequest,
+    ),
     missingPrice = tripRows.filter(
       (row) => row.primaryUnit == null && !row.onRequest,
     ),
@@ -93,11 +115,17 @@ export function Overview() {
       text: t('attnNoPrice', { name: content(row.title, locale) }),
       href: '/trips/' + row.id + '#section-prices',
     });
-  for (const row of draftPackages)
+  if (draftPackages.length)
+    attention.unshift({
+      key: 'draftPackages',
+      text: tp('packagesStillHidden', draftPackages.length),
+      href: '/trips?tab=packages&status=draft',
+    });
+  if (can(role, 'advanced') && toTranslate)
     attention.push({
-      key: 'pkg' + row.id,
-      text: t('attnDraftPackage', { name: content(row.title, locale) }),
-      href: '/packages/' + row.id,
+      key: 'translations',
+      text: t('statTranslate'),
+      href: '/translations',
     });
   // Footer pages: empty first, then pages whose changes aren't live yet.
   ['contact', 'terms', 'privacy', 'cancellation'].forEach((key, index) => {
@@ -105,7 +133,10 @@ export function Overview() {
     if (data && !data.length)
       attention.unshift({
         key: 'page' + key,
-        text: t('attnEmptyPage', { name: t('page_' + key) }),
+        text:
+          key === 'cancellation'
+            ? t('writeCancellation')
+            : t('attnEmptyPage', { name: t('page_' + key) }),
         href: '/pages/' + key,
       });
     else if (data?.some((b) => b.status === 'draft'))
@@ -133,58 +164,87 @@ export function Overview() {
       attention.push({
         key: 'contacts',
         text: t('attnContacts'),
-        href: '/settings#section-contact',
+        href: '/website?tab=contact#section-contact',
       });
     if (!rows(settings.data.social).length)
       attention.push({
         key: 'social',
         text: t('attnSocial'),
-        href: '/settings#section-social',
+        href: '/website?tab=contact#section-social',
       });
   }
   const stats = [
     sales && {
       key: 'new',
-      label: t('statNew'),
+      label: t('waitingForReply'),
       value: counts.data?.new,
       href: '/requests?status=new',
+      note: firstWaiting
+        ? t('oldestRequest', {
+            age: relative(String(firstWaiting.createdAt), locale),
+          })
+        : undefined,
     },
     sales && {
       key: 'week',
       label: t('statWeek'),
       value: week.data?.all,
       href: '/requests?status=all&from=' + weekStart,
+      note: week.data
+        ? t('confirmedThisWeek', { n: week.data.confirmed ?? 0 })
+        : undefined,
     },
     contentRole && {
-      key: 'price',
-      label: t('statNoPrice'),
-      value: trips.data ? missingPrice.length : undefined,
-      href: '/trips?missing=price',
-      done: t('allSet'),
+      key: 'trips',
+      label: t('tripsOnWebsite'),
+      value: trips.data ? publishedTrips.length : undefined,
+      href:
+        '/trips?status=published' +
+        (publishedMissingPrice.length ? '&missing=price' : ''),
+      note: trips.data
+        ? publishedMissingPrice.length
+          ? t('tripsMissingPrice', { n: publishedMissingPrice.length })
+          : t('allHavePrice')
+        : undefined,
     },
     can(role, 'advanced') && {
-      key: 'i18n',
+      key: 'translations',
       label: t('statTranslate'),
       value: toTranslate ?? undefined,
       href: '/translations',
+      note: undefined,
     },
-  ].filter(Boolean) as {
-    key: string;
-    label: string;
-    value?: number;
-    href: string;
-    done?: string;
-  }[];
+  ].filter((stat) => stat !== false);
   return (
-    <div className="page">
-      <PageHeader
-        title={t('overview')}
-        description={t('overviewHello', { name: me!.name })}
-      />
-      {stats.length > 0 && (
-        <ul className="stat-grid">
+    <div className="page overview-page">
+      <header className="page-header">
+        <div className="page-header-text">
+          <p className="muted">
+            {new Intl.DateTimeFormat(locale, {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+              timeZone: TZ,
+            }).format(now)}
+          </p>
+          <h1>{greeting}</h1>
+        </div>
+        <a
+          className="btn"
+          href={webOrigin + '/' + locale}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t('openWebsite')} <ArrowUpRight size={16} aria-hidden />
+        </a>
+      </header>
+      {!!stats.length && (
+        <ul className="stat-grid overview-stats">
           {stats.map((stat) => (
-            <li key={stat.key}>
+            <li
+              key={stat.key}
+              className={stat.key === 'new' ? 'overview-stat-new' : undefined}
+            >
               <AppLink href={stat.href} className="stat-card">
                 <span className="stat-value">
                   {stat.value === undefined ? (
@@ -192,13 +252,12 @@ export function Overview() {
                       className="skeleton inline"
                       aria-label={t('loading')}
                     />
-                  ) : stat.done && stat.value === 0 ? (
-                    <span className="stat-done">{stat.done}</span>
                   ) : (
                     new Intl.NumberFormat(locale).format(stat.value)
                   )}
                 </span>
                 <span className="stat-label">{stat.label}</span>
+                {stat.note && <span className="stat-note">{stat.note}</span>}
               </AppLink>
             </li>
           ))}
@@ -208,52 +267,72 @@ export function Overview() {
         {sales && (
           <section className="panel" aria-labelledby="latest-h">
             <div className="panel-head">
-              <h2 id="latest-h">{t('latestRequests')}</h2>
-              <AppLink href="/requests?status=all" className="text-link">
-                {t('viewAll')}
+              <h2 id="latest-h">{t('replyToThese')}</h2>
+              <AppLink
+                href="/requests?status=all"
+                className="text-link overview-all"
+              >
+                {t('allRequests')}
               </AppLink>
             </div>
             {latest.isPending ? (
               <Skeleton rows={5} />
+            ) : latest.isError ? (
+              <LoadError retry={() => void latest.refetch()} />
             ) : !latest.data?.length ? (
-              <EmptyState
-                title={t('noRequestsYet')}
-                body={t('noRequestsYetBody')}
-              />
+              <EmptyState title={t('noNewRequests')} />
             ) : (
               <ul className="simple-list">
                 {latest.data.slice(0, 5).map((row) => {
-                  const items = rows(row.tripItems),
-                    first = items[0];
+                  const items = rows(row.tripItems);
+                  const first = items[0];
+                  const age = relative(String(row.createdAt), locale);
+                  const waitingLong =
+                    now.getTime() - Date.parse(String(row.createdAt)) >
+                    3 * oneDay;
+                  const summary = [
+                    first && content(first.title, locale),
+                    items.length > 1 && tp('tripsCount', items.length),
+                    tp(
+                      'guestsCount',
+                      Number(row.adults ?? 0) + Number(row.children ?? 0),
+                    ),
+                    money(
+                      row.estimateEur as string | null,
+                      locale,
+                      String(row.currency ?? 'EUR'),
+                    ),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ');
+                  const { href } = requestWhatsApp(row, items);
                   return (
-                    <li key={row.id}>
-                      <AppLink
-                        href={'/requests/' + row.id}
-                        className="simple-row"
-                      >
-                        <span className="simple-main">
-                          <span className="strong">{String(row.name)}</span>
-                          <span className="muted">
-                            {tp('tripsCount', items.length)}
-                            {first && row.startDate
-                              ? ' · ' +
-                                dayLabel(
-                                  addDays(
-                                    String(row.startDate),
-                                    Number(first.dayIndex ?? 1) - 1,
-                                  ),
-                                  locale,
-                                )
-                              : ''}
-                            {' · '}
-                            {relative(String(row.createdAt), locale)}
-                          </span>
+                    <li key={row.id} className="overview-request">
+                      <div className="simple-main">
+                        <span className="strong">{String(row.name)}</span>
+                        <span
+                          className={waitingLong ? 'waiting-long' : 'muted'}
+                        >
+                          {waitingLong ? t('waitingLong', { age }) : age}
                         </span>
-                        <StatusBadge
-                          kind="request"
-                          status={String(row.status)}
-                        />
-                      </AppLink>
+                        <span className="muted">{summary}</span>
+                      </div>
+                      <div className="overview-request-actions">
+                        {href && (
+                          <a
+                            href={href}
+                            className="btn overview-whatsapp"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <WhatsAppIcon size={18} />
+                            {t('whatsapp')}
+                          </a>
+                        )}
+                        <AppLink className="btn" href={'/requests/' + row.id}>
+                          {t('open')}
+                        </AppLink>
+                      </div>
                     </li>
                   );
                 })}
@@ -264,7 +343,7 @@ export function Overview() {
         {contentRole && (
           <section className="panel" aria-labelledby="attn-h">
             <div className="panel-head">
-              <h2 id="attn-h">{t('needsAttention')}</h2>
+              <h2 id="attn-h">{t('finishOnWebsite')}</h2>
             </div>
             {trips.isPending || packages.isPending ? (
               <Skeleton rows={4} />
@@ -272,7 +351,7 @@ export function Overview() {
               <EmptyState title={t('allGood')} body={t('allGoodBody')} />
             ) : (
               <ul className="simple-list">
-                {attention.slice(0, showAll ? undefined : 12).map((item) => (
+                {attention.slice(0, 5).map((item) => (
                   <li key={item.key}>
                     <AppLink href={item.href} className="simple-row">
                       <AlertCircle
@@ -285,20 +364,6 @@ export function Overview() {
                     </AppLink>
                   </li>
                 ))}
-                {attention.length > 12 && (
-                  <li className="more-note">
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      aria-expanded={showAll}
-                      onClick={() => setShowAll((v) => !v)}
-                    >
-                      {showAll
-                        ? t('showFewer')
-                        : tp('moreItems', attention.length - 12)}
-                    </button>
-                  </li>
-                )}
               </ul>
             )}
           </section>

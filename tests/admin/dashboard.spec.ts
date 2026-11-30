@@ -14,6 +14,9 @@ import ru from '../../apps/admin/messages/ru.json' with { type: 'json' };
 import tr from '../../apps/admin/messages/tr.json' with { type: 'json' };
 import { screenPath } from '../screens';
 const messages = { en, it, es, fr, de, ru, tr };
+const greeting = new RegExp(
+  [en.goodMorning, en.goodAfternoon, en.goodEvening].join('|'),
+);
 test('seven-language login and authenticated navigation, accessibility and private offline shell', async ({
   page,
   context,
@@ -80,7 +83,7 @@ test('seven-language login and authenticated navigation, accessibility and priva
     await page.getByLabel(en.email, { exact: true }).fill(email);
     await page.getByLabel(en.password, { exact: true }).fill(password);
     await page.getByRole('button', { name: en.login, exact: true }).click();
-    await expect(page.locator('main h1')).toHaveText(en.overview);
+    await expect(page.locator('main h1')).toHaveText(greeting);
     for (const [old, target] of [
       ['/prices', '/trips'],
       ['/hero', '/website?tab=slides'],
@@ -178,7 +181,9 @@ test('seven-language login and authenticated navigation, accessibility and priva
       ['account', 'account'],
     ] as const) {
       await page.goto('/' + path);
-      await expect(page.locator('main h1').first()).toHaveText(en[heading]);
+      await expect(page.locator('main h1').first()).toHaveText(
+        heading === 'overview' ? greeting : en[heading],
+      );
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

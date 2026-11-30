@@ -385,6 +385,15 @@ export function TripsList({ tabs }: { tabs?: ReactNode }) {
               >
                 {t(archivedView ? 'showActive' : 'showArchived')}
               </button>
+              {status === 'published' && (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setFilters({ status: '' })}
+                >
+                  {t('published')} ×
+                </button>
+              )}
               {missing && (
                 <button
                   type="button"

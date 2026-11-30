@@ -3862,3 +3862,77 @@ input:-webkit-autofill:focus {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.overview-page .page-header {
+  align-items: center;
+}
+.overview-page .page-header-text p {
+  margin: 0 0 4px;
+}
+.overview-page .page-header > .btn {
+  min-height: 44px;
+}
+.overview-stats .overview-stat-new {
+  grid-column: 1 / -1;
+}
+.overview-stat-new .stat-card {
+  color: white;
+  background: var(--ink);
+}
+.overview-stat-new :is(.stat-label, .stat-note) {
+  color: #e2f0dc;
+}
+.overview-stats .stat-card {
+  height: 100%;
+}
+.stat-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+.overview-request {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+}
+.overview-request + .overview-request {
+  border-block-start: 1px solid var(--line);
+}
+.overview-request .simple-main {
+  flex: 1 1 190px;
+}
+.overview-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.overview-request-actions .btn,
+.overview-all {
+  min-height: 44px;
+}
+.overview-all {
+  display: inline-flex;
+  align-items: center;
+}
+.overview-request-actions .overview-whatsapp {
+  color: white;
+  background: #128c4a;
+  font-size: 19px;
+  font-weight: 800;
+}
+.overview-request-actions .overview-whatsapp:hover {
+  background: #0d713b;
+}
+.waiting-long {
+  color: var(--red);
+  font-weight: 700;
+}
+@media (min-width: 768px) {
+  .overview-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .overview-stats .overview-stat-new {
+    grid-column: auto;
+  }
+}

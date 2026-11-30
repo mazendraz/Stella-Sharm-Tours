@@ -1897,5 +1897,185 @@
     "Folie hinzufügen",
     "Добавить слайд",
     "Slayt ekle"
+  ],
+  "goodMorning": [
+    "Good morning",
+    "Buongiorno",
+    "Buenos días",
+    "Bonjour",
+    "Guten Morgen",
+    "Доброе утро",
+    "Günaydın"
+  ],
+  "goodAfternoon": [
+    "Good afternoon",
+    "Buon pomeriggio",
+    "Buenas tardes",
+    "Bonjour",
+    "Guten Tag",
+    "Добрый день",
+    "İyi günler"
+  ],
+  "goodEvening": [
+    "Good evening",
+    "Buonasera",
+    "Buenas noches",
+    "Bonsoir",
+    "Guten Abend",
+    "Добрый вечер",
+    "İyi akşamlar"
+  ],
+  "openWebsite": [
+    "Open the website",
+    "Apri il sito",
+    "Abrir el sitio",
+    "Ouvrir le site",
+    "Website öffnen",
+    "Открыть сайт",
+    "Web sitesini aç"
+  ],
+  "waitingForReply": [
+    "New requests waiting for a reply",
+    "Nuove richieste in attesa di risposta",
+    "Nuevas solicitudes pendientes de respuesta",
+    "Nouvelles demandes en attente de réponse",
+    "Neue Anfragen warten auf eine Antwort",
+    "Новые заявки ждут ответа",
+    "Yanıt bekleyen yeni talepler"
+  ],
+  "oldestRequest": [
+    "Oldest: {age}",
+    "Più vecchia: {age}",
+    "La más antigua: {age}",
+    "La plus ancienne : {age}",
+    "Älteste Anfrage: {age}",
+    "Самая давняя: {age}",
+    "En eski talep: {age}"
+  ],
+  "confirmedThisWeek": [
+    "{n} confirmed",
+    "{n} confermate",
+    "{n} confirmadas",
+    "{n} confirmées",
+    "{n} bestätigt",
+    "Подтверждено: {n}",
+    "{n} onaylandı"
+  ],
+  "tripsOnWebsite": [
+    "Trips on the website",
+    "Escursioni sul sito",
+    "Excursiones en el sitio",
+    "Excursions sur le site",
+    "Ausflüge auf der Website",
+    "Экскурсии на сайте",
+    "Sitedeki turlar"
+  ],
+  "tripsMissingPrice": [
+    "{n} missing a price",
+    "{n} senza prezzo",
+    "{n} sin precio",
+    "{n} sans tarif",
+    "{n} ohne Preis",
+    "Без цены: {n}",
+    "{n} turun fiyatı eksik"
+  ],
+  "allHavePrice": [
+    "All have a price ✓",
+    "Tutte con un prezzo ✓",
+    "Todas tienen precio ✓",
+    "Toutes ont un tarif ✓",
+    "Alle haben einen Preis ✓",
+    "У всех указана цена ✓",
+    "Hepsinin fiyatı var ✓"
+  ],
+  "replyToThese": [
+    "Reply to these",
+    "Richieste a cui rispondere",
+    "Solicitudes por responder",
+    "Demandes auxquelles répondre",
+    "Diese Anfragen beantworten",
+    "Ответьте на эти заявки",
+    "Yanıt bekleyenler"
+  ],
+  "allRequests": [
+    "All requests",
+    "Tutte le richieste",
+    "Todas las solicitudes",
+    "Toutes les demandes",
+    "Alle Anfragen",
+    "Все заявки",
+    "Tüm talepler"
+  ],
+  "noNewRequests": [
+    "No new requests",
+    "Nessuna nuova richiesta",
+    "No hay solicitudes nuevas",
+    "Aucune nouvelle demande",
+    "Keine neuen Anfragen",
+    "Новых заявок нет",
+    "Yeni talep yok"
+  ],
+  "waitingLong": [
+    "{age} — waiting long",
+    "{age} — in attesa da tempo",
+    "{age} — lleva tiempo esperando",
+    "{age} — attend depuis longtemps",
+    "{age} — wartet schon länger",
+    "{age} — давно ждёт ответа",
+    "{age} — uzun süredir bekliyor"
+  ],
+  "finishOnWebsite": [
+    "To finish on the website",
+    "Da completare sul sito",
+    "Pendiente en el sitio",
+    "À terminer sur le site",
+    "Auf der Website noch zu erledigen",
+    "Что доделать на сайте",
+    "Sitede tamamlanacaklar"
+  ],
+  "writeCancellation": [
+    "Write your cancellation policy",
+    "Scrivi le condizioni di cancellazione",
+    "Redacta la política de cancelación",
+    "Rédigez votre politique d’annulation",
+    "Stornierungsbedingungen verfassen",
+    "Напишите правила отмены",
+    "İptal koşullarını yaz"
+  ],
+  "packagesStillHidden.one": [
+    "{n} package is still hidden",
+    "{n} pacchetto è ancora nascosto",
+    "{n} paquete sigue oculto",
+    "{n} forfait est encore masqué",
+    "{n} Paket ist noch ausgeblendet",
+    "{n} пакет пока скрыт",
+    "{n} paket hâlâ gizli"
+  ],
+  "packagesStillHidden.few": [
+    "{n} packages are still hidden",
+    "{n} pacchetti sono ancora nascosti",
+    "{n} paquetes siguen ocultos",
+    "{n} forfaits sont encore masqués",
+    "{n} Pakete sind noch ausgeblendet",
+    "{n} пакета пока скрыты",
+    "{n} paket hâlâ gizli"
+  ],
+  "packagesStillHidden.many": [
+    "{n} packages are still hidden",
+    "{n} pacchetti sono ancora nascosti",
+    "{n} paquetes siguen ocultos",
+    "{n} forfaits sont encore masqués",
+    "{n} Pakete sind noch ausgeblendet",
+    "{n} пакетов пока скрыто",
+    "{n} paket hâlâ gizli"
+  ],
+  "packagesStillHidden.other": [
+    "{n} packages are still hidden",
+    "{n} pacchetti sono ancora nascosti",
+    "{n} paquetes siguen ocultos",
+    "{n} forfaits sont encore masqués",
+    "{n} Pakete sind noch ausgeblendet",
+    "{n} пакета пока скрыты",
+    "{n} paket hâlâ gizli"
   ]
 }

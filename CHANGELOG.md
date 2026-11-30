@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Overview shows new requests, this week’s totals and published trips, with quick WhatsApp replies and five website tasks.
+
 - Website now groups top slides, homepage sections, pages and contact details. Matching phone and desktop slides share one card, with joint visibility and ordering.
 
 - Trips & prices now groups trips, packages and collections under one destination, with quick trip price edits, bulk price changes and website visibility switches.

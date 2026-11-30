@@ -32,7 +32,9 @@ test('one-use setup link, password-only sign-in and reset form', async ({
     await page.getByLabel(en.password, { exact: true }).fill(password);
     await page.getByRole('button', { name: en.login, exact: true }).click();
     // Email + password is the whole sign-in (owner decision, 2026-11-25).
-    await expect(page.locator('main h1')).toHaveText(en.overview);
+    await expect(page.locator('main h1')).toHaveText(
+      new RegExp([en.goodMorning, en.goodAfternoon, en.goodEvening].join('|')),
+    );
     await page
       .locator('.avatar-btn:visible, .account-trigger:visible')
       .first()
