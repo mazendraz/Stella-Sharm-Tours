@@ -65,7 +65,7 @@ async function login(page: Page, user: Staff) {
   await page.getByLabel(en.email, { exact: true }).fill(user.email);
   await page.getByLabel(en.password, { exact: true }).fill(user.password);
   await page.getByRole('button', { name: en.login, exact: true }).click();
-  await expect(page.locator('main h1')).toHaveText(en.overview);
+  await expect(page.locator('.overview-page h1')).toBeVisible();
 }
 
 const axe = async (page: Page) => {
@@ -625,7 +625,9 @@ test.describe('SEO content admin', () => {
         .getByRole('button', { name: en.visibilitySave, exact: true })
         .click();
       await expect(page.getByText(en.visibilitySaved).first()).toBeVisible();
-      await expect(page.getByRole('cell', { name: question })).toBeVisible();
+      await expect(
+        page.getByRole('cell', { name: question, exact: true }),
+      ).toBeVisible();
       // Invalid input is refused (position must be ≥ 1).
       await page
         .getByLabel(en.visibilityQuery, { exact: true })
@@ -683,7 +685,7 @@ test.describe('SEO content admin', () => {
       await login(page, owner);
       await page.goto('/visibility');
       await expect(
-        page.getByRole('cell', { name: question }).first(),
+        page.getByRole('cell', { name: question, exact: true }).first(),
       ).toBeVisible();
       // With rows and the owner-only delete column, the page must still fit
       // the phone (hidden column labels once widened it to 855 px).

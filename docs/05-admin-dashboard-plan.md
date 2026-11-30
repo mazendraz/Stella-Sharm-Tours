@@ -27,6 +27,7 @@ Users: Stella's owner and 2–5 staff. They will use it **on their phones**, oft
 
 ## 2. Navigation
 
+- [x] Focus, request status chips, Collections header and touch targets (redesign step 5).
 - [x] Owner overview, request shortcuts and website tasks (redesign step 4).
 - [x] Website tabs, paired slides and compact editor language selects (redesign step 3).
 - [x] Trips & prices tabs, inline price editing and website visibility (redesign step 2).

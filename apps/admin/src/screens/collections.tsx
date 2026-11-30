@@ -196,12 +196,15 @@ export function CollectionsList({ tabs }: { tabs?: ReactNode }) {
           label: t('newCollection'),
           onClick: () => setCreating(true),
         }}
-        menu={[
-          {
-            label: archived ? t('showActive') : t('showArchived'),
-            onSelect: () => setArchived((v) => !v),
-          },
-        ]}
+        secondary={
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setArchived((value) => !value)}
+          >
+            {t(archived ? 'showActive' : 'showArchived')}
+          </button>
+        }
       />
       {tabs}
       <DataTable

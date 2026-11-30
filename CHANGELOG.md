@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Admin buttons show focus rings during keyboard navigation. Request statuses scroll in one row, and the Collections header uses a labeled archive control.
+
 - Overview shows new requests, this week’s totals and published trips, with quick WhatsApp replies and five website tasks.
 
 - Website now groups top slides, homepage sections, pages and contact details. Matching phone and desktop slides share one card, with joint visibility and ordering.

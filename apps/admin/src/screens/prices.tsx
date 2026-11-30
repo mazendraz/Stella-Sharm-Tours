@@ -51,7 +51,7 @@ export function Prices() {
         },
       ]);
   }, [collections.data, visible, locale, t]);
-  const primary = (row: Row) => rows(row.rows).find((p) => p.isPrimary);
+  const primary = (row: Row) => primaryPrice(row.rows);
   const unpriced = (row: Row) =>
     t(
       row.kind === 'package'
@@ -216,7 +216,7 @@ export function useInlinePrice(
   };
   useDirtySource(source, editing ? [t('mainPrice')] : []);
   const saveAmount = async (row: Row) => {
-    const main = primaryPrice(row);
+    const main = primaryPrice(row.rows);
     // One request per edit, even if Enter repeats or blur follows.
     if (!main || inFlight.current) return;
     const value = draft.trim();
@@ -289,7 +289,7 @@ export function useInlinePrice(
     setDraft,
     saveAmount,
     start: (row: Row, mobile: boolean) => {
-      const main = primaryPrice(row);
+      const main = primaryPrice(row.rows);
       if (!main) return;
       setEditing({ id: row.id, mobile });
       setDraft(main.amountEur == null ? '' : String(Number(main.amountEur)));

@@ -72,7 +72,7 @@ export function TripsList({ tabs }: { tabs?: ReactNode }) {
     canPrice = can(me!.role, 'prices'),
     priceList = useData<Row[]>(
       '/v1/admin/price-list',
-      canPrice && !archivedView,
+      canPrice && (bulk || !archivedView),
     ),
     editor = useInlinePrice('trips-inline-price', async () =>
       Promise.all([priceList.refetch(), trips.refetch()]),
@@ -168,7 +168,7 @@ export function TripsList({ tabs }: { tabs?: ReactNode }) {
       !!row.onRequest,
     );
     const priced = priceList.data?.find((item) => item.id === row.id);
-    return canPrice && priced ? (
+    return canPrice && !archivedView && priced ? (
       <InlinePrice
         row={priced}
         fallback={fallback}
@@ -416,7 +416,7 @@ export function TripsList({ tabs }: { tabs?: ReactNode }) {
         <BulkDialog
           onClose={() => setBulk(false)}
           collections={normal}
-          trips={all}
+          trips={priceList.data ?? all}
         />
       )}
       {creating && (

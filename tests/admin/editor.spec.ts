@@ -43,7 +43,7 @@ test('trip editor: duplicate, guard, seven-language save, Undo and no-op save', 
     await page.getByLabel(en.email, { exact: true }).fill(email);
     await page.getByLabel(en.password, { exact: true }).fill(password);
     await page.getByRole('button', { name: en.login, exact: true }).click();
-    await expect(page.locator('main h1')).toHaveText(en.overview);
+    await expect(page.locator('.overview-page h1')).toBeVisible();
     await page.goto('/trips/' + source.id);
     await page
       .locator('.editor-actions')

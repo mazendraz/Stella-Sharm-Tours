@@ -32,9 +32,15 @@ import { FormField, AutoTextarea } from '../components/ui/field';
 import { requestWhatsApp, tripDate } from '../lib/request-contact';
 import { usePageTitle } from '../components/ui/editor';
 
-const mainTabs = ['new', 'contacted', 'confirmed'] as const;
-const moreTabs = ['completed', 'cancelled', 'spam', 'all'] as const;
-const tabs = [...mainTabs, ...moreTabs] as const;
+const tabs = [
+  'new',
+  'contacted',
+  'confirmed',
+  'completed',
+  'cancelled',
+  'spam',
+  'all',
+] as const;
 
 export function Requests({ id }: { id?: string }) {
   const { t, tp, locale, me, request, report, notify } = useAdmin(),
@@ -122,56 +128,29 @@ export function Requests({ id }: { id?: string }) {
             />
           )}
         </header>
-        <div className="tabs-row">
-          <div className="tabs" role="tablist" aria-label={t('requestStatus')}>
-            {[
-              ...mainTabs,
-              ...((moreTabs as readonly string[]).includes(status)
-                ? [status]
-                : []),
-            ].map((value) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={status === value}
-                className="tab"
-                onClick={() => setStatus(value)}
-              >
-                {t(value === 'all' ? 'all' : 'req_' + value)}
-                <span className="tab-count">
-                  {counts.data
-                    ? new Intl.NumberFormat(locale).format(
-                        counts.data[value] ?? 0,
-                      )
-                    : ''}
-                </span>
-              </button>
-            ))}
-          </div>
-          <Menu
-            label={t('moreStatuses')}
-            triggerClass="tab tab-more"
-            trigger={
-              <>
-                {t('moreTab')}
-                <ChevronDown size={16} aria-hidden />
-              </>
-            }
-            items={moreTabs
-              .filter((value) => value !== status)
-              .map((value) => ({
-                label:
-                  t(value === 'all' ? 'all' : 'req_' + value) +
-                  (counts.data
-                    ? ' · ' +
-                      new Intl.NumberFormat(locale).format(
-                        counts.data[value] ?? 0,
-                      )
-                    : ''),
-                onSelect: () => setStatus(value),
-              }))}
-          />
+        <div
+          className="request-status-chips"
+          role="group"
+          aria-label={t('requestStatus')}
+        >
+          {tabs.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={status === value}
+              className="btn"
+              onClick={() => setStatus(value)}
+            >
+              {t(value === 'all' ? 'all' : 'req_' + value)}
+              <span className="tab-count">
+                {counts.data
+                  ? new Intl.NumberFormat(locale).format(
+                      counts.data[value] ?? 0,
+                    )
+                  : ''}
+              </span>
+            </button>
+          ))}
         </div>
         <div className="inbox-tools">
           <SearchBox

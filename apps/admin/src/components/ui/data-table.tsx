@@ -352,7 +352,9 @@ function TableRow<T>({
       onClick={(event) => {
         if (!href) return;
         const target = event.target as HTMLElement;
-        if (target.closest('a,button,input,select,textarea,[role="menu"]'))
+        if (
+          target.closest('a,button,input,select,textarea,label,[role="menu"]')
+        )
           return;
         if (event.metaKey || event.ctrlKey) window.open(href, '_blank');
         else void navigate(href);
