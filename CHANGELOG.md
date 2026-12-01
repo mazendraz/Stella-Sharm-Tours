@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added four vehicle photos to the fleet gallery and verified all twelve photo descriptions in the seven core languages.
+
+- Trips have an editable child price row in the admin. The row starts On request where a child price has yet to be set.
+
 - Admin buttons show focus rings during keyboard navigation. Request statuses scroll in one row, and the Collections header uses a labeled archive control.
 
 - Overview shows new requests, this week’s totals and published trips, with quick WhatsApp replies and five website tasks.

@@ -973,6 +973,10 @@ export function registerAdmin(
           status: 'draft',
         })
         .returning();
+      if (row!.kind === 'trip')
+        await tx
+          .insert(s.tripPrices)
+          .values({ tripId: row!.id, unit: 'child' });
       await recordChange(
         tx,
         c,

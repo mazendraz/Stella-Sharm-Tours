@@ -49,6 +49,25 @@ const make = (
 describe('estimates', () => {
   it('counts children at the adult price until rules exist', () =>
     expect(estimateTrip(make(), 2, 1).amount).toBe(30));
+  it.each([
+    [null, { amount: 0, onRequest: true }],
+    [4, { amount: 24, onRequest: false }],
+    [0, { amount: 20, onRequest: false }],
+  ])(
+    'uses a configured child price of %s for families only',
+    (amount, expected) => {
+      const trip = make();
+      trip.prices.push({
+        ...trip.prices[0]!,
+        id: 'child',
+        unit: 'child',
+        amount_eur: amount,
+        is_primary: false,
+      });
+      expect(estimateTrip(trip, 2, 1)).toEqual(expected);
+      expect(estimateTrip(trip, 2)).toEqual({ amount: 20, onRequest: false });
+    },
+  );
   it.each(['quad', 'buggy', 'car', 'boat', 'group'] as const)(
     'applies %s capacity',
     (unit) => expect(estimateTrip(make(unit, 20, 2), 3).amount).toBe(40),

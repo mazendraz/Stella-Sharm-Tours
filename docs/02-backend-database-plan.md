@@ -265,7 +265,7 @@ Body (zod): `{ mode, items:[{ trip_slug, price_id?, hours?, day_index? }], start
 
 ### Price calculator (`packages/shared/price.ts`, shared by web & API, unit-tested)
 
-- unit `person`: `adults × amount + children × childAmount` where `childAmount` = the `child` price row if it exists, else `amount` (until the client gives child rules).
+- unit `person`: `adults × amount + children × childAmount`. A dated quote uses the eligible `child` row when available. A null child rate makes the quote On request when children are included. Without an eligible child row, use the selected per-person amount.
 - unit `quad|buggy|car|boat|group`: `amount × ceil(people / capacity)` when `max_qty` is set, else `amount × 1`.
 - unit `hour`: `amount × hours` (default 1).
 - `format = private` on a group trip: `× (1 + private_surcharge_pct/100)` only if the surcharge is set; otherwise "on request".

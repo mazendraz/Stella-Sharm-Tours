@@ -749,7 +749,9 @@ export default function RequestSheet({
                   {t('quoteChanged')}
                 </p>
               )}
-              <p className="small-text">{t('childrenAsk')}</p>
+              {children > 0 && quote?.estimate_eur === null && (
+                <p className="small-text">{t('childrenAsk')}</p>
+              )}
               {failure && (
                 <p role="alert" className="field-error">
                   {t(failure)}
