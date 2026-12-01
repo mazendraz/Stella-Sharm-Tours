@@ -285,7 +285,7 @@ export async function seedCatalog(db: Database, options: Options) {
           onRequest: t.prices.every((p) => p.amount_eur === null),
           departureLabel: t.departure ?? null,
           returnLabel: t.return_time ?? null,
-          durationLabel: { en: t.duration },
+          durationLabel: t.duration ? { en: t.duration } : null,
           ...facts,
           transport: t.transport,
           format: t.format === 'private' ? 'private' : 'both',
