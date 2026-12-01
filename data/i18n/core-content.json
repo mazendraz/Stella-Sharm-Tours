@@ -1,5 +1,5 @@
 {
-  "sourceSha256": "676dfd6b2600b060bef0ebe10100f9e4836095d2fed6da86d2815022c3f80b4f",
+  "sourceSha256": "413547294016d80621161b6f445661ce94c4f7478c89d821c47b90ac8ce98e9c",
   "authorship": "Codex-authored translations requested by the owner; no translation API or subscription. Native-speaker review is not claimed.",
   "locales": [
     "it",
@@ -3753,6 +3753,17 @@
       "VIP-Bootsfahrt · 2 Schnorchelstopps · Besuch der Weißen Insel",
       "Прогулка на VIP-яхте · 2 остановки для снорклинга · Посещение Белого острова",
       "VIP tekne turu · 2 şnorkel molası · Beyaz Ada ziyareti"
-    ]
+    ],
+    [455,"Ras Mohammed e Isola Bianca in barca VIP","Ras Mohammed e Isla Blanca en barco VIP","Ras Mohammed et l’île Blanche en bateau VIP","Ras Mohammed und Weiße Insel mit dem VIP-Boot","Рас-Мохаммед и Белый остров на VIP-лодке","VIP tekneyle Ras Muhammed ve Beyaz Ada"],
+    [456,"Maschera da snorkeling e giubbotti di salvataggio","Máscara de snorkel y chalecos salvavidas","Masque de snorkeling et gilets de sauvetage","Schnorchelmaske und Schwimmwesten","Маска для снорклинга и спасательные жилеты","Şnorkel maskesi ve can yelekleri"],
+    [457,"Motoscafo per lo snorkeling","Lancha rápida para hacer snorkel","Bateau rapide pour rejoindre les sites de snorkeling","Schnellboot zum Schnorcheln","Скоростной катер для снорклинга","Şnorkel için sürat teknesi"],
+    [458,"Immersione subacquea — supplemento di 15 €","Buceo con botella — suplemento de 15 €","Plongée avec bouteille — supplément de 15 €","Gerätetauchen — 15 € Aufpreis","Дайвинг с аквалангом — доплата 15 €","Tüplü dalış — 15 € ek ücret"],
+    [459,"Cabina doppia per 2 persone — 30 € a cabina","Camarote doble para 2 personas — 30 € por camarote","Cabine double pour 2 personnes — 30 € par cabine","Doppelkabine für 2 Personen — 30 € pro Kabine","Двухместная каюта на 2 человек — 30 € за каюту","2 kişilik çift kişilik kabin — kabin başına 30 €"],
+    [460,"Cabina vista mare per 2 persone — 60 € a cabina","Camarote con vistas al mar para 2 personas — 60 € por camarote","Cabine avec vue sur la mer pour 2 personnes — 60 € par cabine","Kabine mit Meerblick für 2 Personen — 60 € pro Kabine","Каюта с видом на море на 2 человек — 60 € за каюту","2 kişilik deniz manzaralı kabin — kabin başına 60 €"],
+    [461,"Crociera in barca VIP · Motoscafo per lo snorkeling · Visita all’Isola Bianca","Paseo en barco VIP · Lancha rápida para hacer snorkel · Visita a Isla Blanca","Croisière en bateau VIP · Bateau rapide pour le snorkeling · Visite de l’île Blanche","VIP-Bootsfahrt · Schnellboot zum Schnorcheln · Besuch der Weißen Insel","Прогулка на VIP-лодке · Скоростной катер для снорклинга · Посещение Белого острова","VIP tekne turu · Şnorkel için sürat teknesi · Beyaz Ada ziyareti"],
+    [462,"Lettini prendisole sul ponte della barca VIP","Tumbonas en la cubierta del barco VIP","Bains de soleil sur le pont du bateau VIP","Sonnenliegen auf dem Deck des VIP-Boots","Шезлонги на палубе VIP-лодки","VIP teknenin güvertesindeki şezlonglar"],
+    [463,"Posti a sedere all’ombra sulla barca VIP","Asientos a la sombra en el barco VIP","Places assises à l’ombre sur le bateau VIP","Sitzplätze im Schatten auf dem VIP-Boot","Места для отдыха в тени на VIP-лодке","VIP teknedeki gölgeli oturma alanı"],
+    [464,"Cabina vista mare con letto matrimoniale","Camarote con vistas al mar y cama doble","Cabine avec vue sur la mer et lit double","Kabine mit Meerblick und Doppelbett","Каюта с видом на море и двуспальной кроватью","Çift kişilik yataklı, deniz manzaralı kabin"],
+    [465,"Cabina con due letti singoli","Camarote con dos camas individuales","Cabine avec deux lits simples","Kabine mit zwei Einzelbetten","Каюта с двумя односпальными кроватями","İki tek kişilik yataklı kabin"]
   ]
 }

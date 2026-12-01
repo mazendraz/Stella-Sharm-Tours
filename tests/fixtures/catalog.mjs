@@ -60,10 +60,10 @@ export function trip(slug, locale = 'en') {
       ? text(t.highlights.slice(0, 3).join(' · '), locale)
       : null,
     description: null,
-    cover: media(t.media.cover, t.title, locale),
+    cover: media(t.media.cover, t.media.alt?.[t.media.cover] ?? t.title, locale),
     gallery: [t.media.cover, ...(t.media.gallery ?? [])]
       .filter(Boolean)
-      .map((p) => media(p, t.title, locale)),
+      .map((p) => media(p, t.media.alt?.[p] ?? t.title, locale)),
     duration_label: text(t.duration, locale),
     duration_minutes: duration ? Number(duration[1]) * 60 : null,
     days_label: text(t.days, locale),

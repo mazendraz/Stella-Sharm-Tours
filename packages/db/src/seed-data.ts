@@ -66,6 +66,7 @@ const trip = z.object({
     cover: z.string().nullable().default(null),
     video: z.string().nullable().optional(),
     gallery: z.array(z.string()).optional(),
+    alt: z.record(z.string(), z.string()).optional(),
   }),
 });
 const catalogSchema = z.object({
@@ -359,7 +360,9 @@ export async function seedCatalog(db: Database, options: Options) {
         ] as const) {
           for (const [i, path] of paths.entries()) {
             if (!path) continue;
-            const mediaId = await options.importMedia(path, { en: t.title });
+            const mediaId = await options.importMedia(path, {
+              en: t.media.alt?.[path] ?? t.title,
+            });
             if (mediaId)
               await db
                 .insert(s.tripMedia)

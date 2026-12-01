@@ -718,6 +718,12 @@ export function createMediaImporter(
     'hero6-desert-v.mp4',
     // Elite VIP Cruise boat video sent by the owner (2026-11-29), end card cut.
     'elite-vip-cruise-v.mp4',
+    // Assal VIP boat photos and video supplied by the owner (2026-11-30).
+    'assal-vip-boat.mp4',
+    'assal-vip-deck.jpg',
+    'assal-vip-lounge.jpg',
+    'assal-vip-sea-view.jpg',
+    'assal-vip-twin.jpg',
   ]);
   return async (path: string, alt: Localized) => {
     const journey = /^assets\/journeys\/[a-z0-9-]+\.(?:mp4|jpg)$/.test(path)
@@ -751,12 +757,11 @@ export function createMediaImporter(
     }
     const image = path.endsWith('.jpg'),
       stock = path.includes('/stock/') || path.includes('/video-stock/'),
-      rightsStatus =
-        stock || journey
+      rightsStatus = permission.has(path.split('/').at(-1)!)
+        ? 'permission'
+        : stock || journey
           ? 'licensed'
-          : permission.has(path.split('/').at(-1)!)
-            ? 'permission'
-            : 'unknown';
+          : 'unknown';
     const target = inside(cfg.ORIGINALS_ROOT, 'originals', sha256);
     await mkdir(resolve(target, '..'), { recursive: true });
     await copyFile(source, target);

@@ -31,6 +31,7 @@ type Catalog = {
       cover?: string | null;
       video?: string | null;
       gallery?: string[];
+      alt?: Record<string, string>;
     };
     highlights?: string[];
     includes?: string[];
@@ -208,7 +209,8 @@ async function main() {
     for (const role of ['cover', 'video'] as const) {
       const path = t.media?.[role];
       if (!path) continue;
-      const mediaId = await importMedia(path, asText(t.title));
+      const alt = t.media?.alt?.[path] ?? t.title;
+      const mediaId = await importMedia(path, asText(alt));
       if (!mediaId) continue;
       await q('delete from trip_media where trip_id = $1 and role = $2', [
         row.id,
@@ -274,7 +276,8 @@ async function main() {
       ))
     ) {
       for (const [i, path] of t.media.gallery.entries()) {
-        const mediaId = await importMedia(path, asText(t.title));
+        const alt = t.media.alt?.[path] ?? t.title;
+        const mediaId = await importMedia(path, asText(alt));
         if (mediaId)
           await q(
             "insert into trip_media (trip_id, media_id, role, sort) values ($1, $2, 'gallery', $3) on conflict do nothing",
