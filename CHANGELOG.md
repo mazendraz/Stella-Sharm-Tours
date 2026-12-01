@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the Assal VIP boat trip to Ras Mohammed and White Island at €45 per person, with optional scuba diving and two cabin choices, four owner photos and an owner video. Trip copy and photo descriptions are available in all seven core languages.
+
 - Admin buttons show focus rings during keyboard navigation. Request statuses scroll in one row, and the Collections header uses a labeled archive control.
 
 - Overview shows new requests, this week’s totals and published trips, with quick WhatsApp replies and five website tasks.

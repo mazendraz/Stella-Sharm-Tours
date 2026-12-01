@@ -212,6 +212,16 @@
       "tr": ["ras muhammed", "beyaz ada", "yat", "tekne", "şnorkel"],
       "extra": ["رأس محمد", "راس محمد", "الجزيرة البيضاء", "يخت", "مركب", "ras mo7amed"]
     },
+    "ras-mohammed-white-island-assal-vip": {
+      "en": ["assal vip", "vip boat", "sea-view cabin", "scuba diving", "speedboat"],
+      "it": ["barca vip", "cabina vista mare", "immersione"],
+      "es": ["barco vip", "camarote con vistas al mar", "buceo"],
+      "fr": ["bateau vip", "cabine vue mer", "plongée"],
+      "de": ["vip-boot", "kabine mit meerblick", "tauchen"],
+      "ru": ["вип лодка", "каюта с видом на море", "дайвинг"],
+      "tr": ["vip tekne", "deniz manzaralı kabin", "tüplü dalış"],
+      "extra": ["يخت عسل", "راس محمد", "الجزيرة البيضاء", "غوص", "غرفة على البحر"]
+    },
     "ras-mohammed-white-island-vip-boat": {
       "en": ["elite vip cruise", "elite", "vip boat", "vip yacht", "luxury boat", "ras mohammed", "white island", "snorkeling"],
       "it": ["elite vip cruise", "barca vip", "yacht vip", "ras mohammed", "isola bianca", "snorkeling"],

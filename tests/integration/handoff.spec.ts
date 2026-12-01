@@ -72,7 +72,7 @@ test('public handoff inventory uses real API content and matching image candidat
     const value = await detail.json();
     for (const trip of value.trips) trips.add(trip.slug);
   }
-  expect(trips.size).toBe(39);
+  expect(trips.size).toBe(40);
   const routes = [
     '/en',
     ...collections.map((collection) => '/en/c/' + collection.slug),

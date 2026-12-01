@@ -395,7 +395,7 @@ describe('runtime database privileges', () => {
   });
 });
 describe('real PostgreSQL catalog and requests', () => {
-  it('seeds all 39 trips and site/collection content in all seven core languages without English fallback', async () => {
+  it('seeds all 40 trips and site/collection content in all seven core languages without English fallback', async () => {
     const returnTimes = sourceCatalog.trips.filter((trip) => trip.return_time);
     expect(returnTimes).toHaveLength(19);
     for (const locale of locales) {
@@ -443,7 +443,7 @@ describe('real PostgreSQL catalog and requests', () => {
       response = await editor.call('/v1/admin/seo');
     expect(response.status).toBe(200);
     const body = await response.json();
-    expect(body.summary.publishedTrips).toBe(39);
+    expect(body.summary.publishedTrips).toBe(40);
     expect(
       body.integrations.every(
         (i: { status: string }) => i.status === 'notConnected',
@@ -536,8 +536,8 @@ describe('real PostgreSQL catalog and requests', () => {
       429,
     );
   });
-  it('seeds 7/39/4 idempotently and keeps staff price edits', async () => {
-    expect([seed.collections, seed.trips, seed.packages]).toEqual([7, 39, 4]);
+  it('seeds 7/40/4 idempotently and keeps staff price edits', async () => {
+    expect([seed.collections, seed.trips, seed.packages]).toEqual([7, 40, 4]);
     const seededSlides = await connection.db.select().from(s.heroSlides);
     expect(seededSlides).toHaveLength(7);
     expect(
