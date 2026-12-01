@@ -210,7 +210,9 @@ export function TripView({
               </strong>
             </div>
           ))}
-          <p className="small-text">{t('childrenAsk')}</p>
+          {!trip.prices.some((p) => p.unit === 'child') && (
+            <p className="small-text">{t('childrenAsk')}</p>
+          )}
         </section>
         {trip.description && (
           <p className="body-copy">

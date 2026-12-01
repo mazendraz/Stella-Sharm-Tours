@@ -1456,7 +1456,7 @@ export function PricesSection({
                 maxQty: '',
                 validFrom: '',
                 validTo: '',
-                isPrimary: !v.rows.length,
+                isPrimary: !v.rows.some((row) => row.isPrimary),
               },
             ],
           })
