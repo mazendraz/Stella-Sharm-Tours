@@ -230,11 +230,15 @@ jobs:
             if (( attempt == 45 )); then echo 'Fixture/web readiness failed'; exit 1; fi
             sleep 1
           done
-          # Each viewport gets a fresh server. Render the pages the timed no-JS check
-          # visits once first, as the earlier viewports did in the old serial run.
+          # Each viewport gets fresh servers. The fixture encodes every photo to AVIF
+          # on first request (10-26 s for a page on a 2-CPU runner), which the timed
+          # no-JS check would otherwise pay; the old serial run paid it once.
           for path in /en /en/c/sea /en/t/quad-bike-safari /it/faq; do
-            curl -fsS -o /dev/null --max-time 120 "http://127.0.0.1:3000$path"
-          done
+            curl -fsS --max-time 120 "http://127.0.0.1:3000$path"
+          done | grep -oE 'http://127\.0\.0\.1:4100/media/[^" ,]+' | sed 's/&amp;/\&/g' | sort -u > "$RUNNER_TEMP/media-urls"
+          echo "Warming $(wc -l < "$RUNNER_TEMP/media-urls") fixture images"
+          xargs -r -P 4 -I{} curl -fsS -o /dev/null --max-time 120 \
+            -H 'Accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8' {} < "$RUNNER_TEMP/media-urls"
           pnpm exec playwright test --project "$PROJECT"
       - name: Tests leave tracked files unchanged
         run: git diff --exit-code --stat
