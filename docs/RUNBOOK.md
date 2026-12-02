@@ -1,41 +1,61 @@
 # Operations runbook
 
-Runtime preparation: [VPS setup](../infra/server-setup.md). This repository has
-not been deployed remotely. Use separate `production` and `staging` environments.
-The staff dashboard is implemented; local verification and remaining acceptance
-gates are in [admin verification](admin-verification.md).
+Runtime preparation: [VPS setup](../infra/server-setup.md). Releases go from
+`main` straight to `production` ([ADR 0002](adr/0002-direct-production-release.md));
+the `staging` slot is only the scrubbed restore-drill target. The staff
+dashboard is implemented; local verification and remaining acceptance gates
+are in [admin verification](admin-verification.md).
 
-## Deploy, diagnose, rollback
+## Release
 
-Run as `deploy` from `/srv/stella/repo`:
+1. Branch from `main`, open a pull request into `main`.
+2. The required **Checks / verify** passes (lint, security, typecheck + build,
+   unit, integration, browser ×3 viewports, full-stack E2E — in parallel).
+3. Merge. **Release to production** runs on that exact commit: builds and pushes
+   the SHA images once, reruns the suite against those images, deploys them,
+   then runs `infra/smoke-test.sh` against the public site.
+
+Expected time from merge to live: about 25 minutes. A documentation-only merge
+(Markdown in `docs/`, `audit/`, `reports/`, `research_notes/` or the root) runs
+lint and security only and deploys nothing. A `vX.Y.Z` tag is optional: it must
+name a released `main` commit and only lists its image digests — it never
+rebuilds or deploys.
+
+The deploy script snapshots each release's proxy configuration, backs up first,
+runs migrations once before the new API, waits for all readiness/heartbeat
+probes and the website/API consistency check, and restores the previous
+images/proxy snapshot on failure. It never automatically reverses database
+migrations; migrations must remain compatible with the previous release. A
+first-deploy failure stops applications and keeps the DB. Previous/current
+release records update only after successful health.
+
+Production refuses a SHA that is not on `origin/main` (the entry point fetches
+first) and images whose `org.opencontainers.image.revision` label is not that
+SHA. Rollback is exempt from both.
+
+## Diagnose and roll back
+
+- **Automatic.** A failed health gate restores the previous images inside
+  `deploy.sh`; a failed external smoke test rolls back from the workflow.
+- **One click.** GitHub → Actions → **Release to production** → Run workflow →
+  `rollback` returns to the previous release (running again rolls forward).
+  `redeploy` + a SHA returns to any earlier commit that was released
+  successfully from `main` (not to images built before 2026-12-02 — use
+  `rollback` for those).
+- **On the server**, as `deploy` from `/srv/stella/repo`:
 
 ```bash
-bash infra/deploy-release.sh staging 0123456789abcdef0123456789abcdef01234567
-bash infra/monitoring/check.sh staging
-bash infra/deploy.sh staging --rollback
+bash infra/monitoring/check.sh production
+bash infra/deploy-release.sh production --rollback
+bash infra/deploy-release.sh production 0123456789abcdef0123456789abcdef01234567
+bash infra/smoke-test.sh stellasharmtours.com
 ```
 
-Use an actual tested commit SHA, never the sample. Production uses the same SHA
-images already accepted in staging; a `vX.Y.Z` tag must point at that exact
-commit present in both main and develop. No production rebuild. The deploy
-script snapshots each release's proxy configuration, backs up first, runs migrations once before the new API, waits for all
-readiness/heartbeat probes and restores previous images/proxy snapshot on failure. It never
-automatically reverses database migrations; migrations must remain compatible
-with the previous release. A first-deploy failure stops applications and keeps
-the DB. Previous/current release records update only after successful health.
-
-**Staging acceptance is enforced.** After checking a release in staging, record
-the acceptance; production refuses any SHA without it (rollback to the previous
-production release is exempt):
-
-```bash
-bash infra/accept-staging.sh 0123456789abcdef0123456789abcdef01234567
-```
-
-The script requires staging to run exactly that SHA and pass
-`check.sh staging`, then writes `staging/releases/accepted/<SHA>` with the time
-and the operator's user name. For a second safeguard, also add required
-reviewers to the `production` environment in the GitHub repository settings.
+Use an actual released SHA, never the sample. If a rollback itself fails health,
+`deploy.sh` prints "manual incident response required": keep the database,
+check `docker compose ps` / logs for the failing service, and restore from the
+pre-deploy dump in `production/backups/` only if data is damaged (see backups
+below — restore and verify in the staging slot first).
 
 **Website cache.** The web container keeps its Next data cache in memory
 (`tmpfs`), so a restart or deploy starts it empty and withdrawn trips/pages can
@@ -103,7 +123,7 @@ To inspect an environment safely without printing secrets:
 
 ```bash
 source infra/lib.sh
-load_environment staging
+load_environment production
 compose ps
 compose logs --tail 100 api worker
 ```
@@ -130,7 +150,8 @@ runs `restic check` and verifies restored files. `restore-to-staging.sh` refuses
 production project/path/DB settings, holds a deploy lock and stops the gateway
 and apps. It restores **only stella_staging**, deletes requests, sessions,
 staff identities, auth tokens, outbox, audit/revisions/drafts, reviews and the
-job schema, then reapplies reviewed migrations/role grants. Staging stays
+job schema, then reapplies reviewed migrations/role grants with the release
+production runs (staging receives no releases of its own). Staging stays
 **stopped even on success**, until the operator imports approved public media
 and provisions a separate staging owner. On failure it stays offline.
 

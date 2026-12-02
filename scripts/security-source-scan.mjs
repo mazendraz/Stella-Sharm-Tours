@@ -20,6 +20,8 @@ const inventory = spawnSync(
 );
 if (inventory.status !== 0)
   throw new Error('Cannot obtain an ignore-aware source inventory');
+// A fresh checkout has no .local yet; the scan directory itself must be new.
+await mkdir(dirname(output), { recursive: true, mode: 0o700 });
 await mkdir(output, { recursive: false, mode: 0o700 });
 let count = 0;
 for (const path of new Set(inventory.stdout.split('\0').filter(Boolean))) {

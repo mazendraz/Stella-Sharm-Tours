@@ -88,10 +88,12 @@ configure **Homepage → Hero videos** independently.
 ## Deploy and recover
 
 Deployment targets the client's Ubuntu VPS. Follow [server preparation](infra/server-setup.md)
-and [operations runbook](docs/RUNBOOK.md): configure separate staging/production
-secrets, real DNS/TLS/SMTP and encrypted off-site storage; accept the same tested
-immutable images in staging before production. The scripts perform migrations,
-readiness checks and rollback. Remote access, CI and go-live have not been run.
+and [operations runbook](docs/RUNBOOK.md): real DNS/TLS/SMTP, production secrets
+and encrypted off-site storage. A pull request merged into `main` is tested once
+more on that exact commit, its images are built once, and those images deploy to
+production automatically ([ADR 0002](docs/adr/0002-direct-production-release.md)).
+The scripts perform backups, migrations, health and smoke checks and automatic
+rollback; a manual rollback is one workflow button.
 The remaining acceptance checklist is in [file 06 verification](docs/build-order-verification.md).
 
 Database dumps are under `$DATA_DIR/backups/` (default

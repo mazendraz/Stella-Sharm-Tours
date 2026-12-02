@@ -149,9 +149,12 @@ on its low/informational security items:
   runs with a protocol whitelist, timeouts, a scrubbed environment and a
   read-only, capability-free container. Rebuild images when Debian publishes
   FFmpeg security updates.
-- **Staging acceptance (SEC-02)** is now enforced by `infra/accept-staging.sh`
-  and `infra/deploy.sh`; GitHub environment reviewers remain a recommended
-  second control (repository settings, not code).
+- **Release gate (SEC-02, revised 2026-12-02).** Staging acceptance was replaced
+  by direct releases from `main` ([ADR 0002](adr/0002-direct-production-release.md)).
+  `infra/deploy.sh` refuses any production SHA not on `origin/main` and any image
+  whose revision label is not that SHA; CI deploys only after the full suite has
+  passed on that exact commit and its images. The production GitHub environment
+  accepts only `main`; its required reviewer was removed at the owner's request.
 - **Repository history (BUG-04).** ~585 MB of ignored media remains in Git
   history. Removing it needs an owner-approved history rewrite; untracking alone
   would delete the files from every checkout on the next pull.
