@@ -1,33 +1,37 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { Play } from 'lucide-react';
-import { can } from '@stella/shared/admin';
+import { can, groupHeroVariants } from '@stella/shared/admin';
 import type { Locale } from '@stella/shared';
 import { useAdmin, useData } from '../lib/admin-context';
 import { content, type Row } from '../lib/content';
 import { loc, locOut, markReviewed, type Loc } from '../lib/loc';
 import { useEditor } from '../lib/editor';
-import { cairoInputToUtc, dateOnly, utcToCairoInput } from '../lib/format';
+import { cairoInputToUtc, utcToCairoInput } from '../lib/format';
 import { useMediaMap } from '../lib/catalog';
 import { useDebouncedReorder } from '../lib/trip-actions';
 import { useGuard } from '../lib/guard';
 import { PageHeader } from '../components/ui/page-header';
-import { DataTable, type Column } from '../components/ui/data-table';
-import {
-  StatusBadge,
-  StatusMenu,
-  contentStatus,
-} from '../components/ui/status';
+import { SortableList } from '../components/ui/sortable';
+import { AppLink } from '../components/ui/link';
+import { StatusMenu, contentStatus } from '../components/ui/status';
 import { EditorLayout } from '../components/ui/editor';
 import {
   FieldGroup,
   FormField,
   I18nField,
   Segmented,
+  Toggle,
 } from '../components/ui/field';
 import { MediaSlot, MediaThumb, mediaSrc } from '../components/ui/media-picker';
 import { Modal, useConfirm } from '../components/ui/dialog';
-import { Callout, EmptyState, LoadError } from '../components/ui/states';
+import {
+  Callout,
+  EmptyState,
+  LoadError,
+  Skeleton,
+} from '../components/ui/states';
+import { Menu } from '../components/ui/menu';
 import type { MenuItem } from '../components/ui/menu';
 import { HistorySection } from '../components/history';
 
@@ -61,7 +65,7 @@ const scheduleState = (row: Row) =>
         : 'published';
 
 export function HeroList() {
-  const { t, tp, locale, me, save } = useAdmin(),
+  const { t, locale, me, save } = useAdmin(),
     list = useData<Row[]>('/v1/admin/hero-slides'),
     collections = useData<Row[]>('/v1/admin/collections'),
     media = useMediaMap(),
@@ -70,6 +74,7 @@ export function HeroList() {
     reorder = useDebouncedReorder('/v1/admin/hero-slides/reorder'),
     [order, setOrder] = useState<string[] | null>(null),
     [previewing, setPreviewing] = useState(false),
+    [busy, setBusy] = useState(false),
     canLive = can(me!.role, 'heroLive');
   useEffect(() => setOrder(null), [list.data]);
   const all = useMemo(() => {
@@ -81,120 +86,99 @@ export function HeroList() {
   const cols = collections.data ?? [];
   const name = (row: Row) => slideName(row, cols, locale, t('untitledSlide'));
   const live = all.filter((r) => scheduleState(r) === 'published');
-  const columns: Column<Row>[] = [
-    {
-      key: 'name',
-      header: t('name'),
-      cell: (row) => <span className="strong">{name(row)}</span>,
-    },
-    {
-      key: 'target',
-      header: t('buttonGoesTo'),
-      className: 'hide-md',
-      cell: (row) => <Target row={row} collections={cols} />,
-    },
-    {
-      key: 'duration',
-      header: t('displayTime'),
-      className: 'hide-lg',
-      cell: (row) => t('seconds', { n: Number(row.durationS ?? 6) }),
-    },
-    {
-      key: 'show',
-      header: t('showsOn'),
-      className: 'hide-md',
-      cell: (row) => t('show_' + String(row.showOn ?? 'all')),
-    },
-    {
-      key: 'schedule',
-      header: t('schedule'),
-      className: 'hide-lg',
-      cell: (row) =>
-        row.startsAt || row.endsAt
-          ? [row.startsAt, row.endsAt]
-              .map((d) => (d ? dateOnly(String(d), locale) : '…'))
-              .join(' → ')
-          : t('always'),
-    },
-    {
-      key: 'status',
-      header: t('status'),
-      cell: (row) => <StatusBadge status={scheduleState(row)} />,
-    },
-  ];
+  const cards = groupHeroVariants(all);
+  const exceedsLimit = ['mobile', 'desktop'].some(
+    (device) =>
+      live.filter((row) => row.showOn === 'all' || row.showOn === device)
+        .length > 10,
+  );
+  const create = async (
+    device: 'all' | 'mobile' | 'desktop' = 'all',
+    source?: Row,
+  ) => {
+    try {
+      const result = await save<{ id: string }>(
+        '/v1/admin/hero-slides',
+        'POST',
+        {
+          durationS: source?.durationS ?? 6,
+          showOn: device,
+          ctaType: source?.ctaType ?? 'my_trip',
+          ...(source
+            ? {
+                ctaTarget: source.ctaTarget ?? null,
+                collectionId: source.collectionId ?? null,
+              }
+            : {}),
+        },
+        { success: t('slideCreated') },
+      );
+      await navigate('/hero/' + result.id);
+    } catch {
+      // The shared save reports errors.
+    }
+  };
+  const toggleCard = async (card: Row[], publish: boolean) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const [lead, pair] = card;
+      if (!lead) return;
+      if (
+        !publish &&
+        !(await confirm({
+          title: t('unpublishTitle', { name: name(lead) }),
+          body: t('unpublishBody'),
+          confirmLabel: t('unpublish'),
+        }))
+      )
+        return;
+      await save(
+        '/v1/admin/hero-slides/' +
+          lead.id +
+          (publish ? '/publish' : '/unpublish'),
+        'POST',
+        pair ? { pairedId: pair.id } : {},
+        { success: t(publish ? 'slidePublished' : 'slideUnpublished') },
+      );
+    } catch {
+      // The shared save reports errors.
+    } finally {
+      setBusy(false);
+    }
+  };
   const menu = (row: Row): MenuItem[] => {
     const n = name(row),
       items: MenuItem[] = [
         { label: t('open'), onSelect: () => void navigate('/hero/' + row.id) },
       ];
     if (!canLive) return items;
-    items.push(
-      row.status === 'published'
-        ? {
-            label: t('unpublish'),
-            onSelect: async () => {
-              if (
-                await confirm({
-                  title: t('unpublishTitle', { name: n }),
-                  body: t('unpublishBody'),
-                  confirmLabel: t('unpublish'),
-                })
-              )
-                await save(
-                  '/v1/admin/hero-slides/' + row.id + '/unpublish',
-                  'POST',
-                  {},
-                  { success: t('slideUnpublished') },
-                ).catch(() => {});
-            },
-          }
-        : {
-            label: t('publish'),
-            onSelect: async () => {
-              if (
-                await confirm({
-                  title: t('publishTitle', { name: n }),
-                  body: t('publishBody'),
-                  confirmLabel: t('publish'),
-                })
-              )
-                await save(
-                  '/v1/admin/hero-slides/' + row.id + '/publish',
-                  'POST',
-                  {},
-                  { success: t('slidePublished') },
-                ).catch(() => {});
-            },
-          },
-      'separator',
-      {
-        label: t('archive'),
-        tone: 'danger',
-        onSelect: async () => {
-          if (
-            await confirm({
-              title: t('archiveTitle', { name: n }),
-              body: t('archiveBody'),
-              confirmLabel: t('archive'),
-              tone: 'danger',
-            })
-          )
-            await save(
-              '/v1/admin/hero-slides/' + row.id + '/archive',
-              'POST',
-              {},
-              { success: t('slideArchived') },
-            ).catch(() => {});
-        },
+    items.push('separator', {
+      label: t('archive'),
+      tone: 'danger',
+      onSelect: async () => {
+        if (
+          await confirm({
+            title: t('archiveTitle', { name: n }),
+            body: t('archiveBody'),
+            confirmLabel: t('archive'),
+            tone: 'danger',
+          })
+        )
+          await save(
+            '/v1/admin/hero-slides/' + row.id + '/archive',
+            'POST',
+            {},
+            { success: t('slideArchived') },
+          ).catch(() => {});
       },
-    );
+    });
     return items;
   };
   return (
     <div className="page">
       <PageHeader
-        title={t('hero')}
-        description={t('heroDesc')}
+        title={t('websiteSlides')}
         secondary={
           <button
             type="button"
@@ -205,61 +189,118 @@ export function HeroList() {
             {t('preview')}
           </button>
         }
-        primary={{
-          label: t('newSlide'),
-          onClick: async () => {
-            try {
-              const result = await save<{ id: string }>(
-                '/v1/admin/hero-slides',
-                'POST',
-                { durationS: 6, showOn: 'all', ctaType: 'my_trip' },
-                { success: t('slideCreated') },
-              );
-              await navigate('/hero/' + result.id);
-            } catch {
-              /* reported */
-            }
-          },
-        }}
+        primary={{ label: t('addTopSlide'), onClick: () => void create() }}
       />
-      {!list.isPending && !live.length && (
+      {!list.isPending && !list.isError && !live.length && (
         <Callout tone="warning">{t('noSlides')}</Callout>
       )}
-      {live.length > 10 && <Callout tone="warning">{t('limitSlides')}</Callout>}
-      <DataTable
-        caption={t('hero')}
-        columns={columns}
-        rows={all}
-        getKey={(row) => row.id}
-        href={(row) => '/hero/' + row.id}
-        thumb={(row) => (
-          <MediaThumb
-            media={media.get(String(row.videoMediaId ?? row.imageMediaId))}
-          />
-        )}
-        mobile={{
-          title: name,
-          meta: (row) =>
-            t('seconds', { n: Number(row.durationS ?? 6) }) +
-            ' · ' +
-            t('show_' + String(row.showOn ?? 'all')),
-          badge: (row) => <StatusBadge status={scheduleState(row)} />,
-        }}
-        menu={menu}
-        loading={list.isPending}
-        error={list.isError}
-        onRetry={() => void list.refetch()}
-        empty={{ title: t('noSlidesYet'), body: t('noSlidesYetBody') }}
-        count={tp('slidesCount', all.length)}
-        reorder={{
-          enabled: canLive,
-          itemName: name,
-          onReorder: (_, ids) => {
+      {exceedsLimit && (
+        <Callout tone="warning">{t('slideDeviceLimit')}</Callout>
+      )}
+      {list.isPending ? (
+        <Skeleton rows={3} />
+      ) : list.isError ? (
+        <LoadError retry={() => void list.refetch()} />
+      ) : !cards.length ? (
+        <EmptyState title={t('noSlidesYet')} body={t('noSlidesYetBody')} />
+      ) : (
+        <SortableList
+          grid
+          items={cards}
+          getKey={(card) => card[0]!.id}
+          itemName={(card) => name(card[0]!)}
+          disabled={!canLive}
+          onChange={(next) => {
+            const ids = next.flatMap((card) => card.map((row) => row.id));
             setOrder(ids);
             reorder(ids);
-          },
-        }}
-      />
+          }}
+          render={(card, index) => {
+            const lead = card[0]!;
+            const shown = card.some((row) => row.status === 'published');
+            const partial =
+              shown && card.some((row) => row.status !== 'published');
+            const deviceChips = (['mobile', 'desktop'] as const).map(
+              (device) => {
+                const variant = card.find(
+                  (row) => row.showOn === device || row.showOn === 'all',
+                );
+                const label = t(
+                  device === 'mobile' ? 'slidePhone' : 'slideDesktop',
+                );
+                return variant ? (
+                  <AppLink
+                    key={device}
+                    className="chip hero-device"
+                    href={'/hero/' + variant.id}
+                  >
+                    {label} ✓
+                  </AppLink>
+                ) : (
+                  <span key={device} className="hero-missing-device">
+                    <span className="chip">{label} —</span>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => void create(device, lead)}
+                    >
+                      {t('addSlideVariant', { device: label })}
+                    </button>
+                  </span>
+                );
+              },
+            );
+            return (
+              <article className="hero-card">
+                <AppLink className="hero-card-cover" href={'/hero/' + lead.id}>
+                  <MediaThumb
+                    media={media.get(
+                      String(lead.imageMediaId ?? lead.videoMediaId),
+                    )}
+                  />
+                  <span className="hero-card-order">{index + 1}</span>
+                  <span className="sr-only">{name(lead)}</span>
+                </AppLink>
+                <div className="hero-card-body">
+                  <h2>
+                    <AppLink href={'/hero/' + lead.id}>{name(lead)}</AppLink>
+                  </h2>
+                  <p className="muted">
+                    {t('slideButtonOpens')}{' '}
+                    <Target row={lead} collections={cols} />
+                  </p>
+                  <div className="hero-devices">{deviceChips}</div>
+                  <div className="hero-card-actions">
+                    {canLive ? (
+                      <Toggle
+                        label={t('slideShown')}
+                        hint={partial ? t('slidePartlyShown') : undefined}
+                        checked={shown}
+                        disabled={busy}
+                        onChange={(next) => void toggleCard(card, next)}
+                      />
+                    ) : (
+                      <span>{t(shown ? 'published' : 'draft')}</span>
+                    )}
+                    {card.map((row) => (
+                      <Menu
+                        key={row.id}
+                        items={menu(row)}
+                        label={t('actionsFor', {
+                          name:
+                            name(row) +
+                            ' · ' +
+                            t('show_' + String(row.showOn ?? 'all')),
+                        })}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </article>
+            );
+          }}
+        />
+      )}
       {previewing && (
         <HeroPreview
           slides={live}
@@ -543,7 +584,7 @@ export function HeroEditor({ id }: { id: string }) {
             : [];
   return (
     <EditorLayout
-      back={{ href: '/hero', label: t('hero') }}
+      back={{ href: '/website?tab=slides', label: t('websiteSlides') }}
       title={name || t('untitledSlide')}
       loading={!v}
       editor={editor as never}
@@ -580,7 +621,7 @@ export function HeroEditor({ id }: { id: string }) {
                       {},
                       { success: t('slideArchived') },
                     );
-                    await navigate('/hero');
+                    await navigate('/website?tab=slides');
                   }
                 : undefined
             }

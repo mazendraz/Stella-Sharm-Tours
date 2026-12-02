@@ -1,4 +1,6 @@
 'use client';
+import { useUrlState } from '../lib/url-state';
+import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { can } from '@stella/shared/admin';
@@ -7,7 +9,7 @@ import { useAdmin, useData } from '../lib/admin-context';
 import { content, obj, rows, type Row } from '../lib/content';
 import { loc, locOut, markReviewed, type Loc } from '../lib/loc';
 import { useEditor } from '../lib/editor';
-import { languageName, money, relative } from '../lib/format';
+import { languageName, money } from '../lib/format';
 import { useMediaMap, usePreview, usePriceText } from '../lib/catalog';
 import { useTripActions, useDebouncedReorder } from '../lib/trip-actions';
 import { useGuard } from '../lib/guard';
@@ -35,7 +37,6 @@ import {
   type TripState,
 } from './trip-editor';
 import { keywordsFrom, keywordsOut } from '../components/search-keywords';
-import { TranslationMeter } from './trips';
 
 const packagePriceText = (
   row: Row,
@@ -52,10 +53,12 @@ const packagePriceText = (
       ? t('onRequest')
       : t('fromPrice', { price: money(row.partsSum as string, locale) ?? '' });
 
-export function PackagesList() {
+export function PackagesList({ tabs }: { tabs?: ReactNode }) {
   const { t, tp, locale, save, me } = useAdmin(),
     [q, setQ] = useState(''),
-    [status, setStatus] = useState(''),
+    [filters, setFilters] = useUrlState({ status: '' }),
+    status = filters.status,
+    setStatus = (value: string) => setFilters({ status: value }),
     [creating, setCreating] = useState(false),
     archivedView = status === 'archived',
     list = useData<Row[]>(
@@ -86,6 +89,10 @@ export function PackagesList() {
       (!status || archivedView || contentStatus(row) === status),
   );
   const filtering = !!needle || (!!status && !archivedView);
+  const subtitle = (row: Row) =>
+    tp('daysCount', Number(row.daysCount ?? 1)) +
+    ' · ' +
+    tp('tripsCount', Number(row.partsCount ?? 0));
   const columns: Column<Row>[] = [
     {
       key: 'title',
@@ -95,19 +102,9 @@ export function PackagesList() {
           <span className="strong">
             {content(row.title, locale) || t('untitled')}
           </span>
-          <span className="muted small mono">{String(row.slug)}</span>
+          <span className="muted small">{subtitle(row)}</span>
         </span>
       ),
-    },
-    {
-      key: 'days',
-      header: t('days'),
-      cell: (row) => tp('daysCount', Number(row.daysCount ?? 1)),
-    },
-    {
-      key: 'trips',
-      header: t('trips'),
-      cell: (row) => tp('tripsCount', Number(row.partsCount ?? 0)),
     },
     {
       key: 'price',
@@ -115,21 +112,9 @@ export function PackagesList() {
       cell: (row) => packagePriceText(row, t, locale),
     },
     {
-      key: 'i18n',
-      header: t('translationsShort'),
-      className: 'hide-lg',
-      cell: (row) => <TranslationMeter row={row} />,
-    },
-    {
       key: 'status',
       header: t('status'),
       cell: (row) => <StatusBadge status={contentStatus(row)} />,
-    },
-    {
-      key: 'updated',
-      header: t('updated'),
-      className: 'hide-lg nowrap muted',
-      cell: (row) => relative(String(row.updatedAt), locale),
     },
   ];
   const menu = (row: Row): MenuItem[] => {
@@ -213,6 +198,7 @@ export function PackagesList() {
         description={t('packagesDesc')}
         primary={{ label: t('newPackage'), onClick: () => setCreating(true) }}
       />
+      {tabs}
       <DataTable
         caption={t('packages')}
         columns={columns}
@@ -224,10 +210,8 @@ export function PackagesList() {
         )}
         mobile={{
           title: (row) => content(row.title, locale) || t('untitled'),
-          meta: (row) =>
-            tp('daysCount', Number(row.daysCount ?? 1)) +
-            ' · ' +
-            packagePriceText(row, t, locale),
+          meta: subtitle,
+          actions: (row) => packagePriceText(row, t, locale),
           badge: (row) => <StatusBadge status={contentStatus(row)} />,
         }}
         menu={menu}
@@ -517,7 +501,7 @@ export function PackageEditor({ id }: { id: string }) {
     : [];
   return (
     <EditorLayout
-      back={{ href: '/packages', label: t('packages') }}
+      back={{ href: '/trips?tab=packages', label: t('packages') }}
       title={v ? content(v.basics.title.raw, locale) || name : t('loading')}
       loading={!v}
       editor={editor as never}

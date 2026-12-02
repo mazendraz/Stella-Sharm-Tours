@@ -1645,5 +1645,437 @@
     "Suchtexte speichern",
     "Сохранить тексты для поиска",
     "Arama metinlerini kaydet"
+  ],
+  "developer": [
+    "Developer",
+    "Sviluppatore",
+    "Desarrollador",
+    "Développeur",
+    "Entwickler",
+    "Разработчик",
+    "Geliştirici"
+  ],
+  "navTripsPrices": [
+    "Trips & prices",
+    "Escursioni e prezzi",
+    "Excursiones y precios",
+    "Excursions et tarifs",
+    "Ausflüge und Preise",
+    "Экскурсии и цены",
+    "Turlar ve fiyatlar"
+  ],
+  "navPhotosVideos": [
+    "Photos & videos",
+    "Foto e video",
+    "Fotos y vídeos",
+    "Photos et vidéos",
+    "Fotos und Videos",
+    "Фото и видео",
+    "Fotoğraf ve videolar"
+  ],
+  "navHome": [
+    "Home",
+    "Home",
+    "Inicio",
+    "Accueil",
+    "Start",
+    "Главная",
+    "Ana sayfa"
+  ],
+  "navPhotos": [
+    "Photos",
+    "Foto",
+    "Fotos",
+    "Photos",
+    "Fotos",
+    "Фото",
+    "Fotoğraf"
+  ],
+  "website": [
+    "Website",
+    "Sito web",
+    "Sitio web",
+    "Site web",
+    "Website",
+    "Сайт",
+    "Web sitesi"
+  ],
+  "websiteSlides": [
+    "Top slides",
+    "Slide di apertura",
+    "Diapositivas de portada",
+    "Diapositives d’accueil",
+    "Startfolien",
+    "Слайды главной страницы",
+    "Açılış slaytları"
+  ],
+  "websiteSections": [
+    "Homepage sections",
+    "Sezioni della home",
+    "Secciones de inicio",
+    "Sections de l’accueil",
+    "Startseitenbereiche",
+    "Разделы главной страницы",
+    "Ana sayfa bölümleri"
+  ],
+  "websitePages": [
+    "Pages & FAQ",
+    "Pagine e FAQ",
+    "Páginas y preguntas frecuentes",
+    "Pages et FAQ",
+    "Seiten und FAQ",
+    "Страницы и частые вопросы",
+    "Sayfalar ve SSS"
+  ],
+  "navSeo": [
+    "SEO",
+    "SEO",
+    "SEO",
+    "SEO",
+    "SEO",
+    "SEO",
+    "SEO"
+  ],
+  "navDeveloper": [
+    "Developer",
+    "Sviluppo",
+    "Desarrollo",
+    "Développement",
+    "Entwicklung",
+    "Разработка",
+    "Geliştirici"
+  ],
+  "bulkTogether": [
+    "Raise or lower prices together",
+    "Aumenta o riduci i prezzi insieme",
+    "Subir o bajar precios en conjunto",
+    "Augmenter ou baisser les tarifs ensemble",
+    "Preise gemeinsam erhöhen oder senken",
+    "Повысить или снизить цены вместе",
+    "Fiyatları topluca artır veya düşür"
+  ],
+  "previousPrice": [
+    "was {price}",
+    "prima {price}",
+    "antes {price}",
+    "auparavant {price}",
+    "vorher {price}",
+    "было {price}",
+    "önceki fiyat {price}"
+  ],
+  "savePriceLive": [
+    "Save — website updates now",
+    "Salva — il sito si aggiorna subito",
+    "Guardar — el sitio se actualiza ahora",
+    "Enregistrer — mise à jour immédiate du site",
+    "Speichern — Website wird sofort aktualisiert",
+    "Сохранить — сайт обновится сразу",
+    "Kaydet — site hemen güncellenir"
+  ],
+  "privateOnly": [
+    "Private only",
+    "Solo privata",
+    "Solo privada",
+    "Privée uniquement",
+    "Nur privat",
+    "Только индивидуальная",
+    "Yalnızca özel"
+  ],
+  "groupOrPrivate": [
+    "Group or private",
+    "Di gruppo o privata",
+    "En grupo o privada",
+    "En groupe ou privée",
+    "Gruppe oder privat",
+    "Групповая или индивидуальная",
+    "Grup veya özel"
+  ],
+  "shownOnWebsite": [
+    "Shown on website",
+    "Visibile sul sito",
+    "Visible en el sitio web",
+    "Visible sur le site",
+    "Auf der Website sichtbar",
+    "Показано на сайте",
+    "Sitede gösteriliyor"
+  ],
+  "privateFilledAutomatically": [
+    "Filled automatically with private trips",
+    "Si aggiorna automaticamente con le escursioni private",
+    "Se completa automáticamente con excursiones privadas",
+    "Alimentée automatiquement par les excursions privées",
+    "Wird automatisch mit privaten Ausflügen gefüllt",
+    "Автоматически добавляются индивидуальные экскурсии",
+    "Özel turlar otomatik olarak eklenir"
+  ],
+  "websiteContact": [
+    "Contact details",
+    "Contatti",
+    "Datos de contacto",
+    "Coordonnées",
+    "Kontaktdaten",
+    "Контактные данные",
+    "İletişim bilgileri"
+  ],
+  "emptyPolicies": [
+    "{n} empty",
+    "{n} da compilare",
+    "{n} sin contenido",
+    "{n} à remplir",
+    "{n} leer",
+    "Пустых: {n}",
+    "{n} boş"
+  ],
+  "slideDeviceLimit": [
+    "More than ten slides are live on one device type.",
+    "Più di dieci slide sono visibili su un tipo di dispositivo.",
+    "Hay más de diez diapositivas visibles en un tipo de dispositivo.",
+    "Plus de dix diapositives sont visibles sur un type d’appareil.",
+    "Auf einem Gerätetyp sind mehr als zehn Folien sichtbar.",
+    "На одном типе устройств показывается больше десяти слайдов.",
+    "Bir cihaz türünde ondan fazla slayt yayında."
+  ],
+  "slideButtonOpens": [
+    "Button opens:",
+    "Il pulsante apre:",
+    "El botón abre:",
+    "Le bouton ouvre :",
+    "Schaltfläche öffnet:",
+    "Кнопка открывает:",
+    "Düğmenin açtığı yer:"
+  ],
+  "slidePhone": [
+    "Phone",
+    "Telefono",
+    "Teléfono",
+    "Téléphone",
+    "Smartphone",
+    "Телефон",
+    "Telefon"
+  ],
+  "slideDesktop": [
+    "Desktop",
+    "Computer",
+    "Ordenador",
+    "Ordinateur",
+    "Computer",
+    "Компьютер",
+    "Bilgisayar"
+  ],
+  "addSlideVariant": [
+    "Add {device} version",
+    "Aggiungi versione per {device}",
+    "Añadir versión para {device}",
+    "Ajouter une version pour {device}",
+    "Version für {device} hinzufügen",
+    "Добавить версию для устройства «{device}»",
+    "{device} sürümünü ekle"
+  ],
+  "slideShown": [
+    "Shown",
+    "Visibile",
+    "Visible",
+    "Visible",
+    "Sichtbar",
+    "Показывается",
+    "Gösteriliyor"
+  ],
+  "slidePartlyShown": [
+    "Shown on one device only",
+    "Visibile su un solo dispositivo",
+    "Visible en un solo dispositivo",
+    "Visible sur un seul appareil",
+    "Nur auf einem Gerätetyp sichtbar",
+    "Показывается на одном типе устройств",
+    "Yalnızca bir cihaz türünde gösteriliyor"
+  ],
+  "addTopSlide": [
+    "Add slide",
+    "Aggiungi slide",
+    "Añadir diapositiva",
+    "Ajouter une diapositive",
+    "Folie hinzufügen",
+    "Добавить слайд",
+    "Slayt ekle"
+  ],
+  "goodMorning": [
+    "Good morning",
+    "Buongiorno",
+    "Buenos días",
+    "Bonjour",
+    "Guten Morgen",
+    "Доброе утро",
+    "Günaydın"
+  ],
+  "goodAfternoon": [
+    "Good afternoon",
+    "Buon pomeriggio",
+    "Buenas tardes",
+    "Bonjour",
+    "Guten Tag",
+    "Добрый день",
+    "İyi günler"
+  ],
+  "goodEvening": [
+    "Good evening",
+    "Buonasera",
+    "Buenas noches",
+    "Bonsoir",
+    "Guten Abend",
+    "Добрый вечер",
+    "İyi akşamlar"
+  ],
+  "openWebsite": [
+    "Open the website",
+    "Apri il sito",
+    "Abrir el sitio",
+    "Ouvrir le site",
+    "Website öffnen",
+    "Открыть сайт",
+    "Web sitesini aç"
+  ],
+  "waitingForReply": [
+    "New requests waiting for a reply",
+    "Nuove richieste in attesa di risposta",
+    "Nuevas solicitudes pendientes de respuesta",
+    "Nouvelles demandes en attente de réponse",
+    "Neue Anfragen warten auf eine Antwort",
+    "Новые заявки ждут ответа",
+    "Yanıt bekleyen yeni talepler"
+  ],
+  "oldestRequest": [
+    "Oldest: {age}",
+    "Più vecchia: {age}",
+    "La más antigua: {age}",
+    "La plus ancienne : {age}",
+    "Älteste Anfrage: {age}",
+    "Самая давняя: {age}",
+    "En eski talep: {age}"
+  ],
+  "confirmedThisWeek": [
+    "{n} confirmed",
+    "{n} confermate",
+    "{n} confirmadas",
+    "{n} confirmées",
+    "{n} bestätigt",
+    "Подтверждено: {n}",
+    "{n} onaylandı"
+  ],
+  "tripsOnWebsite": [
+    "Trips on the website",
+    "Escursioni sul sito",
+    "Excursiones en el sitio",
+    "Excursions sur le site",
+    "Ausflüge auf der Website",
+    "Экскурсии на сайте",
+    "Sitedeki turlar"
+  ],
+  "tripsMissingPrice": [
+    "{n} missing a price",
+    "{n} senza prezzo",
+    "{n} sin precio",
+    "{n} sans tarif",
+    "{n} ohne Preis",
+    "Без цены: {n}",
+    "{n} turun fiyatı eksik"
+  ],
+  "allHavePrice": [
+    "All have a price ✓",
+    "Tutte con un prezzo ✓",
+    "Todas tienen precio ✓",
+    "Toutes ont un tarif ✓",
+    "Alle haben einen Preis ✓",
+    "У всех указана цена ✓",
+    "Hepsinin fiyatı var ✓"
+  ],
+  "replyToThese": [
+    "Reply to these",
+    "Richieste a cui rispondere",
+    "Solicitudes por responder",
+    "Demandes auxquelles répondre",
+    "Diese Anfragen beantworten",
+    "Ответьте на эти заявки",
+    "Yanıt bekleyenler"
+  ],
+  "allRequests": [
+    "All requests",
+    "Tutte le richieste",
+    "Todas las solicitudes",
+    "Toutes les demandes",
+    "Alle Anfragen",
+    "Все заявки",
+    "Tüm talepler"
+  ],
+  "noNewRequests": [
+    "No new requests",
+    "Nessuna nuova richiesta",
+    "No hay solicitudes nuevas",
+    "Aucune nouvelle demande",
+    "Keine neuen Anfragen",
+    "Новых заявок нет",
+    "Yeni talep yok"
+  ],
+  "waitingLong": [
+    "{age} — waiting long",
+    "{age} — in attesa da tempo",
+    "{age} — lleva tiempo esperando",
+    "{age} — attend depuis longtemps",
+    "{age} — wartet schon länger",
+    "{age} — давно ждёт ответа",
+    "{age} — uzun süredir bekliyor"
+  ],
+  "finishOnWebsite": [
+    "To finish on the website",
+    "Da completare sul sito",
+    "Pendiente en el sitio",
+    "À terminer sur le site",
+    "Auf der Website noch zu erledigen",
+    "Что доделать на сайте",
+    "Sitede tamamlanacaklar"
+  ],
+  "writeCancellation": [
+    "Write your cancellation policy",
+    "Scrivi le condizioni di cancellazione",
+    "Redacta la política de cancelación",
+    "Rédigez votre politique d’annulation",
+    "Stornierungsbedingungen verfassen",
+    "Напишите правила отмены",
+    "İptal koşullarını yaz"
+  ],
+  "packagesStillHidden.one": [
+    "{n} package is still hidden",
+    "{n} pacchetto è ancora nascosto",
+    "{n} paquete sigue oculto",
+    "{n} forfait est encore masqué",
+    "{n} Paket ist noch ausgeblendet",
+    "{n} пакет пока скрыт",
+    "{n} paket hâlâ gizli"
+  ],
+  "packagesStillHidden.few": [
+    "{n} packages are still hidden",
+    "{n} pacchetti sono ancora nascosti",
+    "{n} paquetes siguen ocultos",
+    "{n} forfaits sont encore masqués",
+    "{n} Pakete sind noch ausgeblendet",
+    "{n} пакета пока скрыты",
+    "{n} paket hâlâ gizli"
+  ],
+  "packagesStillHidden.many": [
+    "{n} packages are still hidden",
+    "{n} pacchetti sono ancora nascosti",
+    "{n} paquetes siguen ocultos",
+    "{n} forfaits sont encore masqués",
+    "{n} Pakete sind noch ausgeblendet",
+    "{n} пакетов пока скрыто",
+    "{n} paket hâlâ gizli"
+  ],
+  "packagesStillHidden.other": [
+    "{n} packages are still hidden",
+    "{n} pacchetti sono ancora nascosti",
+    "{n} paquetes siguen ocultos",
+    "{n} forfaits sont encore masqués",
+    "{n} Pakete sind noch ausgeblendet",
+    "{n} пакета пока скрыты",
+    "{n} paket hâlâ gizli"
   ]
 }

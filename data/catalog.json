@@ -1310,6 +1310,67 @@
       ]
     },
     {
+      "slug": "ras-mohammed-white-island-assal-vip",
+      "collection": "sea",
+      "title": "Ras Mohammed & White Island by VIP Boat",
+      "days": "On request",
+      "departure": null,
+      "return_time": null,
+      "duration": "",
+      "transport": "yacht",
+      "prices": [
+        {
+          "label": null,
+          "amount_eur": 45,
+          "unit": "person"
+        }
+      ],
+      "itinerary": [],
+      "includes": [
+        "Pickup and drop-off from Sharm",
+        "Lunch & soft drinks",
+        "Snorkelling mask and life jackets",
+        "Speedboat for snorkelling",
+        "All required fees and tickets"
+      ],
+      "optional": [
+        "Scuba diving — €15 extra",
+        "Double cabin for 2 people — €30 per cabin",
+        "Sea-view cabin for 2 people — €60 per cabin"
+      ],
+      "media": {
+        "cover": "assets/images/stock/assal-vip-deck.jpg",
+        "video": "assets/video/assal-vip-boat.mp4",
+        "gallery": [
+          "assets/images/stock/assal-vip-lounge.jpg",
+          "assets/images/stock/assal-vip-sea-view.jpg",
+          "assets/images/stock/assal-vip-twin.jpg"
+        ],
+        "alt": {
+          "assets/images/stock/assal-vip-deck.jpg": "Sun loungers on the VIP boat deck",
+          "assets/images/stock/assal-vip-lounge.jpg": "Shaded seating on the VIP boat",
+          "assets/images/stock/assal-vip-sea-view.jpg": "Sea-view cabin with a double bed",
+          "assets/images/stock/assal-vip-twin.jpg": "Cabin with two single beds"
+        }
+      },
+      "source": [
+        "owner-whatsapp-2026-11-30-assal-vip"
+      ],
+      "status": "published",
+      "format": "group",
+      "excludes": [],
+      "notes": [],
+      "conflicts": [],
+      "family": false,
+      "flight": false,
+      "private_on_request": false,
+      "highlights": [
+        "VIP boat cruise",
+        "Speedboat for snorkelling",
+        "White Island visit"
+      ]
+    },
+    {
       "slug": "tiran-island-boat",
       "collection": "sea",
       "title": "Tiran Island by Boat",

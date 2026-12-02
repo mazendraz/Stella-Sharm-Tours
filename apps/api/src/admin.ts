@@ -26,6 +26,8 @@ import {
   requestPatchSchema,
   reorderSchema,
   heroSchema,
+  heroVisibilitySchema,
+  heroVariantsPair,
   collectionEditSchema,
   mediaPatchSchema,
   localizedSchema,
@@ -1700,16 +1702,26 @@ export function registerAdmin(
       auth.guard('heroLive'),
       async (c) => {
         const id = uuid(c.req.param('id'));
+        const { pairedId } =
+          c.req.raw.body === null ? {} : await parse(c, heroVisibilitySchema);
+        const ids = pairedId ? [id, pairedId] : [id];
         await db.transaction(async (tx) => {
           await tx.execute(
             sql`select pg_advisory_xact_lock(hashtext('hero-publish'))`,
           );
-          const [before] = await tx
+          const selected = await tx
             .select()
             .from(s.heroSlides)
-            .where(eq(s.heroSlides.id, id))
+            .where(
+              and(
+                inArray(s.heroSlides.id, ids),
+                isNull(s.heroSlides.archivedAt),
+              ),
+            )
             .for('update');
-          if (!before || before.archivedAt) fail(404, 'NOT_FOUND');
+          if (selected.length !== ids.length) fail(404, 'NOT_FOUND');
+          if (pairedId && !heroVariantsPair(selected[0]!, selected[1]!))
+            fail(422, 'INVALID_INPUT');
           if (action === 'publish') {
             const live = await tx
               .select()
@@ -1720,27 +1732,36 @@ export function registerAdmin(
                   isNull(s.heroSlides.archivedAt),
                 ),
               );
-            if (before.status !== 'published' && live.length >= 10)
-              fail(409, 'HERO_LIMIT');
-            await validateLiveHero(tx, before);
+            for (const device of ['mobile', 'desktop']) {
+              const onDevice = (row: typeof s.heroSlides.$inferSelect) =>
+                row.showOn === 'all' || row.showOn === device;
+              const added = selected.filter(
+                (row) => row.status !== 'published' && onDevice(row),
+              ).length;
+              if (added && live.filter(onDevice).length + added > 10)
+                fail(409, 'HERO_LIMIT');
+            }
+            for (const row of selected) await validateLiveHero(tx, row);
           }
-          await tx
-            .update(s.heroSlides)
-            .set({
-              status: action === 'publish' ? 'published' : 'draft',
-              updatedAt: new Date(),
-            })
-            .where(eq(s.heroSlides.id, id));
-          await recordChange(
-            tx,
-            c,
-            cfg,
-            'hero_slide',
-            id,
-            before,
-            { status: action },
-            action,
-          );
+          for (const before of selected) {
+            await tx
+              .update(s.heroSlides)
+              .set({
+                status: action === 'publish' ? 'published' : 'draft',
+                updatedAt: new Date(),
+              })
+              .where(eq(s.heroSlides.id, before.id));
+            await recordChange(
+              tx,
+              c,
+              cfg,
+              'hero_slide',
+              before.id,
+              before,
+              { status: action },
+              action,
+            );
+          }
         });
         return c.json({ ok: true });
       },

@@ -14,6 +14,9 @@ import ru from '../../apps/admin/messages/ru.json' with { type: 'json' };
 import tr from '../../apps/admin/messages/tr.json' with { type: 'json' };
 import { screenPath } from '../screens';
 const messages = { en, it, es, fr, de, ru, tr };
+const greeting = new RegExp(
+  [en.goodMorning, en.goodAfternoon, en.goodEvening].join('|'),
+);
 test('seven-language login and authenticated navigation, accessibility and private offline shell', async ({
   page,
   context,
@@ -25,6 +28,8 @@ test('seven-language login and authenticated navigation, accessibility and priva
       : 'development',
   );
   const id = randomUUID(),
+    tripId = randomUUID(),
+    tripTitle = 'Price edit browser fixture ' + tripId.slice(0, 8),
     email = id + '@example.test',
     password = 'QA-' + randomBytes(24).toString('base64url');
   const errors: string[] = [];
@@ -80,7 +85,73 @@ test('seven-language login and authenticated navigation, accessibility and priva
     await page.getByLabel(en.email, { exact: true }).fill(email);
     await page.getByLabel(en.password, { exact: true }).fill(password);
     await page.getByRole('button', { name: en.login, exact: true }).click();
-    await expect(page.locator('main h1')).toHaveText(en.overview);
+    await expect(page.locator('main h1')).toHaveText(greeting);
+    for (const [old, target] of [
+      ['/prices', '/trips'],
+      ['/hero', '/website?tab=slides'],
+      ['/homepage', '/website?tab=sections'],
+      ['/pages', '/website?tab=pages'],
+    ] as const) {
+      await page.goto(old);
+      await expect(page).toHaveURL(new URL(target, page.url()).href);
+    }
+    const fixture = await pool.query(
+      "insert into trips(id, slug, collection_id, title, format) select $1, $2, collection_id, jsonb_build_object('en', $3::text), 'group' from trips where kind='trip' and archived_at is null limit 1",
+      [tripId, 'qa-inline-price-' + tripId, tripTitle],
+    );
+    expect(fixture.rowCount).toBe(1);
+    await pool.query(
+      "insert into trip_prices(trip_id, amount_eur, unit, is_primary) values($1, 55, 'person', true)",
+      [tripId],
+    );
+    const savedAmount = async () =>
+      Number(
+        (
+          await pool.query(
+            'select amount_eur from trip_prices where trip_id=$1 and is_primary',
+            [tripId],
+          )
+        ).rows[0].amount_eur,
+      );
+    await page.goto('/trips?q=' + encodeURIComponent(tripTitle));
+    const priceButton = page.locator('.inline-edit:visible');
+    await expect(priceButton).toHaveCount(1);
+    await priceButton.click();
+    const input = page.getByRole('spinbutton');
+    await expect(input).toHaveValue('55');
+    await input.fill('-1');
+    await input.press('Enter');
+    await expect(page.getByText(en.pricesInvalidAmount)).toBeVisible();
+    await input.press('Escape');
+    await expect(input).toHaveCount(0);
+    expect(await savedAmount()).toBe(55);
+    await priceButton.click();
+    await input.fill('56');
+    await input.press('Enter');
+    await expect(page.getByText(en.priceUpdated).first()).toBeVisible();
+    await expect.poll(savedAmount).toBe(56);
+
+    await page.goto('/requests');
+    const chips = page.getByRole('group', {
+      name: en.requestStatus,
+      exact: true,
+    });
+    await expect(chips.getByRole('button')).toHaveCount(7);
+    expect(
+      await chips
+        .getByRole('button')
+        .evaluateAll((buttons) =>
+          buttons.every(
+            (button) =>
+              button.getBoundingClientRect().height >= 44 &&
+              button.getBoundingClientRect().top ===
+                buttons[0]?.getBoundingClientRect().top,
+          ),
+        ),
+    ).toBe(true);
+    await chips.getByRole('button', { name: en.req_completed }).click();
+    await expect(page).toHaveURL(/status=completed/);
+
     const native = {
       en: 'English',
       it: 'Italiano',
@@ -102,6 +173,27 @@ test('seven-language login and authenticated navigation, accessibility and priva
     };
     for (const locale of locales) {
       await switchTo(locale);
+      const copy = messages[locale];
+      for (const [path, heading] of [
+        [
+          '/',
+          new RegExp(
+            [copy.goodMorning, copy.goodAfternoon, copy.goodEvening].join('|'),
+          ),
+        ],
+        ['/trips', copy.navTripsPrices],
+        ['/website', copy.websiteSlides],
+        ['/website?tab=contact', copy.websiteContact],
+        ['/requests', copy.requests],
+      ] as const) {
+        await page.goto(path, { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('main h1').first()).toHaveText(heading);
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+      }
       await page.goto('/more');
       await expect(page.locator('main h1')).toHaveText(messages[locale].more);
       expect(
@@ -121,24 +213,32 @@ test('seven-language login and authenticated navigation, accessibility and priva
     for (const [path, heading] of [
       ['', 'overview'],
       ['requests', 'requests'],
-      ['trips', 'trips'],
+      ['trips', 'navTripsPrices'],
       ['packages', 'packages'],
       ['collections', 'collections'],
-      ['prices', 'prices'],
+      ['trips?tab=prices', 'prices'],
       ['homepage', 'homepage'],
-      ['hero', 'hero'],
+      ['hero', 'websiteSlides'],
       ['media', 'media'],
-      ['pages', 'pages'],
+      ['pages', 'websitePages'],
       ['pages/faq', 'faq'],
-      ['translations', 'translations'],
-      ['settings/languages', 'languageSettings'],
+      ['translations', 'noAccessTitle'],
+      ['settings/languages', 'noAccessTitle'],
       ['settings', 'settings'],
       ['team', 'team'],
-      ['activity', 'activity'],
+      ['activity', 'noAccessTitle'],
       ['account', 'account'],
     ] as const) {
       await page.goto('/' + path);
-      await expect(page.locator('main h1').first()).toHaveText(en[heading]);
+      if (heading === 'noAccessTitle') {
+        await expect(
+          page.locator('main').getByText(en.noAccessTitle, { exact: true }),
+        ).toBeVisible();
+      } else {
+        await expect(page.locator('main h1').first()).toHaveText(
+          heading === 'overview' ? greeting : en[heading],
+        );
+      }
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -214,6 +314,7 @@ test('seven-language login and authenticated navigation, accessibility and priva
     await pool.query('delete from audit_log where user_id=$1', [id]);
     await pool.query('delete from revisions where created_by=$1', [id]);
     await pool.query("delete from outbox where data->>'userId'=$1", [id]);
+    await pool.query('delete from trips where id=$1', [tripId]);
     await pool.query('delete from admin_users where id=$1', [id]);
     await pool.end();
   }

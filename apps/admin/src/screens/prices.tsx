@@ -1,10 +1,10 @@
 'use client';
 import { useMemo, useRef, useState } from 'react';
-import { Pencil } from 'lucide-react';
+import { Pencil, Minus, Plus } from 'lucide-react';
 import { useAdmin, useData, ApiError } from '../lib/admin-context';
 import { content, rows, type Row } from '../lib/content';
 import { dayLabel, money } from '../lib/format';
-import { usePriceText } from '../lib/catalog';
+import { primaryPrice, usePriceText } from '../lib/catalog';
 import { useDirtySource } from '../lib/guard';
 import { PageHeader } from '../components/ui/page-header';
 import { DataTable, SearchBox, type Column } from '../components/ui/data-table';
@@ -15,18 +15,14 @@ import { Callout } from '../components/ui/states';
 import { Sliders } from 'lucide-react';
 
 export function Prices() {
-  const { t, tp, locale, write, notify, report } = useAdmin(),
+  const { t, tp, locale } = useAdmin(),
     priceText = usePriceText(),
     list = useData<Row[]>('/v1/admin/price-list'),
     collections = useData<Row[]>('/v1/admin/collections'),
-    confirm = useConfirm(),
     [q, setQ] = useState(''),
-    [editing, setEditing] = useState<string | null>(null),
-    [draft, setDraft] = useState(''),
-    [busy, setBusy] = useState(false),
     [bulk, setBulk] = useState(false),
-    [kind, setKind] = useState(''),
-    inFlight = useRef(false);
+    [kind, setKind] = useState('');
+  const editor = useInlinePrice('legacy-price', list.refetch);
   const needle = q.trim().toLocaleLowerCase(locale);
   const visible = (list.data ?? []).filter(
     (row) =>
@@ -55,7 +51,7 @@ export function Prices() {
         },
       ]);
   }, [collections.data, visible, locale, t]);
-  const primary = (row: Row) => rows(row.rows).find((p) => p.isPrimary);
+  const primary = (row: Row) => primaryPrice(row.rows);
   const unpriced = (row: Row) =>
     t(
       row.kind === 'package'
@@ -64,72 +60,6 @@ export function Prices() {
           ? 'onRequest'
           : 'noPriceYet',
     );
-  useDirtySource('inline-price', editing ? [t('mainPrice')] : []);
-  const saveAmount = async (row: Row) => {
-    const main = primary(row);
-    // One request per edit, even if Enter repeats or blur follows.
-    if (!main || inFlight.current) return;
-    const value = draft.trim();
-    if (value !== '' && !(Number(value) >= 0 && Number(value) <= 99999999)) {
-      notify(t('pricesInvalidAmount'), { tone: 'error' });
-      return;
-    }
-    const amount = value === '' ? null : Number(Number(value).toFixed(2));
-    if ((main.amountEur == null ? null : Number(main.amountEur)) === amount) {
-      setEditing(null);
-      return;
-    }
-    const body = {
-      rows: rows(row.rows).map((p) => ({
-        id: p.id,
-        label: p.label ?? null,
-        amountEur:
-          p.id === main.id
-            ? amount
-            : p.amountEur == null
-              ? null
-              : Number(p.amountEur),
-        unit: p.unit,
-        minQty: p.minQty ?? null,
-        maxQty: p.maxQty ?? null,
-        isPrimary: !!p.isPrimary,
-        validFrom: p.validFrom ?? null,
-        validTo: p.validTo ?? null,
-      })),
-    };
-    inFlight.current = true;
-    setBusy(true);
-    const send = async (extra: object) => {
-      const { revisions } = await write(
-        '/v1/admin/trips/' + row.id + '/prices',
-        'PUT',
-        { ...body, ...extra },
-      );
-      await list.refetch();
-      notify(t('priceUpdated'), { undo: revisions });
-      setEditing(null);
-    };
-    try {
-      await send({});
-    } catch (error) {
-      if (
-        error instanceof ApiError &&
-        error.code === 'PRICE_CONFIRMATION_REQUIRED'
-      ) {
-        if (
-          await confirm({
-            title: t('largePriceTitle'),
-            body: t('confirmLarge'),
-            confirmLabel: t('savePrices'),
-          })
-        )
-          await send({ confirmLargeChange: true }).catch(report);
-      } else report(error);
-    } finally {
-      inFlight.current = false;
-      setBusy(false);
-    }
-  };
   const columns: Column<Row>[] = [
     {
       key: 'title',
@@ -151,75 +81,9 @@ export function Prices() {
     {
       key: 'main',
       header: t('mainPrice'),
-      cell: (row) => {
-        const main = primary(row);
-        if (!main) return <span className="muted">{unpriced(row)}</span>;
-        if (editing === row.id)
-          return (
-            <div
-              className="inline-price-controls"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <input
-                className="inline-input"
-                autoFocus
-                type="number"
-                min={0}
-                step="0.01"
-                inputMode="decimal"
-                aria-label={t('amountFor', {
-                  name: content(row.title, locale),
-                })}
-                value={draft}
-                disabled={busy}
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    void saveAmount(row);
-                  }
-                  if (e.key === 'Escape' && !busy) setEditing(null);
-                }}
-              />
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={busy}
-                onClick={() => void saveAmount(row)}
-              >
-                {t('save')}
-              </button>
-              <button
-                type="button"
-                className="btn"
-                disabled={busy}
-                onClick={() => setEditing(null)}
-              >
-                {t('cancel')}
-              </button>
-            </div>
-          );
-        return (
-          <button
-            type="button"
-            className="inline-edit"
-            disabled={editing !== null}
-            onClick={() => {
-              setEditing(row.id);
-              setDraft(
-                main.amountEur == null ? '' : String(Number(main.amountEur)),
-              );
-            }}
-          >
-            {money(main.amountEur as string, locale) ?? unpriced(row)}
-            <span className="sr-only">
-              {' '}
-              — {t('editPriceFor', { name: content(row.title, locale) })}
-            </span>
-            <Pencil size={14} aria-hidden />
-          </button>
-        );
-      },
+      cell: (row) => (
+        <InlinePrice row={row} editor={editor} fallback={unpriced(row)} />
+      ),
     },
     {
       key: 'private',
@@ -332,7 +196,242 @@ export function Prices() {
   );
 }
 
-function BulkDialog({
+export function useInlinePrice(
+  source: string,
+  refresh: () => Promise<unknown>,
+) {
+  const { t, write, notify, report } = useAdmin();
+  const confirm = useConfirm();
+  const [editing, setEditing] = useState<{
+    id: string;
+    mobile: boolean;
+  } | null>(null);
+  const [draft, updateDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [invalid, setInvalid] = useState(false);
+  const inFlight = useRef(false);
+  const setDraft = (value: string) => {
+    updateDraft(value);
+    setInvalid(false);
+  };
+  useDirtySource(source, editing ? [t('mainPrice')] : []);
+  const saveAmount = async (row: Row) => {
+    const main = primaryPrice(row.rows);
+    // One request per edit, even if Enter repeats or blur follows.
+    if (!main || inFlight.current) return;
+    const value = draft.trim();
+    if (value !== '' && !(Number(value) >= 0 && Number(value) <= 99999999)) {
+      setInvalid(true);
+      return;
+    }
+    const amount = value === '' ? null : Number(Number(value).toFixed(2));
+    if ((main.amountEur == null ? null : Number(main.amountEur)) === amount) {
+      setEditing(null);
+      return;
+    }
+    const body = {
+      rows: rows(row.rows).map((p) => ({
+        id: p.id,
+        label: p.label ?? null,
+        amountEur:
+          p.id === main.id
+            ? amount
+            : p.amountEur == null
+              ? null
+              : Number(p.amountEur),
+        unit: p.unit,
+        minQty: p.minQty ?? null,
+        maxQty: p.maxQty ?? null,
+        isPrimary: !!p.isPrimary,
+        validFrom: p.validFrom ?? null,
+        validTo: p.validTo ?? null,
+      })),
+    };
+    inFlight.current = true;
+    setBusy(true);
+    const send = async (extra: object) => {
+      const { revisions } = await write(
+        '/v1/admin/trips/' + row.id + '/prices',
+        'PUT',
+        { ...body, ...extra },
+      );
+      await refresh();
+      notify(t('priceUpdated'), { undo: revisions });
+      setEditing(null);
+    };
+    try {
+      await send({});
+    } catch (error) {
+      if (
+        error instanceof ApiError &&
+        error.code === 'PRICE_CONFIRMATION_REQUIRED'
+      ) {
+        if (
+          await confirm({
+            title: t('largePriceTitle'),
+            body: t('confirmLarge'),
+            confirmLabel: t('savePrices'),
+          })
+        )
+          await send({ confirmLargeChange: true }).catch(report);
+      } else report(error);
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  };
+
+  return {
+    editing,
+    draft,
+    busy,
+    invalid,
+    setDraft,
+    saveAmount,
+    start: (row: Row, mobile: boolean) => {
+      const main = primaryPrice(row.rows);
+      if (!main) return;
+      setEditing({ id: row.id, mobile });
+      setDraft(main.amountEur == null ? '' : String(Number(main.amountEur)));
+    },
+    cancel: () => {
+      if (!inFlight.current) setEditing(null);
+    },
+  };
+}
+
+export function InlinePrice({
+  row,
+  editor,
+  mobile = false,
+  fallback,
+}: {
+  row?: Row;
+  editor: ReturnType<typeof useInlinePrice>;
+  mobile?: boolean;
+  fallback: string;
+}) {
+  const { t, locale } = useAdmin();
+  const priceText = usePriceText();
+  const main = primaryPrice(row?.rows);
+  if (!row || !main) return <span>{fallback}</span>;
+  const name = content(row.title, locale);
+  const previous = priceText(main);
+  if (editor.editing?.id !== row.id || editor.editing.mobile !== mobile)
+    return (
+      <button
+        className="inline-edit"
+        type="button"
+        disabled={!!editor.editing}
+        onClick={() => editor.start(row, mobile)}
+      >
+        {previous}
+        <Pencil size={14} aria-hidden />
+        <span className="sr-only">{t('editPriceFor', { name })}</span>
+      </button>
+    );
+  const controls = (
+    <div className="inline-price-editor">
+      <p className="muted small">{t('previousPrice', { price: previous })}</p>
+      <div className="inline-price-controls">
+        {mobile && (
+          <button
+            type="button"
+            className="btn"
+            aria-label={t('decrease')}
+            disabled={editor.busy}
+            onClick={() =>
+              editor.setDraft(
+                String(Math.max(0, (Number(editor.draft) || 0) - 5)),
+              )
+            }
+          >
+            <Minus size={18} />
+          </button>
+        )}
+        <input
+          className="inline-input"
+          type="number"
+          min={0}
+          max={99999999}
+          step="0.01"
+          inputMode="decimal"
+          autoFocus
+          aria-label={t('amountFor', { name })}
+          aria-invalid={editor.invalid}
+          value={editor.draft === 'NaN' ? '' : editor.draft}
+          disabled={editor.busy}
+          onChange={(event) =>
+            editor.setDraft(
+              event.target.validity.badInput ? 'NaN' : event.target.value,
+            )
+          }
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              void editor.saveAmount(row);
+            }
+            if (event.key === 'Escape' && !mobile) {
+              event.stopPropagation();
+              editor.cancel();
+            }
+          }}
+        />
+        {mobile && (
+          <button
+            type="button"
+            className="btn"
+            aria-label={t('increase')}
+            disabled={editor.busy}
+            onClick={() =>
+              editor.setDraft(
+                String(Math.min(99999999, (Number(editor.draft) || 0) + 5)),
+              )
+            }
+          >
+            <Plus size={18} />
+          </button>
+        )}
+        {!mobile && (
+          <button
+            type="button"
+            className="btn"
+            disabled={editor.busy}
+            onClick={editor.cancel}
+          >
+            {t('cancel')}
+          </button>
+        )}
+      </div>
+      {editor.invalid && (
+        <p className="small" role="alert">
+          {t('pricesInvalidAmount')}
+        </p>
+      )}
+      <button
+        type="button"
+        className="btn btn-primary"
+        disabled={editor.busy}
+        onClick={() => void editor.saveAmount(row)}
+      >
+        {t(mobile ? 'savePriceLive' : 'save')}
+      </button>
+    </div>
+  );
+  return mobile ? (
+    <Modal
+      title={t('editPriceFor', { name })}
+      onClose={editor.cancel}
+      size="md"
+    >
+      {controls}
+    </Modal>
+  ) : (
+    controls
+  );
+}
+
+export function BulkDialog({
   onClose,
   collections,
   trips,

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Added the Assal VIP boat trip to Ras Mohammed and White Island at €45 per person, with optional scuba diving and two cabin choices, four owner photos and an owner video. Trip copy and photo descriptions are available in all seven core languages.
+
+- Admin buttons show focus rings during keyboard navigation. Request statuses scroll in one row, and the Collections header uses a labeled archive control.
+
+- Overview shows new requests, this week’s totals and published trips, with quick WhatsApp replies and five website tasks.
+
+- Website now groups top slides, homepage sections, pages and contact details. Matching phone and desktop slides share one card, with joint visibility and ordering.
+
+- Trips & prices now groups trips, packages and collections under one destination, with quick trip price edits, bulk price changes and website visibility switches.
+
+- Simplified the admin navigation to five main destinations. Settings and Team moved to the account menu, and seven advanced screens require the developer role. Old list URLs redirect to their new destinations.
+
 - Preserve core-language indexability during temporary site settings failures.
 - Link to available Ras Mohammed bus, private car, White Island boat and Elite VIP Cruise tours from a localized FAQ comparison.
 

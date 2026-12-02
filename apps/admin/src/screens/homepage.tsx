@@ -190,7 +190,8 @@ export function Homepage() {
   };
   return (
     <EditorLayout
-      back={{ href: '/', label: t('overview') }}
+      back={{ href: '/website', label: t('website') }}
+      compactLanguage
       title={t('homepage')}
       loading={!v}
       editor={editor as never}

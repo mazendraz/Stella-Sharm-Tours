@@ -13,6 +13,7 @@ import {
   SortableContext,
   arrayMove,
   sortableKeyboardCoordinates,
+  rectSortingStrategy,
   useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
@@ -121,6 +122,7 @@ export function SortableList<T>({
   itemName,
   disabled = false,
   extraMenu,
+  grid = false,
 }: {
   items: T[];
   getKey: (item: T, index: number) => string;
@@ -129,6 +131,7 @@ export function SortableList<T>({
   onRemove?: (index: number) => void;
   itemName: (item: T, index: number) => string;
   disabled?: boolean;
+  grid?: boolean;
   extraMenu?: (item: T, index: number) => MenuItem[];
 }) {
   const { t } = useAdmin(),
@@ -146,7 +149,7 @@ export function SortableList<T>({
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
-      modifiers={[restrictToVerticalAxis]}
+      modifiers={grid ? [] : [restrictToVerticalAxis]}
       accessibility={accessibility}
       onDragEnd={(event: DragEndEvent) => {
         if (!event.over) return;
@@ -156,8 +159,11 @@ export function SortableList<T>({
         );
       }}
     >
-      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-        <ul className="sortable-list">
+      <SortableContext
+        items={ids}
+        strategy={grid ? rectSortingStrategy : verticalListSortingStrategy}
+      >
+        <ul className={grid ? 'sortable-list sortable-grid' : 'sortable-list'}>
           {items.map((item, index) => (
             <SortableItem
               key={ids[index]}
