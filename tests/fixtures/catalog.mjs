@@ -156,6 +156,8 @@ export function collection(slug, locale = 'en') {
     combo: null,
   };
 }
+/** Fixed euro rates, so converted prices in tests are predictable. */
+export const exchangeRates = { USD: 1.1, GBP: 0.85, date: '2026-12-01' };
 export function site(locale = 'en') {
   const cs = collections(locale);
   return {
@@ -234,5 +236,6 @@ export function site(locale = 'en') {
       'Other',
     ],
     social: [],
+    exchange_rates: exchangeRates,
   };
 }

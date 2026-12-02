@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { usableExchangeRates } from '@stella/shared/display-currency';
 import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { Database } from '@stella/db';
 import * as s from '@stella/db/schema';
@@ -627,6 +628,7 @@ export async function loadCatalog(
     map_image: media(
       typeof settings.map_image === 'string' ? settings.map_image : null,
     ),
+    exchange_rates: usableExchangeRates(settings.exchange_rates) ?? undefined,
   });
   return {
     site,

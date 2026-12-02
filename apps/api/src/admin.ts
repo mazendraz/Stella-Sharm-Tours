@@ -566,6 +566,7 @@ export function registerAdmin(
     notes: s.bookingRequests.notes,
     estimateEur: s.bookingRequests.estimateEur,
     currency: s.bookingRequests.currency,
+    displayRate: s.bookingRequests.displayRate,
     status: s.bookingRequests.status,
     assignedTo: s.bookingRequests.assignedTo,
     internalNote: s.bookingRequests.internalNote,

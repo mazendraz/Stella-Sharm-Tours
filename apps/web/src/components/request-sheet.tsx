@@ -236,7 +236,7 @@ export default function RequestSheet({
       email: String(data.get('email') ?? ''),
       notes: String(data.get('notes') ?? ''),
       locale,
-      currency,
+      currency: currency.currency,
       hp: String(data.get('website') ?? ''),
       t: opened.current,
     });

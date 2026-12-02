@@ -483,10 +483,13 @@ export const bookingRequests = pgTable(
     email: text('email'),
     notes: text('notes'),
     estimateEur: numeric('estimate_eur', { precision: 10, scale: 2 }),
-    // Sign shown to the customer (owner 2026-11-26); the amount is unchanged.
+    // Currency shown to the customer.
     currency: text('currency', { enum: ['EUR', 'GBP', 'USD'] })
       .notNull()
       .default('EUR'),
+    // Euro rate behind the amounts the customer saw (owner 2026-12-02); 1 for
+    // euros. Null on requests from before conversion (sign only, same amount).
+    displayRate: numeric('display_rate', { precision: 10, scale: 6 }),
     status: text('status', {
       enum: ['new', 'contacted', 'confirmed', 'completed', 'cancelled', 'spam'],
     })
@@ -514,6 +517,10 @@ export const bookingRequests = pgTable(
     check('request_mode', sql`${t.mode} in ('single','multi')`),
     check('request_format', sql`${t.format} in ('group','private')`),
     check('request_currency', sql`${t.currency} in ('EUR','GBP','USD')`),
+    check(
+      'request_display_rate',
+      sql`${t.displayRate} is null or ${t.displayRate} between 0.1 and 10`,
+    ),
   ],
 );
 export const bookingRequestReceipts = pgTable(

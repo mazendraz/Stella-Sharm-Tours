@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Prices in pounds and dollars are converted** (owner request, 2026-12-02) — instead of showing €35 as $35 or £35, pages in dollars (English for US visitors, Russian, Turkish) and pounds (English for UK visitors) now convert euro prices at the European Central Bank's daily reference rate and round up to a whole unit (€35 → $38). The worker fetches the rates every working day (`fx.refresh`); without a rate from the last 10 days pages show euros. Booking requests store the rate the customer saw, and the staff e-mail and dashboard show both amounts ("$38 (€35)"). Search results and structured data keep euros. Migration `0022` adds `booking_requests.display_rate` and lets the worker write the `exchange_rates` setting.
+
 - Added the Assal VIP boat trip to Ras Mohammed and White Island at €45 per person, with optional scuba diving and two cabin choices, four owner photos and an owner video. Trip copy and photo descriptions are available in all seven core languages.
 
 - Admin buttons show focus rings during keyboard navigation. Request statuses scroll in one row, and the Collections header uses a labeled archive control.
