@@ -235,10 +235,12 @@ jobs:
           # no-JS check would otherwise pay; the old serial run paid it once.
           for path in /en /en/c/sea /en/t/quad-bike-safari /it/faq; do
             curl -fsS --max-time 120 "http://127.0.0.1:3000$path"
-          done | grep -oE 'http://127\.0\.0\.1:4100/media/[^" ,]+' | sed 's/&amp;/\&/g' | sort -u > "$RUNNER_TEMP/media-urls"
+          done | grep -oE 'http://127\.0\.0\.1:4100/media/[^"\ ,]+' | sed 's/&amp;/\&/g' | sort -u > "$RUNNER_TEMP/media-urls"
           echo "Warming $(wc -l < "$RUNNER_TEMP/media-urls") fixture images"
+          # Best effort: a warm-up miss only makes the run slower, never different.
           xargs -r -P 4 -I{} curl -fsS -o /dev/null --max-time 120 \
-            -H 'Accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8' {} < "$RUNNER_TEMP/media-urls"
+            -H 'Accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8' {} < "$RUNNER_TEMP/media-urls" \
+            || echo '::warning::Some fixture images could not be pre-encoded'
           pnpm exec playwright test --project "$PROJECT"
       - name: Tests leave tracked files unchanged
         run: git diff --exit-code --stat
