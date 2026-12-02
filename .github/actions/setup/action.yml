@@ -1,0 +1,19 @@
+name: Set up the workspace
+description: Node 22, pinned pnpm, a cached pnpm store and a frozen install.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      with: { node-version: '22' }
+    - shell: bash
+      run: corepack enable && corepack prepare pnpm@10.34.9 --activate
+    - id: store
+      shell: bash
+      run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: ${{ steps.store.outputs.path }}
+        key: ${{ runner.os }}-pnpm-node22-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: ${{ runner.os }}-pnpm-node22-
+    - shell: bash
+      run: pnpm install --frozen-lockfile --ignore-scripts

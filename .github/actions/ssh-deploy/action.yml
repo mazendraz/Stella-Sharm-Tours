@@ -1,0 +1,33 @@
+name: Run the release entry point on the VPS
+description: >-
+  Streams this commit's infra/deploy-release.sh to the pinned production host
+  over SSH. Accepts only `production <40-char SHA>` or `production --rollback`.
+inputs:
+  args:
+    { description: 'production SHA | production --rollback', required: true }
+  host: { required: true }
+  user: { required: true }
+  key: { required: true }
+  known-hosts: { required: true }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ARGS: ${{ inputs.args }}
+        DEPLOY_HOST: ${{ inputs.host }}
+        DEPLOY_USER: ${{ inputs.user }}
+        DEPLOY_KEY: ${{ inputs.key }}
+        KNOWN_HOSTS: ${{ inputs.known-hosts }}
+      run: |
+        set -euo pipefail
+        [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9.-]+$ && "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
+        [[ "$ARGS" =~ ^production\ ([a-f0-9]{40}|--rollback)$ ]] || { echo 'Refused deploy arguments' >&2; exit 1; }
+        read -r target release <<<"$ARGS"
+        install -d -m 700 ~/.ssh
+        printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+        printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+        chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+        trap 'rm -f ~/.ssh/id_ed25519' EXIT
+        ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" \
+          "bash -s -- '$target' '$release'" < infra/deploy-release.sh

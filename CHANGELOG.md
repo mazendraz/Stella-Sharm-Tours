@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Faster releases straight to production** (owner request, 2026-12-02, [ADR 0002](docs/adr/0002-direct-production-release.md)). A merged pull request now reaches the site in about 25 minutes instead of 3–4 hours. The checks run as parallel jobs (lint, security, typecheck + build, unit, integration, browser suite per viewport with cached Chromium, full-stack E2E) behind the single required `verify` check, once per pull request and once on the merged commit. That run builds the production images once and tests those exact images before deploying them. The `develop` branch, the staging release step, `infra/accept-staging.sh` and the duplicate runs on pushes and tags are gone. Tags no longer rebuild, retest or deploy. New safeguards: production refuses commits not on `origin/main` and images whose revision label does not match; an external smoke test after each deploy rolls back automatically on failure; and rollback or redeploy is a workflow button. The restore drill now migrates with the release production runs. Markdown-only documentation changes skip the test jobs (lint and security scans still run).
+
 - Added the Assal VIP boat trip to Ras Mohammed and White Island at €45 per person, with optional scuba diving and two cabin choices, four owner photos and an owner video. Trip copy and photo descriptions are available in all seven core languages.
 
 - Admin buttons show focus rings during keyboard navigation. Request statuses scroll in one row, and the Collections header uses a labeled archive control.

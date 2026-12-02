@@ -8,7 +8,14 @@ source_dump=${1:?Usage: restore-to-staging.sh /absolute/path/to/backup.dump}
 [[ "$source_dump" == /* && -f "$source_dump" && ! -L "$source_dump" ]] || { echo 'Use an absolute regular dump path' >&2; exit 1; }
 lock_environment
 export RELEASE
-RELEASE=$(read_release "$STATE_DIR/current")
+# Staging no longer receives releases (docs/adr/0002). Migrate the restored dump
+# with the images production runs, whose migrations match it; fall back to the
+# staging record on a host without a production release.
+if [[ -f "$STELLA_ROOT/production/releases/current" ]]; then
+  RELEASE=$(read_release "$STELLA_ROOT/production/releases/current")
+else
+  RELEASE=$(read_release "$STATE_DIR/current")
+fi
 compose config --quiet
 compose stop caddy worker api web admin
 compose up -d --wait postgres

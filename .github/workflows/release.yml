@@ -1,81 +1,157 @@
-name: Release images and deploy
+name: Release to production
+# Merge to main → one full check run on that exact commit (which builds and
+# pushes the SHA images once and tests those images) → deploy the same images
+# to production → server health gate (automatic rollback inside deploy.sh) →
+# external smoke test (automatic rollback here). Tags only label a released
+# commit; they never rebuild, retest or deploy.
 on:
   push:
-    branches: [develop]
+    branches: [main]
     tags: ['v*.*.*']
   workflow_dispatch:
+    inputs:
+      action:
+        description: rollback = return to the previous production release; redeploy = deploy an earlier released SHA
+        type: choice
+        options: [rollback, redeploy]
+        required: true
+      sha:
+        description: redeploy only — 40-character SHA of a commit already released successfully from main
+        type: string
+        required: false
 permissions: { contents: read }
 concurrency:
-  group: deploy-${{ startsWith(github.ref, 'refs/tags/') && 'production' || 'staging' }}
+  # Main releases queue (never cancelled mid-deploy); a newer queued push replaces an
+  # older queued one, which is safe because it contains it. Manual runs queue separately;
+  # the server-side environment lock still prevents two deployments overlapping.
+  group: release-${{ github.event_name == 'workflow_dispatch' && 'manual' || github.ref }}
   cancel-in-progress: false
+env:
+  SITE_DOMAIN: ${{ vars.PRODUCTION_DOMAIN || 'stellasharmtours.com' }}
 jobs:
   checks:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci.yml
-  build:
-    needs: checks
-    # Manual runs may only release develop; staging holds scrubbed live data.
-    if: startsWith(github.ref, 'refs/heads/') && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/develop')
-    runs-on: ubuntu-24.04
+    with: { publish: true }
     permissions: { contents: read, packages: write }
-    strategy:
-      matrix: { service: [web, admin, api] }
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with: { persist-credentials: false }
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-      - id: image
-        run: echo "prefix=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
-      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
-        with:
-          {
-            registry: ghcr.io,
-            username: '${{ github.actor }}',
-            password: '${{ secrets.GITHUB_TOKEN }}',
-          }
-      - name: Build immutable SHA images
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
-        with:
-          context: .
-          file: infra/Dockerfile
-          target: ${{ matrix.service }}
-          push: true
-          tags: ${{ steps.image.outputs.prefix }}/stella-${{ matrix.service }}:${{ github.sha }}
-          cache-from: type=gha,scope=${{ matrix.service }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
   deploy:
-    needs: [checks, build]
-    if: always() && needs.checks.result == 'success' && (needs.build.result == 'success' || startsWith(github.ref, 'refs/tags/'))
+    needs: checks
+    if: needs.checks.outputs.code == 'true'
     runs-on: ubuntu-24.04
-    environment: ${{ startsWith(github.ref, 'refs/tags/') && 'production' || 'staging' }}
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://${{ vars.PRODUCTION_DOMAIN || 'stellasharmtours.com' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { fetch-depth: 0, persist-credentials: false }
-      - name: Select the exact tested commit
-        id: release
-        shell: bash
-        run: |
-          sha=$(git rev-parse HEAD)
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            git merge-base --is-ancestor "$sha" origin/main
-            git merge-base --is-ancestor "$sha" origin/develop
-          fi
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-      - name: Deploy via pinned SSH host
+      - name: Confirm the commit is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Deploy the tested images
+        id: deploy
+        uses: ./.github/actions/ssh-deploy
+        with:
+          args: production ${{ github.sha }}
+          host: ${{ secrets.DEPLOY_HOST }}
+          user: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - name: External smoke test
+        id: smoke
+        run: bash infra/smoke-test.sh "$SITE_DOMAIN"
+      - name: Roll back after a failed smoke test
+        if: failure() && steps.deploy.outcome == 'success' && steps.smoke.outcome == 'failure'
+        uses: ./.github/actions/ssh-deploy
+        with:
+          args: production --rollback
+          host: ${{ secrets.DEPLOY_HOST }}
+          user: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - name: Summary
+        if: always()
         env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-          RELEASE_SHA: ${{ steps.release.outputs.sha }}
-          TARGET_ENV: ${{ startsWith(github.ref, 'refs/tags/') && 'production' || 'staging' }}
+          DEPLOY: ${{ steps.deploy.outcome }}
+          SMOKE: ${{ steps.smoke.outcome }}
+        run: |
+          {
+            echo "### Production release \`$GITHUB_SHA\`"
+            echo "- Deploy and server health gate: $DEPLOY"
+            echo "- External smoke test: $SMOKE"
+            if [[ "$DEPLOY" == success && "$SMOKE" == failure ]]; then echo '- Smoke test failed: rolled back to the previous release.'; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  manual:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions: { contents: read, actions: read }
+    environment:
+      name: production
+      url: https://${{ vars.PRODUCTION_DOMAIN || 'stellasharmtours.com' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: Validate the request
+        id: request
         shell: bash
+        env:
+          ACTION: ${{ inputs.action }}
+          SHA: ${{ inputs.sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9.-]+$ && "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
-          [[ "$RELEASE_SHA" =~ ^[a-f0-9]{40}$ && "$TARGET_ENV" =~ ^(production|staging)$ ]]
-          install -d -m 700 ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" \
-            "bash -s -- '$TARGET_ENV' '$RELEASE_SHA'" < infra/deploy-release.sh
+          [[ "$GITHUB_REF" == refs/heads/main ]] || { echo 'Run manual releases from main' >&2; exit 1; }
+          if [[ "$ACTION" == rollback ]]; then
+            echo 'args=production --rollback' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [[ "$ACTION" == redeploy && "$SHA" =~ ^[a-f0-9]{40}$ ]] || { echo 'redeploy needs a 40-character SHA' >&2; exit 1; }
+          git merge-base --is-ancestor "$SHA" origin/main || { echo "$SHA is not on main" >&2; exit 1; }
+          # Only a commit whose own main release run passed every check may return.
+          released=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?head_sha=$SHA&event=push&status=success" --jq '.total_count')
+          [[ "$released" -gt 0 ]] || { echo "$SHA has no successful release run" >&2; exit 1; }
+          echo "args=production $SHA" >> "$GITHUB_OUTPUT"
+      - name: Deploy
+        uses: ./.github/actions/ssh-deploy
+        with:
+          args: ${{ steps.request.outputs.args }}
+          host: ${{ secrets.DEPLOY_HOST }}
+          user: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - name: External smoke test
+        run: bash infra/smoke-test.sh "$SITE_DOMAIN"
+
+  tag:
+    # A version tag must name a commit on main whose release passed and whose
+    # images exist. Nothing is rebuilt, retested or deployed.
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: read, actions: read, packages: read }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse "$GITHUB_SHA^{commit}")
+          git merge-base --is-ancestor "$sha" origin/main || { echo "Tag points at $sha, which is not on main" >&2; exit 1; }
+          released=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?head_sha=$sha&event=push&status=success" --jq '.total_count')
+          [[ "$released" -gt 0 ]] || { echo "$sha has no successful production release" >&2; exit 1; }
+          {
+            echo "### $GITHUB_REF_NAME → \`$sha\`"
+            for service in web admin api; do
+              ref="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/stella-$service:$sha"
+              digest=$(docker buildx imagetools inspect "$ref" --format '{{json .Manifest}}' | jq -r .digest)
+              echo "- \`$ref\` → \`$digest\`"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -34,11 +34,11 @@ authored directly in all seven languages; providers remain disabled by default.
 
 ## 2. Environments
 
-| Env            | Where                                                                          | DB                                               | Data                                   |
-| -------------- | ------------------------------------------------------------------------------ | ------------------------------------------------ | -------------------------------------- |
-| **local**      | developer laptop                                                               | Docker Postgres (`infra/docker-compose.dev.yml`) | seed from catalog                      |
-| **staging**    | same VPS, separate compose project, `staging.` subdomains, basic-auth in front | separate DB `stella_staging`                     | nightly copy of prod with PII scrubbed |
-| **production** | VPS                                                                            | `stella_prod`                                    | real                                   |
+| Env            | Where                                                                                                    | DB                                               | Data                           |
+| -------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------ |
+| **local**      | developer laptop                                                                                         | Docker Postgres (`infra/docker-compose.dev.yml`) | seed from catalog              |
+| **staging**    | restore-drill slot only (no releases, ADR 0002): same VPS, separate compose project, basic-auth in front | separate DB `stella_staging`                     | copy of prod with PII scrubbed |
+| **production** | VPS                                                                                                      | `stella_prod`                                    | real                           |
 
 Worker env adds `TRANSLATE_PROVIDER`, `DEEPL_API_KEY`, `GOOGLE_TRANSLATE_KEY`, `LIBRETRANSLATE_URL` (all optional; without them only the 7 core languages are live). Staging uses the `fake` provider unless a key is set.
 
@@ -65,11 +65,11 @@ Mailpit UI at `http://localhost:8025` shows request notification emails.
 
 ## 4. Git & CI
 
-- `main` = production, `develop` = staging. Feature branches → PR → review → squash merge.
+- `main` = production. Feature branches → PR into `main` → required **verify** check → merge ([ADR 0002](adr/0002-direct-production-release.md)). There is no `develop` branch.
 - Conventional commits; `CHANGELOG.md` updated by the PR author.
-- GitHub Actions on every PR: install (pnpm cache) → typecheck → lint → unit tests → integration tests (Postgres service) → build all apps → `pnpm audit --prod` + gitleaks secret scan.
-- On merge to `develop`: build Docker images (`ghcr.io/<org>/stella-{web,admin,api}:<sha>`), deploy to staging.
-- On tag `vX.Y.Z` on `main`: same images promoted to production (no rebuild), migrations run as a one-off container **before** the new API starts. Rollback = redeploy the previous tag (migrations must be backward compatible for one release: add columns first, remove later).
+- GitHub Actions on every PR (`ci.yml`), in parallel jobs: lint (format, ESLint, ShellCheck, schema drift) · security (source + history secret scans, `pnpm audit --prod`) · typecheck + build · unit + deploy/rollback scenarios · integration (Postgres via Testcontainers, production codec image) · browser suite (mobile / tablet / desktop runners, cached Chromium) · full-stack E2E (production compose, seeded data, booking, languages, admin, SEO). Markdown-only documentation changes run lint and security only.
+- On merge to `main` (`release.yml`): the same suite once on that exact commit, which builds and pushes `ghcr.io/<org>/stella-{web,admin,api}:<sha>` once and tests those images → deploy them to production (backup, migrations as a one-off container **before** the new API, health gate) → external smoke test. Failure at either gate rolls back automatically; manual rollback is a workflow button. Migrations must stay backward compatible for one release (add columns first, remove later).
+- A `vX.Y.Z` tag only labels a released `main` commit: no rebuild, retest or deploy.
 - Renovate bot for dependency updates (weekly, grouped).
 
 ## 5. Production deployment (VPS)
