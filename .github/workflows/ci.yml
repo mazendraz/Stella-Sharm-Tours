@@ -230,6 +230,11 @@ jobs:
             if (( attempt == 45 )); then echo 'Fixture/web readiness failed'; exit 1; fi
             sleep 1
           done
+          # Each viewport gets a fresh server. Render the pages the timed no-JS check
+          # visits once first, as the earlier viewports did in the old serial run.
+          for path in /en /en/c/sea /en/t/quad-bike-safari /it/faq; do
+            curl -fsS -o /dev/null --max-time 120 "http://127.0.0.1:3000$path"
+          done
           pnpm exec playwright test --project "$PROJECT"
       - name: Tests leave tracked files unchanged
         run: git diff --exit-code --stat
