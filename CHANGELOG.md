@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Trip pages get the owner-approved content in seven languages** (owner answers, 2026-12-04/05) — every one of the 40 trips now has a two-paragraph description, "Not included", "What to bring" and "Good to know", written by hand in EN/IT/ES/FR/DE/RU/TR (`data/content/trip-content.json`). The owner's facts are kept exactly: all park, port, marina, safari and Blue Hole fees are included (only the optional Blue Hole add-on on the Dahab Day Trip is extra); Mount Sinai leaves on Sunday, Wednesday and Friday evenings; the Private Speed Boat takes up to 5 people plus a child; both VIP boats run every day, pickup ~08:00, back ~17:00. `pnpm db:seed-trip-content` shows what would change; `--apply` writes it with a revision and audit entry per trip and revalidates the site. The tour checklist script now treats pickup, languages, cancellation and visas as answered site-wide.
+
 - Added the Assal VIP boat trip to Ras Mohammed and White Island at €45 per person, with optional scuba diving and two cabin choices, four owner photos and an owner video. Trip copy and photo descriptions are available in all seven core languages.
 
 - Admin buttons show focus rings during keyboard navigation. Request statuses scroll in one row, and the Collections header uses a labeled archive control.
