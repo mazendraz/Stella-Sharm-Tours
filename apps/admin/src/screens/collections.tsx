@@ -1,6 +1,6 @@
 'use client';
 import type { ReactNode } from 'react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { can } from '@stella/shared/admin';
 import { locales, type Locale } from '@stella/shared';
@@ -29,6 +29,7 @@ import { useConfirm } from '../components/ui/dialog';
 import type { MenuItem } from '../components/ui/menu';
 import { CreateDialog } from '../components/create-dialog';
 import { HistorySection } from '../components/history';
+import './content-workflows.css';
 import type { SearchKeywords } from '@stella/shared/search';
 import {
   SearchKeywordsField,
@@ -56,11 +57,11 @@ export function CollectionsList({ tabs }: { tabs?: ReactNode }) {
     privateSlugs = usePrivateSlugs(),
     media = useMediaMap(),
     confirm = useConfirm(),
-    { navigate } = useGuard(),
     reorder = useDebouncedReorder('/v1/admin/collections/reorder'),
     [order, setOrder] = useState<string[] | null>(null),
     [creating, setCreating] = useState(false),
     canPublish = can(me!.role, 'publish');
+  useEffect(() => setOrder(null), [list.dataUpdatedAt, archived]);
   const all = useMemo(() => {
     const base = list.data ?? [];
     if (!order) return base;
@@ -82,6 +83,15 @@ export function CollectionsList({ tabs }: { tabs?: ReactNode }) {
           row.kind === 'packages' ? 'packagesCount' : 'tripsCount',
           count(row),
         );
+  const edit = (row: Row) => (
+    <AppLink
+      className="btn"
+      data-guide="category-open"
+      href={'/collections/' + row.id}
+    >
+      {t('handoffEditCategory')}
+    </AppLink>
+  );
   const columns: Column<Row>[] = [
     {
       key: 'name',
@@ -98,15 +108,11 @@ export function CollectionsList({ tabs }: { tabs?: ReactNode }) {
       header: t('status'),
       cell: (row) => <StatusBadge status={contentStatus(row)} />,
     },
+    { key: 'open', header: t('actions'), cell: edit },
   ];
   const menu = (row: Row): MenuItem[] => {
     const name = content(row.name, locale),
-      items: MenuItem[] = [
-        {
-          label: t('open'),
-          onSelect: () => void navigate('/collections/' + row.id),
-        },
-      ];
+      items: MenuItem[] = [];
     if (!canPublish) return items;
     if (archived)
       return [
@@ -190,57 +196,66 @@ export function CollectionsList({ tabs }: { tabs?: ReactNode }) {
   return (
     <div className="page">
       <PageHeader
-        title={t('collections')}
-        description={t('collectionsDesc')}
-        primary={{
-          label: t('newCollection'),
-          onClick: () => setCreating(true),
-        }}
+        title={t('navTripCategories')}
+        description={t('handoffCategoriesDescription')}
         secondary={
-          <button
-            type="button"
-            className="btn"
-            onClick={() => setArchived((value) => !value)}
-          >
-            {t(archived ? 'showActive' : 'showArchived')}
-          </button>
+          <>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setArchived((value) => !value)}
+            >
+              {t(archived ? 'showActive' : 'showArchived')}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary page-primary"
+              data-guide="category-create"
+              onClick={() => setCreating(true)}
+            >
+              <Plus size={18} aria-hidden />
+              {t('handoffNewCategory')}
+            </button>
+          </>
         }
       />
       {tabs}
-      <DataTable
-        caption={t('collections')}
-        columns={columns}
-        rows={all}
-        getKey={(row) => row.id}
-        href={(row) => '/collections/' + row.id}
-        thumb={(row) => (
-          <MediaThumb media={media.get(String(row.coverMediaId))} />
-        )}
-        mobile={{
-          title: (row) => content(row.name, locale),
-          meta: subtitle,
-          badge: (row) => <StatusBadge status={contentStatus(row)} />,
-        }}
-        menu={menu}
-        loading={list.isPending}
-        error={list.isError}
-        onRetry={() => void list.refetch()}
-        empty={{ title: archived ? t('noArchived') : t('noCollectionsYet') }}
-        count={tp('collectionsCount', all.length)}
-        reorder={{
-          enabled: canPublish && !archived,
-          itemName: (row) => content(row.name, locale),
-          onReorder: (_, ids) => {
-            setOrder(ids);
-            reorder(ids);
-          },
-        }}
-      />
+      <div data-guide="category-order">
+        <DataTable
+          caption={t('navTripCategories')}
+          columns={columns}
+          rows={all}
+          getKey={(row) => row.id}
+          thumb={(row) => (
+            <MediaThumb media={media.get(String(row.coverMediaId))} />
+          )}
+          mobile={{
+            title: (row) => content(row.name, locale),
+            meta: subtitle,
+            badge: (row) => <StatusBadge status={contentStatus(row)} />,
+            actions: edit,
+          }}
+          menu={menu}
+          loading={list.isPending}
+          error={list.isError}
+          onRetry={() => void list.refetch()}
+          empty={{ title: archived ? t('noArchived') : t('noCollectionsYet') }}
+          count={tp('collectionsCount', all.length)}
+          reorder={{
+            enabled: canPublish && !archived,
+            itemName: (row) => content(row.name, locale),
+            onReorder: (_, ids) => {
+              setOrder(ids);
+              reorder(ids);
+            },
+          }}
+        />
+      </div>
       {creating && (
         <CreateDialog
-          title={t('newCollection')}
+          title={t('handoffNewCategory')}
           nameLabel={t('nameEn')}
-          createLabel={t('createCollection')}
+          createLabel={t('handoffCreateCategory')}
           slugPrefix={'…/en/c/'}
           success={t('collectionCreated')}
           onClose={() => setCreating(false)}
@@ -375,7 +390,7 @@ export function CollectionEditor({ id }: { id: string }) {
     : [];
   return (
     <EditorLayout
-      back={{ href: '/trips?tab=collections', label: t('collections') }}
+      back={{ href: '/trips?tab=collections', label: t('navTripCategories') }}
       title={name}
       loading={!v}
       editor={editor as never}

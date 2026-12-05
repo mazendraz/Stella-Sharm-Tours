@@ -77,7 +77,7 @@ Goal: nothing breaks, nothing leaks, and a mistake in the admin can be undone. B
 
 Covered in the backend plan §5. Extra: uploads go to a quarantine dir; only processed variants are ever served; the originals dir is not web-accessible; filenames are never user-controlled.
 
-- [x] Public media rights are checked at the origin for each registered rendition. Withdrawing rights or archiving an asset denies delivery immediately after the database change. Existing private previews remain session-protected. Migration 0005 registers the current renditions of active assets with recorded rights. Historical files with no recorded ownership are denied at the origin.
+- [x] Public media rights are checked at the origin for each registered rendition. Withdrawing rights or archiving an asset denies delivery at the origin immediately after the database change; browsers that already hold a copy may keep showing it for up to one hour (`max-age=3600`, owner decision 2026-12-05, for page speed). Existing private previews remain session-protected. Migration 0005 registers the current renditions of active assets with recorded rights. Historical files with no recorded ownership are denied at the origin.
 - [ ] On rollout, purge any configured intermediary media cache that previously stored the year-long immutable responses. Copies previously saved by visitors or retained under an older browser cache policy can outlive the origin withdrawal.
 
 ## 6. Server (VPS) hardening checklist

@@ -47,8 +47,49 @@ const make = (
     ],
   }) as Trip;
 describe('estimates', () => {
-  it('counts children at the adult price until rules exist', () =>
+  it('counts children at the adult price when there is no child row', () =>
     expect(estimateTrip(make(), 2, 1).amount).toBe(30));
+  it('inherits the selected per-person price when the child rate is blank', () => {
+    const trip = make();
+    trip.prices.push(
+      {
+        ...trip.prices[0]!,
+        id: 'alternate',
+        amount_eur: 15,
+        is_primary: false,
+      },
+      {
+        ...trip.prices[0]!,
+        id: 'child',
+        unit: 'child',
+        amount_eur: null,
+        is_primary: false,
+      },
+    );
+    expect(estimateTrip(trip, 2, 1, 'group', 'alternate')).toEqual({
+      amount: 45,
+      onRequest: false,
+    });
+  });
+  it.each([
+    [null, { amount: 30, onRequest: false }],
+    [4, { amount: 24, onRequest: false }],
+    [0, { amount: 20, onRequest: false }],
+  ])(
+    'uses a configured child price of %s for families only',
+    (amount, expected) => {
+      const trip = make();
+      trip.prices.push({
+        ...trip.prices[0]!,
+        id: 'child',
+        unit: 'child',
+        amount_eur: amount,
+        is_primary: false,
+      });
+      expect(estimateTrip(trip, 2, 1)).toEqual(expected);
+      expect(estimateTrip(trip, 2)).toEqual({ amount: 20, onRequest: false });
+    },
+  );
   it.each(['quad', 'buggy', 'car', 'boat', 'group'] as const)(
     'applies %s capacity',
     (unit) => expect(estimateTrip(make(unit, 20, 2), 3).amount).toBe(40),

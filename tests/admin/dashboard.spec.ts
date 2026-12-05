@@ -12,6 +12,7 @@ import fr from '../../apps/admin/messages/fr.json' with { type: 'json' };
 import de from '../../apps/admin/messages/de.json' with { type: 'json' };
 import ru from '../../apps/admin/messages/ru.json' with { type: 'json' };
 import tr from '../../apps/admin/messages/tr.json' with { type: 'json' };
+import ar from '../../apps/admin/messages/ar.json' with { type: 'json' };
 import { screenPath } from '../screens';
 const messages = { en, it, es, fr, de, ru, tr };
 const greeting = new RegExp(
@@ -114,22 +115,89 @@ test('seven-language login and authenticated navigation, accessibility and priva
         ).rows[0].amount_eur,
       );
     await page.goto('/trips?q=' + encodeURIComponent(tripTitle));
-    const priceButton = page.locator('.inline-edit:visible');
+    const priceButton = page.getByRole('button', {
+      name: en.editPriceFor.replace('{name}', tripTitle),
+    });
     await expect(priceButton).toHaveCount(1);
     await priceButton.click();
-    const input = page.getByRole('spinbutton');
+    const dialog = page.getByRole('dialog', {
+      name: en.editPriceFor.replace('{name}', tripTitle),
+    });
+    const input = dialog.getByRole('spinbutton', {
+      name: 'New price for Person (EUR)',
+    });
+    const childInput = dialog.getByRole('spinbutton', {
+      name: 'New price for Child (EUR)',
+    });
+    const saveReviewedPrice = async () => {
+      await dialog
+        .getByRole('button', { name: 'Review price changes' })
+        .click();
+      expect(await savedAmount()).toBe(55);
+      await expect(
+        dialog.getByText('Difference', { exact: true }),
+      ).toBeVisible();
+      await dialog.getByRole('button', { name: en.savePrices }).click();
+    };
     await expect(input).toHaveValue('55');
     await input.fill('-1');
     await input.press('Enter');
     await expect(page.getByText(en.pricesInvalidAmount)).toBeVisible();
     await input.press('Escape');
+    // Closing with an unsaved edit asks first; discarding keeps the old price.
+    await page
+      .getByRole('alertdialog', { name: en.discardTitle })
+      .getByRole('button', { name: en.discard, exact: true })
+      .click();
     await expect(input).toHaveCount(0);
     expect(await savedAmount()).toBe(55);
     await priceButton.click();
     await input.fill('56');
-    await input.press('Enter');
+    await saveReviewedPrice();
     await expect(page.getByText(en.priceUpdated).first()).toBeVisible();
     await expect.poll(savedAmount).toBe(56);
+
+    const childPrice = page
+      .locator('.catalog-row-price:visible')
+      .filter({ hasText: en.childPrice });
+    const saveChild = async (value: string) => {
+      await priceButton.click();
+      await childInput.fill(value);
+      await dialog
+        .getByRole('button', { name: 'Review price changes' })
+        .click();
+      await dialog.getByRole('button', { name: en.savePrices }).click();
+    };
+    await expect(childPrice).toContainText(en.sameAsAdult);
+    await saveChild('0');
+    await expect(childPrice).toContainText('€0');
+    await saveChild('');
+    await expect(childPrice).toContainText(en.sameAsAdult);
+    expect(await savedAmount()).toBe(56);
+
+    await page.getByRole('button', { name: en.bulkTogether }).click();
+    const bulk = page.getByRole('dialog', { name: en.bulk, exact: true });
+    await bulk.getByRole('searchbox').fill(tripTitle);
+    await bulk.getByRole('checkbox', { name: tripTitle, exact: true }).check();
+    await bulk
+      .getByRole('checkbox', { name: en.unitName_person, exact: true })
+      .check();
+    await bulk.getByRole('spinbutton').fill('5');
+    await bulk.getByRole('button', { name: en.previewChanges }).click();
+    await expect(bulk.getByText('€59', { exact: true })).toBeVisible();
+    expect(await savedAmount()).toBe(56);
+    await bulk
+      .getByRole('button', {
+        name: en['updateNPrices.one'].replace('{n}', '1'),
+      })
+      .click();
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', {
+        name: en['updateNPrices.one'].replace('{n}', '1'),
+      })
+      .click();
+    await expect.poll(savedAmount).toBe(59);
 
     await page.goto('/requests');
     const chips = page.getByRole('group', {
@@ -138,22 +206,45 @@ test('seven-language login and authenticated navigation, accessibility and priva
     });
     await expect(chips.getByRole('button')).toHaveCount(7);
     expect(
-      await chips
-        .getByRole('button')
-        .evaluateAll((buttons) =>
-          buttons.every(
-            (button) =>
-              button.getBoundingClientRect().height >= 44 &&
-              button.getBoundingClientRect().top ===
-                buttons[0]?.getBoundingClientRect().top,
-          ),
-        ),
+      await chips.getByRole('button').evaluateAll((buttons) => {
+        const group = buttons[0]?.parentElement?.getBoundingClientRect();
+        return (
+          !!group &&
+          buttons.every((button) => {
+            const { height, left, right } = button.getBoundingClientRect();
+            return height >= 44 && left >= group.left && right <= group.right;
+          })
+        );
+      }),
     ).toBe(true);
     await chips.getByRole('button', { name: en.req_completed }).click();
     await expect(page).toHaveURL(/status=completed/);
 
+    await page.goto('/');
+    await page.getByRole('button', { name: en.guideHelp }).click();
+    const help = page.getByRole('dialog', { name: en.guideHelp });
+    await help.getByRole('searchbox').fill(en.guideViewNewRequests);
+    await help.getByRole('button', { name: en.guideViewNewRequests }).click();
+    await expect(page).toHaveURL(/\/requests\?status=all/);
+    await expect(page.locator('[data-guide="request-filter-new"]')).toHaveClass(
+      /guide-target/,
+    );
+    await page.locator('[data-guide="request-filter-new"]').click();
+    await expect(page).toHaveURL(/status=new/);
+    const walkthrough = page.getByRole('region', {
+      name: en.guideViewNewRequests,
+    });
+    await walkthrough
+      .getByRole('button', { name: en.next, exact: true })
+      .click();
+    await expect(walkthrough.getByText(en.guideDone)).toBeVisible();
+    await walkthrough.getByRole('button', { name: en.guideFinish }).click();
+    await expect(page.locator('.guide-spotlight')).toHaveCount(0);
+    await expect(walkthrough).toHaveCount(0);
+
     const native = {
       en: 'English',
+      ar: 'العربية',
       it: 'Italiano',
       es: 'Español',
       fr: 'Français',
@@ -170,6 +261,10 @@ test('seven-language login and authenticated navigation, accessibility and priva
         .getByRole('menuitemradio', { name: native[locale], exact: true })
         .click();
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.locator('html')).toHaveAttribute(
+        'dir',
+        locale === 'ar' ? 'rtl' : 'ltr',
+      );
     };
     for (const locale of locales) {
       await switchTo(locale);
@@ -209,20 +304,33 @@ test('seven-language login and authenticated navigation, accessibility and priva
         ),
       ).toBe(true);
     }
+    await switchTo('ar');
+    await page.goto('/requests');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('main h1').first()).toHaveText(ar.requests);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.goto('/trips/' + tripId + '#section-basics');
+    await expect(page.locator('[lang="en"][dir="ltr"]').first()).toBeVisible();
+    // Phone editors hide the app bar (and its account menu); switch from Home.
+    await page.goto('/');
     await switchTo('en');
     for (const [path, heading] of [
       ['', 'overview'],
       ['requests', 'requests'],
       ['trips', 'navTripsPrices'],
       ['packages', 'packages'],
-      ['collections', 'collections'],
+      ['collections', 'navTripCategories'],
       ['trips?tab=prices', 'prices'],
       ['homepage', 'homepage'],
       ['hero', 'websiteSlides'],
       ['media', 'media'],
       ['pages', 'websitePages'],
       ['pages/faq', 'faq'],
-      ['translations', 'noAccessTitle'],
+      ['translations', 'translations'],
       ['settings/languages', 'noAccessTitle'],
       ['settings', 'settings'],
       ['team', 'team'],

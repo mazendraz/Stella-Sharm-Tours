@@ -14,9 +14,12 @@ import fr from '../../messages/fr.json';
 import de from '../../messages/de.json';
 import ru from '../../messages/ru.json';
 import tr from '../../messages/tr.json';
+import ar from '../../messages/ar.json';
 import { Session } from './session';
-export const dictionaries: Record<Locale, Record<string, string>> = {
+import type { AdminLocale } from './admin-locales';
+export const dictionaries: Record<AdminLocale, Record<string, string>> = {
   en,
+  ar,
   it,
   es,
   fr,
@@ -48,8 +51,9 @@ export type SaveOptions = {
   undo?: boolean;
 };
 type ContextValue = {
+  uiLocale: AdminLocale;
   locale: Locale;
-  setLocale: (v: Locale) => void;
+  setLocale: (v: AdminLocale) => void;
   t: (key: string, vars?: Record<string, string | number>) => string;
   tp: (
     key: string,
@@ -119,7 +123,7 @@ export function Provider({
   children: ReactNode;
   apiOrigin: string;
   webOrigin: string;
-  initialLocale: Locale;
+  initialLocale: AdminLocale;
 }) {
   const [client] = useState(
     () =>

@@ -470,7 +470,9 @@ async function renderMedia(
     const key = createHash('sha256')
       .update(
         JSON.stringify({
-          version: 2,
+          // Videos moved to version 3 with the capped-bitrate encode; images
+          // keep version 2 so their URLs do not change.
+          version: m.kind === 'video' ? 3 : 2,
           encoder,
           hash: m.sha256,
           enhance: m.autoEnhance,
@@ -629,10 +631,18 @@ async function renderMedia(
           'libx264',
           '-pix_fmt',
           'yuv420p',
+          '-profile:v',
+          'high',
+          // Capped bitrate keeps a 20s hero clip near 1-2 MB on a phone
+          // connection; CRF alone let busy footage reach 7 MB.
           '-crf',
-          '26',
+          '28',
+          '-maxrate',
+          '1500k',
+          '-bufsize',
+          '3000k',
           '-preset',
-          'veryfast',
+          'slow',
           '-threads',
           '2',
           '-movflags',

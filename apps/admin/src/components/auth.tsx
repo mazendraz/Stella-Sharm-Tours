@@ -60,8 +60,8 @@ export function Auth() {
             className="brand-logo"
             src="/brand/logo.webp"
             alt="Stella Sharm Tours"
-            width={415}
-            height={360}
+            width={508}
+            height={400}
           />
         </a>
         <h1>{t('welcome')}</h1>

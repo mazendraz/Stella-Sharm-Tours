@@ -2,7 +2,21 @@
 
 ## Unreleased
 
+- Faster photos and videos. Public media is now cached by browsers for one hour (`Cache-Control: public, max-age=3600`) instead of being re-checked on every view; a rights withdrawal reaches visitors who already hold a copy within that hour. Videos are encoded with a capped bitrate (H.264 high, CRF 28, max 1.5 Mbps, preset slow), cutting a 20-second hero clip from 3–7 MB to about 1–2 MB. The homepage hero preloads the next slide's video while the current one plays. Run `pnpm media:reprocess-videos` once to re-encode existing videos.
+
+- New Stella compass logo (v2) everywhere: website header (light and over-hero versions), footer, admin sidebar and sign-in, favicons, app icons, maskable icon and the social share image. Source SVGs are in `assets/brand/source-v2/`; the previous logo files are kept in `assets/_backup-v1/logo-v1/`.
+
+- Redesigned the admin around daily requests, trip pricing, visibility and content tasks. Added a resumable trip wizard, Arabic dashboard UI, and interactive guides that wait for real save results.
+
+- Interactive guides keep going across pages and reloads, stay inside open dialogs and wait for the real save. The Help button no longer covers page actions on phones and hides during a guide. The price guide now works on existing trips. The Trips tab reads “Trip categories”, request detail has a page heading on phones and tablets, and blank translated text is no longer served as empty English.
+
+- A partly failed Undo now keeps only the changes still to be reverted and offers Undo again for them. Guides that end with a save confirm the save and offer a way back to the overview.
+
 - Added the Assal VIP boat trip to Ras Mohammed and White Island at €45 per person, with optional scuba diving and two cabin choices, four owner photos and an owner video. Trip copy and photo descriptions are available in all seven core languages.
+
+- Added four vehicle photos to the fleet gallery and verified all twelve photo descriptions in the seven core languages.
+
+- Staff can set or clear each trip’s child price in Trips & prices or the trip editor. Per-person booking estimates use the adult rate when no child rate applies and treat a child price of zero as free.
 
 - Admin buttons show focus rings during keyboard navigation. Request statuses scroll in one row, and the Collections header uses a labeled archive control.
 

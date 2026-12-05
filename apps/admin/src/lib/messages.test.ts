@@ -19,6 +19,13 @@ describe('admin authored languages and push boundaries', () => {
       ...JSON.parse(await readFile('data/i18n/admin-seo.json', 'utf8')),
       ...JSON.parse(await readFile('data/i18n/admin-content.json', 'utf8')),
     };
+    for (const file of (await readdir('data/i18n')).sort()) {
+      if (!/^admin-handoff-.*\.json$/.test(file)) continue;
+      Object.assign(
+        source,
+        JSON.parse(await readFile(join('data/i18n', file), 'utf8')),
+      );
+    }
     for (const [index, locale] of locales.entries()) {
       const dictionary = JSON.parse(
         await readFile(`apps/admin/messages/${locale}.json`, 'utf8'),
@@ -58,6 +65,23 @@ describe('admin authored languages and push boundaries', () => {
       }
     }
     expect([...missing]).toEqual([]);
+  });
+  it('provides Arabic for every dashboard key and preserves interpolation variables', async () => {
+    const en = JSON.parse(
+      await readFile('apps/admin/messages/en.json', 'utf8'),
+    ) as Record<string, string>;
+    const ar = JSON.parse(
+      await readFile('apps/admin/messages/ar.json', 'utf8'),
+    ) as Record<string, string>;
+    const placeholders = (text: string) =>
+      [...text.matchAll(/\{([A-Za-z][\w]*)\}/g)]
+        .map((match) => match[1])
+        .sort();
+    expect(Object.keys(ar).sort()).toEqual(Object.keys(en).sort());
+    for (const [key, text] of Object.entries(en)) {
+      expect(ar[key]?.trim(), key).toBeTruthy();
+      expect(placeholders(ar[key]!), key).toEqual(placeholders(text));
+    }
   });
   it('rejects arbitrary/loopback push destinations and malformed subscriptions', () => {
     for (const endpoint of [

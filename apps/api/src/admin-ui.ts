@@ -123,7 +123,7 @@ export function registerAdminUi(
         })
         .from(s.packageItems)
         .where(eq(s.packageItems.packageId, id.data))
-        .orderBy(s.packageItems.dayIndex),
+        .orderBy(s.packageItems.dayIndex, s.packageItems.sort),
     );
   });
   app.post('/v1/admin/i18n/review', auth.guard('translations'), async (c) => {
@@ -276,6 +276,8 @@ export function registerAdminUi(
         title: s.trips.title,
         collectionId: s.trips.collectionId,
         privateSurchargePct: s.trips.privateSurchargePct,
+        privateOnRequest: s.trips.privateOnRequest,
+        status: s.trips.status,
         format: s.trips.format,
         kind: s.trips.kind,
       })

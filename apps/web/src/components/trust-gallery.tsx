@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import { ReviewRail } from '@/components/review-rail';
 
@@ -27,7 +28,8 @@ type Labels = {
  * Photos in the "Why Stella" section (owner request, 2026-11-29): the fleet
  * rail and the licence pages. A tap opens the photo full screen in a native
  * <dialog> (Esc closes, focus is trapped and returned), with previous / next
- * buttons and arrow keys. Works in RTL and respects reduced motion.
+ * buttons, arrow keys and horizontal swipe. Works in RTL and respects
+ * reduced motion.
  */
 export function TrustGallery({
   items,
@@ -52,6 +54,31 @@ export function TrustGallery({
       ),
     [items.length],
   );
+
+  // Horizontal swipe on the viewer moves between photos (owner, 2026-12-05).
+  const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+  const onPointerDown = (e: ReactPointerEvent<HTMLDialogElement>) => {
+    if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) {
+      // A second finger means pinch-zoom, not a swipe.
+      swipe.current = null;
+      return;
+    }
+    swiped.current = false;
+    swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  };
+  const onPointerUp = (e: ReactPointerEvent<HTMLDialogElement>) => {
+    const start = swipe.current;
+    swipe.current = null;
+    if (!start || start.id !== e.pointerId || items.length < 2) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    swiped.current = true;
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    // Finger moves left → next photo (mirrored in RTL).
+    move(dx < 0 !== rtl ? 1 : -1);
+  };
 
   useEffect(() => {
     const el = dialog.current;
@@ -114,7 +141,15 @@ export function TrustGallery({
         ref={dialog}
         className="gallery-dialog"
         aria-label={current?.alt}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => (swipe.current = null)}
         onClick={(e) => {
+          // A swipe that ends on the backdrop must not close the viewer.
+          if (swiped.current) {
+            swiped.current = false;
+            return;
+          }
           // A tap on the dark backdrop closes the viewer.
           if (e.target === e.currentTarget) dialog.current?.close();
         }}
@@ -127,6 +162,7 @@ export function TrustGallery({
               alt={current.alt}
               width={current.width}
               height={current.height}
+              draggable={false}
             />
             <div className="gallery-bar">
               {items.length > 1 && (

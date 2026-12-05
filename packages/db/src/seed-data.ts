@@ -313,17 +313,23 @@ export async function seedCatalog(db: Database, options: Options) {
           .where(and(eq(s.trips.id, row.id), isNull(s.trips.returnLabel)));
       if (inserted.length)
         await db.transaction(async (tx) => {
-          if (t.prices.length)
-            await tx.insert(s.tripPrices).values(
-              t.prices.map((p, i) => ({
-                tripId: row.id,
-                label: p.label ? { en: p.label } : null,
-                amountEur: p.amount_eur === null ? null : String(p.amount_eur),
-                unit: p.unit,
-                isPrimary: i === 0,
-                sort: i,
-              })),
-            );
+          const prices = t.prices.some((p) => p.unit === 'child')
+            ? t.prices
+            : [
+                ...t.prices,
+                { label: null, amount_eur: null, unit: 'child' as const },
+              ];
+          const primaryIndex = prices.findIndex((p) => p.unit !== 'child');
+          await tx.insert(s.tripPrices).values(
+            prices.map((p, i) => ({
+              tripId: row.id,
+              label: p.label ? { en: p.label } : null,
+              amountEur: p.amount_eur === null ? null : String(p.amount_eur),
+              unit: p.unit,
+              isPrimary: i === primaryIndex,
+              sort: i,
+            })),
+          );
           if (t.itinerary.length)
             await tx.insert(s.tripItinerary).values(
               t.itinerary.map(([time, en], i) => ({

@@ -222,6 +222,7 @@ export function SettingsScreen({
                           type="tel"
                           inputMode="tel"
                           value={v.contact.whatsappPrimary}
+                          data-guide="settings-whatsapp"
                           onChange={(e) =>
                             editor.set('contact', {
                               ...v.contact,
@@ -294,6 +295,7 @@ export function SettingsScreen({
                           {...p}
                           type="tel"
                           value={v.contact.phone}
+                          data-guide="settings-phone"
                           maxLength={40}
                           onChange={(e) =>
                             editor.set('contact', {
@@ -338,7 +340,7 @@ export function SettingsScreen({
                 hidden: contactOnly,
                 label: labels.business,
                 content: (
-                  <>
+                  <div data-guide="settings-business">
                     <I18nField
                       label={t('officeAddress')}
                       required
@@ -367,7 +369,7 @@ export function SettingsScreen({
                         editor.set('business', { ...v.business, legal })
                       }
                     />
-                  </>
+                  </div>
                 ),
               },
               {

@@ -1,0 +1,202 @@
+{
+  "requestWhatsappTo": [
+    "WhatsApp {name}",
+    "Scrivi a {name} su WhatsApp",
+    "Escribir a {name} por WhatsApp",
+    "Écrire à {name} sur WhatsApp",
+    "{name} über WhatsApp kontaktieren",
+    "Написать {name} в WhatsApp",
+    "{name} ile WhatsApp’tan iletişime geç",
+    "راسل {name} على واتساب"
+  ],
+  "requestCallTo": [
+    "Call {name}",
+    "Chiama {name}",
+    "Llamar a {name}",
+    "Appeler {name}",
+    "{name} anrufen",
+    "Позвонить клиенту {name}",
+    "{name} adlı müşteriyi ara",
+    "اتصل بـ {name}"
+  ],
+  "requestEmailTo": [
+    "Email {name}",
+    "Invia un’email a {name}",
+    "Enviar un correo a {name}",
+    "Envoyer un e-mail à {name}",
+    "{name} eine E-Mail schreiben",
+    "Отправить письмо клиенту {name}",
+    "{name} adlı müşteriye e-posta gönder",
+    "أرسل بريدًا إلكترونيًا إلى {name}"
+  ],
+  "requestCallCustomer": [
+    "Call customer",
+    "Chiama il cliente",
+    "Llamar al cliente",
+    "Appeler le client",
+    "Kunden anrufen",
+    "Позвонить клиенту",
+    "Müşteriyi ara",
+    "اتصل بالعميل"
+  ],
+  "requestSendEmail": [
+    "Send email",
+    "Invia un’email",
+    "Enviar correo",
+    "Envoyer un e-mail",
+    "E-Mail senden",
+    "Отправить письмо",
+    "E-posta gönder",
+    "أرسل بريدًا إلكترونيًا"
+  ],
+  "requestDateMissing": [
+    "Date to be confirmed",
+    "Data da confermare",
+    "Fecha por confirmar",
+    "Date à confirmer",
+    "Datum noch offen",
+    "Дата уточняется",
+    "Tarih teyit edilecek",
+    "الموعد لسه هيتأكد"
+  ],
+  "requestOverdue": [
+    "Follow-up overdue",
+    "Da gestire: data del viaggio passata",
+    "Seguimiento pendiente tras la fecha del viaje",
+    "Suivi en retard",
+    "Nachfassen überfällig",
+    "Просрочено обращение к клиенту",
+    "Takip gecikti",
+    "متابعة الطلب اتأخرت"
+  ],
+  "requestPastTravel": [
+    "Travel date passed",
+    "Data del viaggio passata",
+    "Fecha del viaje pasada",
+    "Date du voyage passée",
+    "Reisedatum verstrichen",
+    "Дата поездки прошла",
+    "Seyahat tarihi geçti",
+    "موعد الرحلة فات"
+  ],
+  "requestReceivedOn": [
+    "Received {when}",
+    "Ricevuta: {when}",
+    "Recibida: {when}",
+    "Reçue le {when}",
+    "Eingegangen am {when}",
+    "Получено {when}",
+    "Alınma zamanı: {when}",
+    "وصل الطلب {when}"
+  ],
+  "requestPreferredLanguage": [
+    "Preferred language",
+    "Lingua preferita",
+    "Idioma preferido",
+    "Langue préférée",
+    "Bevorzugte Sprache",
+    "Предпочитаемый язык",
+    "Tercih edilen dil",
+    "اللغة المفضلة"
+  ],
+  "requestSummary": [
+    "Request summary",
+    "Riepilogo della richiesta",
+    "Resumen de la solicitud",
+    "Récapitulatif de la demande",
+    "Übersicht der Anfrage",
+    "Сводка заявки",
+    "Talep özeti",
+    "ملخص الطلب"
+  ],
+  "requestRequestedTrips": [
+    "Requested trips",
+    "Escursioni richieste",
+    "Excursiones solicitadas",
+    "Excursions demandées",
+    "Angefragte Ausflüge",
+    "Запрошенные экскурсии",
+    "Talep edilen geziler",
+    "الرحلات المطلوبة"
+  ],
+  "requestTravelDates": [
+    "Travel dates",
+    "Date delle escursioni",
+    "Fechas de las excursiones",
+    "Dates des excursions",
+    "Ausflugstermine",
+    "Даты экскурсий",
+    "Gezi tarihleri",
+    "مواعيد الرحلات"
+  ],
+  "requestEstimatedTotal": [
+    "Estimated total",
+    "Totale stimato",
+    "Total estimado",
+    "Total estimé",
+    "Geschätzte Gesamtsumme",
+    "Предварительная стоимость",
+    "Tahmini toplam",
+    "الإجمالي التقديري"
+  ],
+  "requestEstimateHint": [
+    "Website estimate. Confirm the final price with the customer.",
+    "Stima del sito. Conferma il prezzo finale con il cliente.",
+    "Estimación de la web. Confirma el precio final con el cliente.",
+    "Estimation du site. Confirmez le prix final avec le client.",
+    "Schätzung der Website. Bestätige den Endpreis mit dem Kunden.",
+    "Оценка с сайта. Согласуйте окончательную цену с клиентом.",
+    "Web sitesinin tahmini. Son fiyatı müşteriyle teyit edin.",
+    "تقدير من الموقع. أكّد السعر النهائي مع العميل."
+  ],
+  "requestProgress": [
+    "Request progress",
+    "Stato di avanzamento",
+    "Progreso de la solicitud",
+    "Avancement de la demande",
+    "Fortschritt der Anfrage",
+    "Этапы заявки",
+    "Talebin ilerleyişi",
+    "مراحل الطلب"
+  ],
+  "requestMarkContacted": [
+    "Mark as contacted",
+    "Segna come contattato",
+    "Marcar como contactada",
+    "Indiquer que le client a été contacté",
+    "Als kontaktiert markieren",
+    "Отметить, что с клиентом связались",
+    "İletişime geçildi olarak işaretle",
+    "سجّل التواصل مع العميل"
+  ],
+  "requestConfirm": [
+    "Confirm request",
+    "Conferma la richiesta",
+    "Confirmar solicitud",
+    "Confirmer la demande",
+    "Anfrage bestätigen",
+    "Подтвердить заявку",
+    "Talebi onayla",
+    "أكّد الطلب"
+  ],
+  "requestMarkCompleted": [
+    "Mark as completed",
+    "Segna come completata",
+    "Marcar como completada",
+    "Marquer comme terminée",
+    "Als abgeschlossen markieren",
+    "Отметить как выполненную",
+    "Tamamlandı olarak işaretle",
+    "سجّل الطلب كمكتمل"
+  ],
+  "requestOpenTrip": [
+    "Open {name}",
+    "Apri {name}",
+    "Abrir {name}",
+    "Ouvrir {name}",
+    "{name} öffnen",
+    "Открыть «{name}»",
+    "{name} gezisini aç",
+    "افتح {name}"
+  ]
+}

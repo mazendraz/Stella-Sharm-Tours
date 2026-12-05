@@ -1,5 +1,6 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { TripStoryEditor } from './trip-story-editor';
 import { storyPatch, type Story } from '@stella/shared/story';
 import { Plus, X } from 'lucide-react';
@@ -10,7 +11,12 @@ import { content, obj, rows, type Row } from '../lib/content';
 import { loc, locOut, markReviewed, type Loc } from '../lib/loc';
 import { useEditor } from '../lib/editor';
 import { amountString, money, weekday, languageName } from '../lib/format';
-import { priceUnits, usePreview, usePriceText } from '../lib/catalog';
+import {
+  isDefaultChildPrice,
+  priceUnits,
+  usePreview,
+  usePriceText,
+} from '../lib/catalog';
 import { useTripActions } from '../lib/trip-actions';
 import { useGuard } from '../lib/guard';
 import { EditorLayout } from '../components/ui/editor';
@@ -22,7 +28,11 @@ import {
   Toggle,
   useEditLang,
 } from '../components/ui/field';
-import { StatusMenu, contentStatus } from '../components/ui/status';
+import {
+  StatusBadge,
+  StatusMenu,
+  contentStatus,
+} from '../components/ui/status';
 import { SortableList } from '../components/ui/sortable';
 import {
   MediaPicker,
@@ -40,6 +50,18 @@ import {
   keywordsFrom,
   keywordsOut,
 } from '../components/search-keywords';
+import {
+  editorTaskForHash,
+  resolveSetupStep,
+  setupSections,
+  setupStepsForRole,
+  tripSetupProblems,
+  tripTasks,
+  type SetupStep,
+  type TripTask,
+} from './trip-workflow';
+import { TripSetupReview } from './trip-setup-review';
+import './trip-workflow.css';
 
 let keySeq = 0;
 const newKey = () => 'k' + ++keySeq;
@@ -246,7 +268,7 @@ function build(
           id: String(p.id),
           label: loc(p.label),
           amount: p.amountEur == null ? '' : String(Number(p.amountEur)),
-          onRequest: p.amountEur == null,
+          onRequest: p.unit !== 'child' && p.amountEur == null,
           unit: String(p.unit),
           minQty: p.minQty == null ? '' : String(p.minQty),
           maxQty: p.maxQty == null ? '' : String(p.maxQty),
@@ -297,7 +319,7 @@ function build(
 const num = (v: string) => (v.trim() === '' ? null : Number(v));
 
 export function TripEditor({ id }: { id: string }) {
-  const { t, locale, me, write } = useAdmin(),
+  const { t, locale, me, write, notify, online, report } = useAdmin(),
     query = useData<Row>('/v1/admin/trips/' + id),
     translations = useData<Row[]>(`/v1/admin/i18n/values?entity=trip&id=${id}`),
     homepage = useData<Row>('/v1/admin/homepage'),
@@ -309,7 +331,15 @@ export function TripEditor({ id }: { id: string }) {
     role = me!.role,
     canPrices = can(role, 'prices'),
     canPublish = can(role, 'publish'),
-    [publishError, setPublishError] = useState<unknown>(null);
+    mediaMap = useMediaMap(),
+    search = useSearchParams(),
+    [activeTask, setActiveTask] = useState<TripTask | null>(null),
+    [setupOverride, setSetupOverride] = useState<SetupStep | null>(),
+    [checkedPrices, setCheckedPrices] = useState(false),
+    [publishError, setPublishError] = useState<unknown>(null),
+    [publishing, setPublishing] = useState(false),
+    pendingFocus = useRef<string | null>(null),
+    publishInFlight = useRef(false);
   const home = obj(homepage.data?.draft ?? homepage.data);
   const privateSlugs = useMemo(() => {
     const slugs = obj(home.home).private_trip_slugs;
@@ -326,6 +356,44 @@ export function TripEditor({ id }: { id: string }) {
     ],
   );
   const trip = obj(query.data?.trip);
+  const realDraft = trip.status === 'draft' && !trip.archivedAt;
+  const setupSteps = setupStepsForRole(canPrices);
+  const storageKey = 'stella.admin.trip-setup.' + id;
+  const requestedSetup = search.get('setup');
+  const rememberedSetup = () => {
+    try {
+      return localStorage.getItem(storageKey);
+    } catch {
+      return null;
+    }
+  };
+  const setup = realDraft ? setupOverride : null;
+  useEffect(() => {
+    if (!realDraft || setupOverride !== undefined || !requestedSetup) return;
+    const initial =
+      requestedSetup === 'resume'
+        ? (resolveSetupStep(rememberedSetup(), canPrices, 'draft') ??
+          setupSteps[1]!)
+        : resolveSetupStep(requestedSetup, canPrices, 'draft');
+    setSetupOverride(initial);
+  }, [realDraft, requestedSetup, setupOverride, canPrices, storageKey]);
+  useEffect(() => {
+    try {
+      if (setup) localStorage.setItem(storageKey, setup);
+      if (trip.status === 'published') localStorage.removeItem(storageKey);
+    } catch {
+      /* Navigation works with storage disabled. */
+    }
+  }, [setup, storageKey, trip.status]);
+  const setSetup = (step: SetupStep | null) => {
+    setSetupOverride(step);
+    setCheckedPrices(false);
+    if (step) pendingFocus.current = 'section-' + step;
+  };
+  const resumeSetup = () =>
+    setSetup(
+      resolveSetupStep(rememberedSetup(), canPrices, 'draft') ?? 'basics',
+    );
   const labels = {
     story: t('tripStory'),
     basics: t('basics'),
@@ -362,6 +430,7 @@ export function TripEditor({ id }: { id: string }) {
     ],
     labels,
     success: t('tripSaved'),
+    allowMissingDraftTranslations: realDraft,
     afterSave: () =>
       Promise.all([
         query.refetch(),
@@ -394,7 +463,13 @@ export function TripEditor({ id }: { id: string }) {
             ? t('pricesNeedMain')
             : v.rows.some(
                   (r) =>
-                    !r.onRequest && !(Number(r.amount) >= 0 && r.amount !== ''),
+                    !r.onRequest &&
+                    !(r.unit === 'child' && r.amount === '') &&
+                    !(
+                      r.amount !== '' &&
+                      Number(r.amount) >= 0 &&
+                      Number(r.amount) <= 99999999
+                    ),
                 )
               ? t('pricesInvalidAmount')
               : null,
@@ -479,7 +554,10 @@ export function TripEditor({ id }: { id: string }) {
           rows: v.rows.map((r) => ({
             ...(r.id ? { id: r.id } : {}),
             label: locOut(r.label),
-            amountEur: r.onRequest ? null : Number(amountString(r.amount)),
+            amountEur:
+              r.onRequest || r.amount === ''
+                ? null
+                : Number(amountString(r.amount)),
             unit: r.unit,
             minQty: num(r.minQty),
             maxQty: num(r.maxQty),
@@ -560,10 +638,74 @@ export function TripEditor({ id }: { id: string }) {
         }),
     },
   });
-  if (query.isError)
+  const chooseTask = (task: TripTask | null, section?: string) => {
+    const group = tripTasks.find((candidate) => candidate.id === task);
+    setActiveTask(task);
+    if (group)
+      pendingFocus.current =
+        'section-' +
+        (section ??
+          (task === 'prices' && !canPrices ? 'format' : group.sections[0]));
+    else pendingFocus.current = 'trip-task-navigation';
+  };
+  const loaded = Boolean(editor.values);
+  useEffect(() => {
+    if (!loaded || setup) return;
+    const openHash = () => {
+      const hash = window.location.hash;
+      const task = editorTaskForHash(hash);
+      if (!task) return;
+      chooseTask(
+        task,
+        hash === '#section-details' ? 'basics' : hash.slice('#section-'.length),
+      );
+    };
+    openHash();
+    window.addEventListener('hashchange', openHash);
+    return () => window.removeEventListener('hashchange', openHash);
+  }, [id, loaded, setup, canPrices]);
+  useEffect(() => {
+    if (!loaded || !pendingFocus.current) return;
+    const target = document.getElementById(pendingFocus.current);
+    if (!target) return;
+    pendingFocus.current = null;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'start' });
+  }, [loaded, setup, activeTask]);
+  useEffect(() => {
+    const failed = Object.keys(editor.errors)[0];
+    if (!failed) return;
+    if (setup) {
+      if (
+        setupSections[setup].includes(failed) ||
+        (setup === 'review' && failed === 'basics')
+      )
+        return;
+      const failedStep = setupSteps.find((step) =>
+        setupSections[step].includes(failed),
+      );
+      if (failedStep) {
+        setSetup(failedStep);
+        pendingFocus.current = 'section-' + failed;
+      }
+      return;
+    }
+    const task = editorTaskForHash('#section-' + failed);
+    if (task && task !== activeTask && activeTask !== 'translations')
+      chooseTask(task, failed);
+  }, [editor.errors, setup, activeTask]);
+  if (query.isError || translations.isError || homepage.isError)
     return (
       <div className="page">
-        <LoadError retry={() => void query.refetch()} />
+        <LoadError
+          retry={() =>
+            void Promise.all([
+              query.refetch(),
+              translations.refetch(),
+              homepage.refetch(),
+            ])
+          }
+        />
       </div>
     );
   const v = editor.values,
@@ -577,9 +719,48 @@ export function TripEditor({ id }: { id: string }) {
               : v.basics.title.raw[code] || v.basics.title.fb[code]),
         )
       : [];
+  const publish = async () => {
+    if (!canPublish || !online || publishInFlight.current) return;
+    publishInFlight.current = true;
+    setPublishing(true);
+    try {
+      if (editor.dirty.length && !(await editor.save())) return;
+      setPublishError(null);
+      await actions.publish(id);
+      if (setup) setSetup(null);
+    } catch (error) {
+      setPublishError(error);
+      throw error;
+    } finally {
+      publishInFlight.current = false;
+      setPublishing(false);
+    }
+  };
+  const activeIndex = setup ? setupSteps.indexOf(setup) : -1;
+  const previousStep =
+    activeIndex > 0 ? setupSteps[activeIndex - 1] : undefined;
+  const nextStep = activeIndex >= 0 ? setupSteps[activeIndex + 1] : undefined;
+  const draftSave = async () => {
+    if (editor.dirty.length && !(await editor.save())) return false;
+    return true;
+  };
   const normalCollections = (collections.data ?? []).filter(
     (c) => c.kind === 'normal',
   );
+  const selectedCategory = normalCollections.find(
+    (row) => row.id === v?.basics.collectionId,
+  );
+  const setupProblems = v
+    ? tripSetupProblems({
+        title: v.basics.title.raw.en,
+        category: collections.data
+          ? (selectedCategory?.id ?? null)
+          : v.basics.collectionId,
+        cover: v.media.cover,
+        prices: v.prices.rows,
+      })
+    : [];
+  const missingMainPrice = setupProblems.some(({ step }) => step === 'prices');
   const sections = v
     ? [
         {
@@ -592,6 +773,7 @@ export function TripEditor({ id }: { id: string }) {
               collections={normalCollections}
               originalSlug={String(trip.slug ?? '')}
               showErrors={editor.showErrors}
+              showSlug={false}
             />
           ),
         },
@@ -603,7 +785,6 @@ export function TripEditor({ id }: { id: string }) {
               v={v.format}
               set={(next) => editor.set('format', next)}
               canPrices={canPrices}
-              published={status === 'published'}
               loadedShowOnHome={!!editor.base?.format.showOnHome}
             />
           ),
@@ -624,11 +805,18 @@ export function TripEditor({ id }: { id: string }) {
           label: labels.prices,
           hidden: !canPrices,
           content: (
-            <PricesSection
-              v={v.prices}
-              set={(next) => editor.set('prices', next)}
-              onRequestTrip={v.schedule.onRequest}
-            />
+            <>
+              {setup === 'prices' && checkedPrices && missingMainPrice && (
+                <p role="alert" className="section-error">
+                  {t('pricesNeedMain')}
+                </p>
+              )}
+              <PricesSection
+                v={v.prices}
+                set={(next) => editor.set('prices', next)}
+                onRequestTrip={v.schedule.onRequest}
+              />
+            </>
           ),
         },
         {
@@ -688,6 +876,76 @@ export function TripEditor({ id }: { id: string }) {
           ),
         },
         {
+          id: 'settings',
+          label: t('tripTaskAdvanced'),
+          content: (
+            <>
+              <TripAddressField
+                v={v.basics}
+                set={(next) => editor.set('basics', next)}
+                originalSlug={String(trip.slug ?? '')}
+              />
+              <TripListingFields
+                v={v.format}
+                set={(next) => editor.set('format', next)}
+                published={status === 'published'}
+              />
+            </>
+          ),
+        },
+        {
+          id: 'translations',
+          label: t('translations'),
+          content: (
+            <>
+              <p className="muted section-desc">{t('tripTranslationHelp')}</p>
+              <TripCopyFields
+                v={v.basics}
+                set={(next) => editor.set('basics', next)}
+                showErrors={editor.showErrors}
+              />
+              {editor.errors.basics && (
+                <p className="section-error" role="alert">
+                  {editor.errors.basics}
+                </p>
+              )}
+              <div className="trip-related-tasks">
+                {tripTasks
+                  .filter(
+                    (task) => task.id !== 'translations' && task.id !== 'media',
+                  )
+                  .map((task) => (
+                    <button
+                      key={task.id}
+                      type="button"
+                      className="btn"
+                      onClick={() => {
+                        if (setup) setSetup(null);
+                        chooseTask(task.id);
+                      }}
+                    >
+                      {t(task.label)}
+                    </button>
+                  ))}
+              </div>
+            </>
+          ),
+        },
+        {
+          id: 'review',
+          label: t('tripWizardReview'),
+          content: (
+            <TripSetupReview
+              values={v}
+              canPrices={canPrices}
+              canPublish={canPublish}
+              category={content(selectedCategory?.name, locale)}
+              problems={setupProblems}
+              onFix={setSetup}
+            />
+          ),
+        },
+        {
           id: 'history',
           label: t('history'),
           content: (
@@ -717,6 +975,24 @@ export function TripEditor({ id }: { id: string }) {
     items: 'included',
     media: 'media',
   };
+  const taskCards = tripTasks.map((task) => ({
+    ...task,
+    label: t(task.label),
+    description: t('tripTaskHint_' + task.id),
+  }));
+  const stepCards = setupSteps.map((step) => ({
+    id: step,
+    label: t(
+      {
+        basics: 'tripWizardBasics',
+        prices: 'prices',
+        schedule: 'tripWizardSchedule',
+        media: 'tripWizardMedia',
+        review: 'tripWizardReview',
+      }[step],
+    ),
+    sections: setupSections[step],
+  }));
   const draftNames = new Intl.ListFormat(locale, {
     type: 'conjunction',
   }).format([
@@ -752,6 +1028,93 @@ export function TripEditor({ id }: { id: string }) {
       loading={!v}
       editor={editor as never}
       sections={sections}
+      thumbnail={
+        <MediaThumb
+          media={v?.media.cover ? mediaMap.get(v.media.cover) : undefined}
+          size={56}
+        />
+      }
+      workflow={
+        setup
+          ? { tasks: stepCards, active: setup, wizard: true, choose: () => {} }
+          : {
+              tasks: taskCards,
+              active: activeTask,
+              choose: (task) => chooseTask(task as TripTask | null),
+            }
+      }
+      saveActions={
+        setup && v ? (
+          <>
+            {previousStep && (
+              <button
+                type="button"
+                className="btn"
+                disabled={editor.saving || publishing}
+                onClick={() => setSetup(previousStep)}
+              >
+                {t('previous')}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn"
+              data-guide="wizard-save-draft"
+              disabled={!online || editor.saving || publishing}
+              onClick={async () => {
+                const wasDirty = editor.dirty.length > 0;
+                if ((await draftSave()) && !wasDirty)
+                  notify(t('tripWizardDraftSaved'));
+              }}
+            >
+              {t('saveDraft')}
+            </button>
+            {nextStep && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={!online || editor.saving || publishing}
+                data-guide="wizard-next"
+                onClick={async () => {
+                  if (setup === 'prices' && missingMainPrice) {
+                    setCheckedPrices(true);
+                    document.getElementById('section-prices')?.focus();
+                    return;
+                  }
+                  if (await draftSave()) setSetup(nextStep);
+                }}
+              >
+                {editor.saving && <span className="spinner" aria-hidden />}
+                {t('next')}
+              </button>
+            )}
+            {setup === 'review' && canPublish && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={
+                  !online ||
+                  editor.saving ||
+                  publishing ||
+                  setupProblems.length > 0
+                }
+                data-guide="wizard-publish"
+                onClick={async () => {
+                  const ok = await confirm({
+                    title: t('publishTitle', { name }),
+                    body: t('publishBody'),
+                    confirmLabel: t('publish'),
+                  });
+                  if (ok) await publish().catch(report);
+                }}
+              >
+                {publishing && <span className="spinner" aria-hidden />}
+                {t('publish')}
+              </button>
+            )}
+          </>
+        ) : undefined
+      }
       onMarkReviewed={(code: Locale) =>
         v && editor.replaceAll(markReviewed(v, code))
       }
@@ -766,6 +1129,12 @@ export function TripEditor({ id }: { id: string }) {
               uses={mediaUses}
               scenes={storyScenes}
               onDismiss={() => setPublishError(null)}
+              {...(setup && {
+                onOpenStory: () => {
+                  setSetup('schedule');
+                  pendingFocus.current = 'section-story';
+                },
+              })}
             />
           )}
           {drafts.length > 0 && (
@@ -781,63 +1150,85 @@ export function TripEditor({ id }: { id: string }) {
         </>
       }
       actions={
-        <button
-          type="button"
-          className="btn"
-          onClick={() => void preview('t', String(trip.slug))}
-        >
-          {t('preview')}
-        </button>
+        <>
+          {v && (
+            <button
+              type="button"
+              className="btn"
+              data-guide="trip-editor-preview"
+              onClick={() => void preview('t', String(trip.slug))}
+            >
+              {t('preview')}
+            </button>
+          )}
+          {v && realDraft && !setup && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              data-guide="trip-setup-resume"
+              onClick={resumeSetup}
+            >
+              {t('tripWizardResume')}
+            </button>
+          )}
+          {setup && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setSetup(null)}
+            >
+              {t('tripAllTasks')}
+            </button>
+          )}
+        </>
       }
       status={
-        <StatusMenu
-          status={status}
-          hasDrafts={drafts.length > 0}
-          name={name}
-          canPublish={can(role, 'publish')}
-          missingLocales={missing.map((code) => languageName(code, locale))}
-          onPublish={async () => {
-            if (editor.dirty.length && !(await editor.save())) return;
-            setPublishError(null);
-            try {
-              await actions.publish(id);
-            } catch (error) {
-              // Keep the reason on screen; a toast alone vanishes too fast.
-              setPublishError(error);
-              throw error;
+        setup ? (
+          <StatusBadge status={status} />
+        ) : (
+          <StatusMenu
+            status={status}
+            hasDrafts={drafts.length > 0}
+            name={name}
+            canPublish={can(role, 'publish')}
+            missingLocales={missing.map((code) => languageName(code, locale))}
+            onPublish={publish}
+            onUnpublish={() => actions.unpublish(id)}
+            onArchive={
+              can(role, 'publish')
+                ? () => actions.archive(id, () => void navigate('/trips'))
+                : undefined
             }
-          }}
-          onUnpublish={() => actions.unpublish(id)}
-          onArchive={
-            can(role, 'publish')
-              ? () => actions.archive(id, () => void navigate('/trips'))
-              : undefined
-          }
-          onUnarchive={
-            can(role, 'publish') ? () => actions.unarchive(id) : undefined
-          }
-        />
+            onUnarchive={
+              can(role, 'publish') ? () => actions.unarchive(id) : undefined
+            }
+          />
+        )
       }
-      menu={[
-        { label: t('duplicate'), onSelect: () => void actions.duplicate(id) },
-        {
-          label: t('viewHistory'),
-          onSelect: () =>
-            document
-              .getElementById('section-history')
-              ?.scrollIntoView({ behavior: 'smooth' }),
-        },
-        {
-          label: t('copyPageAddress'),
-          onSelect: () =>
-            void navigator.clipboard?.writeText(
-              '/' + locale + '/t/' + String(trip.slug),
-            ),
-        },
-        ...(can(role, 'publish')
-          ? actions.archiveMenu(id, name, status === 'archived')
-          : []),
-      ]}
+      menu={
+        setup
+          ? []
+          : [
+              {
+                label: t('duplicate'),
+                onSelect: () => void actions.duplicate(id),
+              },
+              {
+                label: t('viewHistory'),
+                onSelect: () => chooseTask('advanced', 'history'),
+              },
+              {
+                label: t('copyPageAddress'),
+                onSelect: () =>
+                  void navigator.clipboard?.writeText(
+                    '/' + locale + '/t/' + String(trip.slug),
+                  ),
+              },
+              ...(can(role, 'publish')
+                ? actions.archiveMenu(id, name, status === 'archived')
+                : []),
+            ]
+      }
     />
   );
 }
@@ -850,6 +1241,7 @@ export function BasicsSection({
   collections,
   originalSlug,
   showErrors,
+  showSlug = true,
   slugPrefix = '…/en/t/',
 }: {
   v: TripState['basics'];
@@ -857,9 +1249,53 @@ export function BasicsSection({
   collections?: Row[];
   originalSlug: string;
   showErrors: boolean;
+  showSlug?: boolean;
   slugPrefix?: string;
 }) {
   const { t, locale } = useAdmin();
+  return (
+    <>
+      <TripCopyFields v={v} set={set} showErrors={showErrors} />
+      {collections && (
+        <FormField label={t('collection')}>
+          {(p) => (
+            <select
+              {...p}
+              data-guide="trip-category"
+              value={v.collectionId}
+              onChange={(e) => set({ ...v, collectionId: e.target.value })}
+            >
+              {collections.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {content(c.name, locale)}
+                </option>
+              ))}
+            </select>
+          )}
+        </FormField>
+      )}
+      {showSlug && (
+        <TripAddressField
+          v={v}
+          set={set}
+          originalSlug={originalSlug}
+          slugPrefix={slugPrefix}
+        />
+      )}
+    </>
+  );
+}
+
+function TripCopyFields({
+  v,
+  set,
+  showErrors,
+}: {
+  v: TripState['basics'];
+  set: (v: TripState['basics']) => void;
+  showErrors: boolean;
+}) {
+  const { t } = useAdmin();
   return (
     <>
       <I18nField
@@ -876,58 +1312,57 @@ export function BasicsSection({
         multiline
         showErrors={showErrors}
       />
-      <I18nField
-        label={t('description')}
-        value={v.description}
-        onChange={(description) => set({ ...v, description })}
-        multiline
-        showErrors={showErrors}
-      />
-      {collections && (
-        <FormField label={t('collection')}>
-          {(p) => (
-            <select
-              {...p}
-              value={v.collectionId}
-              onChange={(e) => set({ ...v, collectionId: e.target.value })}
-            >
-              {collections.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {content(c.name, locale)}
-                </option>
-              ))}
-            </select>
-          )}
-        </FormField>
-      )}
-      <FormField
-        label={t('pageAddress')}
-        hint={v.slug !== originalSlug ? undefined : t('slugHint')}
-        error={v.slug !== originalSlug ? t('slugWarning') : undefined}
-      >
-        {(p) => (
-          <div className="prefixed">
-            <span className="prefix" aria-hidden>
-              {slugPrefix}
-            </span>
-            <input
-              {...p}
-              value={v.slug}
-              spellCheck={false}
-              maxLength={120}
-              onChange={(e) =>
-                set({
-                  ...v,
-                  slug: e.target.value
-                    .toLowerCase()
-                    .replace(/[^a-z0-9-]/g, '-'),
-                })
-              }
-            />
-          </div>
-        )}
-      </FormField>
+      <div data-guide="trip-description">
+        <I18nField
+          label={t('description')}
+          value={v.description}
+          onChange={(description) => set({ ...v, description })}
+          multiline
+          showErrors={showErrors}
+        />
+      </div>
     </>
+  );
+}
+
+function TripAddressField({
+  v,
+  set,
+  originalSlug,
+  slugPrefix = '…/en/t/',
+}: {
+  v: TripState['basics'];
+  set: (v: TripState['basics']) => void;
+  originalSlug: string;
+  slugPrefix?: string;
+}) {
+  const { t } = useAdmin();
+  return (
+    <FormField
+      label={t('pageAddress')}
+      hint={v.slug !== originalSlug ? undefined : t('slugHint')}
+      error={v.slug !== originalSlug ? t('slugWarning') : undefined}
+    >
+      {(p) => (
+        <div className="prefixed">
+          <span className="prefix" aria-hidden>
+            {slugPrefix}
+          </span>
+          <input
+            {...p}
+            value={v.slug}
+            spellCheck={false}
+            maxLength={120}
+            onChange={(e) =>
+              set({
+                ...v,
+                slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
+              })
+            }
+          />
+        </div>
+      )}
+    </FormField>
   );
 }
 
@@ -935,13 +1370,11 @@ function FormatSection({
   v,
   set,
   canPrices,
-  published,
   loadedShowOnHome,
 }: {
   v: TripState['format'];
   set: (v: TripState['format']) => void;
   canPrices: boolean;
-  published: boolean;
   loadedShowOnHome: boolean;
 }) {
   const { t } = useAdmin();
@@ -967,38 +1400,74 @@ function FormatSection({
         />
       </FieldGroup>
       {v.format === 'both' && (
-        <FieldGroup legend={t('privatePrice')}>
-          <Segmented
-            label={t('privatePrice')}
-            value={v.privateMode}
-            onChange={(privateMode) => set({ ...v, privateMode })}
-            disabled={!canPrices}
-            options={[
-              { value: 'request', label: t('privateOnRequestOpt') },
-              { value: 'supplement', label: t('privateSupplementOpt') },
-            ]}
-          />
-          {v.privateMode === 'supplement' && (
-            <FormField
-              label={t('privateSupplement')}
-              hint={t('privateSupplementHint')}
-            >
-              {(p) => (
-                <input
-                  {...p}
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  max={999}
-                  disabled={!canPrices}
-                  value={v.surcharge}
-                  onChange={(e) => set({ ...v, surcharge: e.target.value })}
-                />
-              )}
-            </FormField>
-          )}
-        </FieldGroup>
+        <div data-guide="trip-private-price">
+          <FieldGroup legend={t('privatePrice')}>
+            <Segmented
+              label={t('privatePrice')}
+              value={v.privateMode}
+              onChange={(privateMode) => set({ ...v, privateMode })}
+              disabled={!canPrices}
+              options={[
+                { value: 'request', label: t('privateOnRequestOpt') },
+                { value: 'supplement', label: t('privateSupplementOpt') },
+              ]}
+            />
+            {v.privateMode === 'supplement' && (
+              <FormField
+                label={t('privateSupplement')}
+                hint={t('privateSupplementHint')}
+              >
+                {(p) => (
+                  <input
+                    {...p}
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    max={999}
+                    disabled={!canPrices}
+                    value={v.surcharge}
+                    onChange={(e) => set({ ...v, surcharge: e.target.value })}
+                  />
+                )}
+              </FormField>
+            )}
+          </FieldGroup>
+        </div>
       )}
+      <Toggle
+        checked={v.familyFriendly}
+        onChange={(familyFriendly) => set({ ...v, familyFriendly })}
+        label={t('familyFriendly')}
+      />
+      <FormField label={t('minAge')} hint={t('optional')}>
+        {(p) => (
+          <input
+            {...p}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={100}
+            value={v.minAge}
+            onChange={(e) => set({ ...v, minAge: e.target.value })}
+          />
+        )}
+      </FormField>
+    </>
+  );
+}
+
+function TripListingFields({
+  v,
+  set,
+  published,
+}: {
+  v: TripState['format'];
+  set: (v: TripState['format']) => void;
+  published: boolean;
+}) {
+  const { t } = useAdmin();
+  return (
+    <>
       {v.format !== 'group' && (
         <Toggle
           checked={v.showOnHome}
@@ -1008,39 +1477,19 @@ function FormatSection({
           disabled={!published && !v.showOnHome}
         />
       )}
-      <Toggle
-        checked={v.familyFriendly}
-        onChange={(familyFriendly) => set({ ...v, familyFriendly })}
-        label={t('familyFriendly')}
-      />
-      <div className="field-row-2">
-        <FormField label={t('minAge')} hint={t('optional')}>
-          {(p) => (
-            <input
-              {...p}
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={100}
-              value={v.minAge}
-              onChange={(e) => set({ ...v, minAge: e.target.value })}
-            />
-          )}
-        </FormField>
-        <FormField label={t('featuredOrder')} hint={t('featuredOrderHint')}>
-          {(p) => (
-            <input
-              {...p}
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={99}
-              value={v.featuredOrder}
-              onChange={(e) => set({ ...v, featuredOrder: e.target.value })}
-            />
-          )}
-        </FormField>
-      </div>
+      <FormField label={t('featuredOrder')} hint={t('featuredOrderHint')}>
+        {(p) => (
+          <input
+            {...p}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={99}
+            value={v.featuredOrder}
+            onChange={(e) => set({ ...v, featuredOrder: e.target.value })}
+          />
+        )}
+      </FormField>
     </>
   );
 }
@@ -1069,7 +1518,7 @@ function ScheduleSection({
         legend={t('runsOn')}
         hint={v.onRequest ? t('onRequestDaysHint') : t('runsOnHint')}
       >
-        <div className="chip-row">
+        <div className="chip-row" data-guide="trip-operating-days">
           {Array.from({ length: 7 }, (_, day) => (
             <button
               key={day}
@@ -1098,6 +1547,7 @@ function ScheduleSection({
             type="button"
             className="chip-toggle"
             aria-pressed={v.onRequest}
+            data-guide="trip-availability"
             onClick={() => set({ ...v, onRequest: !v.onRequest })}
           >
             {t('onRequest')}
@@ -1127,6 +1577,7 @@ function ScheduleSection({
             <input
               {...p}
               value={v.departure}
+              data-guide="trip-departure"
               maxLength={100}
               placeholder="07:30"
               onChange={(e) => set({ ...v, departure: e.target.value })}
@@ -1145,7 +1596,7 @@ function ScheduleSection({
           )}
         </FormField>
       </div>
-      <div className="field-row-3">
+      <div className="field-row-3" data-guide="trip-duration">
         <FormField label={t('numberOfDays')}>
           {(p) => (
             <input
@@ -1263,8 +1714,45 @@ export function PricesSection({
   const { t, locale } = useAdmin(),
     priceText = usePriceText(),
     primary = v.rows.find((r) => r.isPrimary);
-  const update = (index: number, patch: Partial<PriceRow>) =>
-    set({ rows: v.rows.map((r, i) => (i === index ? { ...r, ...patch } : r)) });
+  const defaultChild = v.rows.find(isDefaultChildPrice);
+  const otherRates = v.rows.filter((r) => r !== defaultChild);
+  const setOtherRates = (rates: PriceRow[]) =>
+    set({ rows: defaultChild ? [...rates, defaultChild] : rates });
+  const update = (key: string, patch: Partial<PriceRow>) =>
+    set({ rows: v.rows.map((r) => (r.key === key ? { ...r, ...patch } : r)) });
+  const newRow = (unit: 'person' | 'child', amount = ''): PriceRow => ({
+    key: newKey(),
+    label: loc(null),
+    amount,
+    onRequest: false,
+    unit,
+    minQty: '',
+    maxQty: '',
+    validFrom: '',
+    validTo: '',
+    isPrimary: unit === 'person' && !primary,
+  });
+  const childAmountField = (
+    amount: string,
+    change: (value: string) => void,
+  ) => (
+    <FormField label={t('childPriceEur')} hint={t('childPriceHint')}>
+      {(p) => (
+        <input
+          {...p}
+          type="number"
+          inputMode="decimal"
+          min={0}
+          max={99999999}
+          step="0.01"
+          value={amount === 'NaN' ? '' : amount}
+          onChange={(e) =>
+            change(e.target.validity.badInput ? 'NaN' : e.target.value)
+          }
+        />
+      )}
+    </FormField>
+  );
   return (
     <>
       <p className="preview-line">
@@ -1285,96 +1773,119 @@ export function PricesSection({
             : t('onRequest')}
         </strong>
       </p>
+      {childAmountField(defaultChild?.amount ?? '', (amount) =>
+        defaultChild
+          ? update(defaultChild.key, { amount, onRequest: false })
+          : set({ rows: [...v.rows, newRow('child', amount)] }),
+      )}
       <SortableList
-        items={v.rows}
+        items={otherRates}
         getKey={(r) => r.key}
         itemName={(r, i) =>
           content(r.label.raw, locale) || t('priceRowN', { n: i + 1 })
         }
-        onChange={(next) => set({ rows: next })}
+        onChange={setOtherRates}
         onRemove={(index) => {
-          const next = v.rows.filter((_, i) => i !== index);
-          if (v.rows[index]?.isPrimary && next[0])
-            next[0] = { ...next[0], isPrimary: true };
-          set({ rows: next });
+          const next = otherRates.filter((_, i) => i !== index);
+          const firstAdult = next.findIndex((r) => r.unit !== 'child');
+          if (otherRates[index]?.isPrimary && firstAdult !== -1)
+            next[firstAdult] = { ...next[firstAdult]!, isPrimary: true };
+          setOtherRates(next);
         }}
-        render={(r, index) => (
+        render={(r) => (
           <div className="price-row">
             <div className="price-main">
-              <label className="radio-main">
-                <input
-                  type="radio"
-                  name="main-price"
-                  checked={r.isPrimary}
-                  onChange={() =>
-                    set({
-                      rows: v.rows.map((x, i) => ({
-                        ...x,
-                        isPrimary: i === index,
-                      })),
-                    })
+              {r.unit !== 'child' && (
+                <label className="radio-main">
+                  <input
+                    type="radio"
+                    name="main-price"
+                    checked={r.isPrimary}
+                    onChange={() =>
+                      set({
+                        rows: v.rows.map((x) => ({
+                          ...x,
+                          isPrimary: x.key === r.key,
+                        })),
+                      })
+                    }
+                  />
+                  <span>{t('mainPriceShort')}</span>
+                </label>
+              )}
+              {r.unit === 'child' ? (
+                childAmountField(r.amount, (amount) =>
+                  update(r.key, { amount, onRequest: false }),
+                )
+              ) : (
+                <FormField label={t('amountEur')} className="price-amount">
+                  {(p) =>
+                    r.onRequest ? (
+                      <span className="pill-onrequest" id={p.id}>
+                        {t('onRequest')}
+                      </span>
+                    ) : (
+                      <input
+                        {...p}
+                        type="number"
+                        inputMode="decimal"
+                        min={0}
+                        step="0.01"
+                        value={r.amount}
+                        onChange={(e) =>
+                          update(r.key, { amount: e.target.value })
+                        }
+                        onBlur={() =>
+                          r.amount !== '' &&
+                          update(r.key, {
+                            amount: String(Number(amountString(r.amount))),
+                          })
+                        }
+                      />
+                    )
                   }
-                />
-                <span>{t('mainPriceShort')}</span>
-              </label>
-              <FormField label={t('amountEur')} className="price-amount">
-                {(p) =>
-                  r.onRequest ? (
-                    <span className="pill-onrequest" id={p.id}>
-                      {t('onRequest')}
-                    </span>
-                  ) : (
-                    <input
-                      {...p}
-                      type="number"
-                      inputMode="decimal"
-                      min={0}
-                      step="0.01"
-                      value={r.amount}
-                      onChange={(e) =>
-                        update(index, { amount: e.target.value })
-                      }
-                      onBlur={() =>
-                        r.amount !== '' &&
-                        update(index, {
-                          amount: String(Number(amountString(r.amount))),
-                        })
-                      }
-                    />
-                  )
-                }
-              </FormField>
+                </FormField>
+              )}
               <FormField label={t('per')}>
                 {(p) => (
                   <select
                     {...p}
                     value={r.unit}
-                    onChange={(e) => update(index, { unit: e.target.value })}
+                    onChange={(e) =>
+                      update(r.key, {
+                        unit: e.target.value,
+                        onRequest: e.target.value !== 'child' && r.onRequest,
+                      })
+                    }
                   >
-                    {priceUnits.map((unit) => (
-                      <option key={unit} value={unit}>
-                        {t('unitName_' + unit)}
-                      </option>
-                    ))}
+                    {priceUnits
+                      .filter((unit) => !r.isPrimary || unit !== 'child')
+                      .map((unit) => (
+                        <option key={unit} value={unit}>
+                          {t('unitName_' + unit)}
+                        </option>
+                      ))}
                   </select>
                 )}
               </FormField>
-              <Toggle
-                checked={r.onRequest}
-                onChange={(onRequest) =>
-                  update(index, {
-                    onRequest,
-                    ...(onRequest ? { amount: '' } : {}),
-                  })
-                }
-                label={t('onRequest')}
-              />
+              {r.unit !== 'child' && (
+                <Toggle
+                  checked={r.onRequest}
+                  onChange={(onRequest) =>
+                    update(r.key, {
+                      onRequest,
+                      ...(onRequest ? { amount: '' } : {}),
+                    })
+                  }
+                  label={t('onRequest')}
+                />
+              )}
             </div>
             <I18nField
               label={t('priceLabel')}
               placeholder={t('priceLabelPlaceholder')}
               value={r.label}
-              onChange={(label) => update(index, { label })}
+              onChange={(label) => update(r.key, { label })}
             />
             <details className="advanced">
               <summary>{t('capacitySeasonal')}</summary>
@@ -1388,7 +1899,7 @@ export function PricesSection({
                       max={100}
                       value={r.minQty}
                       onChange={(e) =>
-                        update(index, { minQty: e.target.value })
+                        update(r.key, { minQty: e.target.value })
                       }
                     />
                   )}
@@ -1402,7 +1913,7 @@ export function PricesSection({
                       max={100}
                       value={r.maxQty}
                       onChange={(e) =>
-                        update(index, { maxQty: e.target.value })
+                        update(r.key, { maxQty: e.target.value })
                       }
                     />
                   )}
@@ -1414,7 +1925,7 @@ export function PricesSection({
                       type="date"
                       value={r.validFrom}
                       onChange={(e) =>
-                        update(index, { validFrom: e.target.value })
+                        update(r.key, { validFrom: e.target.value })
                       }
                     />
                   )}
@@ -1426,7 +1937,7 @@ export function PricesSection({
                       type="date"
                       value={r.validTo}
                       onChange={(e) =>
-                        update(index, { validTo: e.target.value })
+                        update(r.key, { validTo: e.target.value })
                       }
                     />
                   )}
@@ -1444,21 +1955,7 @@ export function PricesSection({
         className="btn"
         onClick={() =>
           set({
-            rows: [
-              ...v.rows,
-              {
-                key: newKey(),
-                label: loc(null),
-                amount: '',
-                onRequest: false,
-                unit: 'person',
-                minQty: '',
-                maxQty: '',
-                validFrom: '',
-                validTo: '',
-                isPrimary: !v.rows.length,
-              },
-            ],
+            rows: [...v.rows, newRow('person')],
           })
         }
       >
@@ -1652,25 +2149,30 @@ export function TripMediaSection({
 }) {
   const { t, locale } = useAdmin(),
     media = useMediaMap(),
-    [picking, setPicking] = useState(false);
+    [picking, setPicking] = useState<'image' | 'video' | null>(null);
   return (
     <>
-      <MediaSlot
-        label={t('coverImage')}
-        kind="image"
-        mediaId={v.cover}
-        hint={t('coverHint')}
-        onChange={(cover) =>
-          set({ ...v, cover, gallery: v.gallery.filter((g) => g !== cover) })
-        }
-      />
-      <div className="field">
+      <div data-guide="trip-cover">
+        <MediaSlot
+          label={t('coverImage')}
+          pickerGuide="trip-cover-pick"
+          kind="image"
+          mediaId={v.cover}
+          hint={t('coverHint')}
+          onChange={(cover) =>
+            set({ ...v, cover, gallery: v.gallery.filter((g) => g !== cover) })
+          }
+        />
+      </div>
+      <div className="field" data-guide="trip-gallery">
         <div className="field-label">
           <span className="label-text">{t('gallery')}</span>
         </div>
         {!v.gallery.length && <p className="muted">{t('galleryEmpty')}</p>}
         <SortableList
           items={v.gallery}
+          menuGuide="trip-gallery-menu"
+          removeGuide="trip-gallery-remove"
           getKey={(mid) => mid}
           itemName={(mid) =>
             content(media.get(mid)?.alt, locale) || t('untitledMedia')
@@ -1702,16 +2204,21 @@ export function TripMediaSection({
             </div>
           )}
         />
-        <button type="button" className="btn" onClick={() => setPicking(true)}>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setPicking('image')}
+          data-guide="trip-gallery-add"
+        >
           <Plus size={18} aria-hidden />
           {t('addToGallery')}
         </button>
       </div>
-      {v.videos.length > 0 && (
-        <div className="field">
-          <div className="field-label">
-            <span className="label-text">{t('videos')}</span>
-          </div>
+      <div className="field" data-guide="trip-video">
+        <div className="field-label">
+          <span className="label-text">{t('videos')}</span>
+        </div>
+        {v.videos.length > 0 && (
           <ul className="inline-media">
             {v.videos.map((mid) => (
               <li key={mid}>
@@ -1734,18 +2241,29 @@ export function TripMediaSection({
               </li>
             ))}
           </ul>
-        </div>
-      )}
+        )}
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setPicking('video')}
+          data-guide="trip-video-add"
+        >
+          <Plus size={18} aria-hidden />
+          {t('chooseVideo')}
+        </button>
+      </div>
       {picking && (
         <MediaPicker
-          kind="image"
+          kind={picking}
           multiple
-          title={t('addToGallery')}
-          selected={v.gallery}
-          onClose={() => setPicking(false)}
+          title={t(picking === 'image' ? 'addToGallery' : 'chooseVideo')}
+          selected={picking === 'image' ? v.gallery : v.videos}
+          onClose={() => setPicking(null)}
           onDone={(ids) => {
-            set({ ...v, gallery: ids.filter((id) => id !== v.cover) });
-            setPicking(false);
+            if (picking === 'image')
+              set({ ...v, gallery: ids.filter((id) => id !== v.cover) });
+            else set({ ...v, videos: ids });
+            setPicking(null);
           }}
         />
       )}

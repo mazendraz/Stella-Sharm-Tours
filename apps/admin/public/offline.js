@@ -6,6 +6,7 @@
     ?.split('=')[1];
   const locale = Object.hasOwn(messages, saved) ? saved : 'en';
   document.documentElement.lang = locale;
+  document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
   document.getElementById('notice').textContent = messages[locale].offline;
   for (const key of ['requests', 'trips', 'prices', 'media', 'more']) {
     const anchor = document.createElement('a');

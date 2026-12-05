@@ -405,6 +405,16 @@ export async function canPublishTrip(tx: Transaction, id: string) {
     .select()
     .from(s.tripPrices)
     .where(eq(s.tripPrices.tripId, id));
+  const firstPublication = trip.kind === 'trip' && trip.status !== 'published';
+  if (firstPublication) {
+    const primary = prices.filter((price) => price.isPrimary);
+    if (
+      !trip.collectionId ||
+      primary.length !== 1 ||
+      primary[0]?.unit === 'child'
+    )
+      fail(422, 'TRIP_NOT_PUBLISHABLE');
+  }
   await requireCoreCopy(tx, [
     {
       entity: 'trip',
@@ -447,6 +457,8 @@ export async function canPublishTrip(tx: Transaction, id: string) {
     .select()
     .from(s.tripMedia)
     .where(eq(s.tripMedia.tripId, id));
+  if (firstPublication && !ms.some((medium) => medium.role === 'cover'))
+    fail(422, 'MEDIA_REQUIRED');
   await usableMedia(
     tx,
     ms.map((m) => m.mediaId),
@@ -828,6 +840,72 @@ export function registerAdmin(
     counts.all = Object.values(counts).reduce((a, b) => a + b, 0);
     return c.json(counts);
   });
+  const requestTripItems = sql<
+    unknown[]
+  >`coalesce((select jsonb_agg(jsonb_build_object('title', t.title, 'dayIndex', i.day_index) order by i.day_index) from booking_request_items i join trips t on t.id=i.trip_id where i.request_id=booking_requests.id), '[]'::jsonb)`;
+  app.get('/v1/admin/requests/overview', auth.guard('requests'), async (c) => {
+    const cairoTime = sql`now() at time zone 'Africa/Cairo'`;
+    const today = sql`(${cairoTime})::date`;
+    const startOfWeek = sql`(date_trunc('week', ${cairoTime}) at time zone 'Africa/Cairo')`;
+    const [counts, confirmations, attention] = await Promise.all([
+      db
+        .select({
+          receivedThisWeek: sql<number>`count(*) filter (where ${s.bookingRequests.createdAt} >= ${startOfWeek} and ${s.bookingRequests.status} <> 'spam')::int`,
+          waiting: sql<number>`count(*) filter (where ${s.bookingRequests.status} = 'new')::int`,
+          upcoming: sql<number>`count(*) filter (
+            where ${s.bookingRequests.status} = 'confirmed' and exists (
+              select 1 from booking_request_items i
+              where i.request_id = ${s.bookingRequests.id}
+                and ${s.bookingRequests.startDate} + (coalesce(i.day_index, 1) - 1) >= ${today}
+            )
+          )::int`,
+        })
+        .from(s.bookingRequests)
+        .where(isNull(s.bookingRequests.anonymizedAt)),
+      db
+        .select({
+          confirmedThisWeek: sql<number>`count(distinct ${s.auditLog.entityId})::int`,
+        })
+        .from(s.auditLog)
+        .where(
+          and(
+            eq(s.auditLog.entity, 'request'),
+            eq(s.auditLog.action, 'update'),
+            sql`${s.auditLog.at} >= ${startOfWeek}`,
+            sql`${s.auditLog.after}->>'status' = 'confirmed' and ${s.auditLog.before}->>'status' is distinct from 'confirmed'`,
+          ),
+        ),
+      db
+        .select({
+          id: s.bookingRequests.id,
+          ref: s.bookingRequests.ref,
+          name: s.bookingRequests.name,
+          phone: s.bookingRequests.phone,
+          locale: s.bookingRequests.locale,
+          status: s.bookingRequests.status,
+          startDate: s.bookingRequests.startDate,
+          createdAt: s.bookingRequests.createdAt,
+          adults: s.bookingRequests.adults,
+          children: s.bookingRequests.children,
+          pickupArea: s.bookingRequests.pickupArea,
+          tripItems: requestTripItems,
+        })
+        .from(s.bookingRequests)
+        .where(
+          and(
+            eq(s.bookingRequests.status, 'new'),
+            isNull(s.bookingRequests.anonymizedAt),
+          ),
+        )
+        .orderBy(
+          desc(sql`${s.bookingRequests.startDate} < ${today}`),
+          s.bookingRequests.createdAt,
+          s.bookingRequests.id,
+        )
+        .limit(5),
+    ]);
+    return c.json({ ...counts[0]!, ...confirmations[0]!, attention });
+  });
   app.get('/v1/admin/requests', auth.guard('requests'), async (c) => {
     const p = paging(c);
     return c.json(
@@ -837,9 +915,7 @@ export function registerAdmin(
           tripTitles: sql<
             unknown[]
           >`coalesce((select jsonb_agg(t.title order by i.day_index) from booking_request_items i join trips t on t.id=i.trip_id where i.request_id=booking_requests.id), '[]'::jsonb)`,
-          tripItems: sql<
-            unknown[]
-          >`coalesce((select jsonb_agg(jsonb_build_object('title', t.title, 'dayIndex', i.day_index) order by i.day_index) from booking_request_items i join trips t on t.id=i.trip_id where i.request_id=booking_requests.id), '[]'::jsonb)`,
+          tripItems: requestTripItems,
         })
         .from(s.bookingRequests)
         .where(requestFilters(p))
@@ -973,6 +1049,10 @@ export function registerAdmin(
           status: 'draft',
         })
         .returning();
+      if (row!.kind === 'trip')
+        await tx
+          .insert(s.tripPrices)
+          .values({ tripId: row!.id, unit: 'child' });
       await recordChange(
         tx,
         c,
@@ -1909,12 +1989,40 @@ export function registerAdmin(
       [row] = await db.select().from(s.media).where(eq(s.media.id, id));
     if (!row) fail(404, 'NOT_FOUND');
     const trips = await db
-      .select({ id: s.trips.id, title: s.trips.title })
+      .select({
+        id: s.trips.id,
+        title: s.trips.title,
+        kind: s.trips.kind,
+        role: s.tripMedia.role,
+      })
       .from(s.tripMedia)
       .innerJoin(s.trips, eq(s.tripMedia.tripId, s.trips.id))
       .where(eq(s.tripMedia.mediaId, id));
+    const storyUsesMedia = sql<boolean>`${s.trips.story}->'scenes' @> jsonb_build_array(jsonb_build_object('mediaId', ${id}::text))`;
+    const stories = await db
+      .select({
+        id: s.trips.id,
+        title: s.trips.title,
+        kind: s.trips.kind,
+        isLive: sql<boolean>`${s.trips.status}='published' and ${storyUsesMedia}`,
+      })
+      .from(s.trips)
+      .where(
+        and(
+          isNull(s.trips.archivedAt),
+          or(
+            storyUsesMedia,
+            sql`exists(select 1 from content_drafts draft where draft.entity='trip' and draft.entity_id=${s.trips.id} and draft.section='story' and draft.data->'story'->'scenes' @> jsonb_build_array(jsonb_build_object('mediaId', ${id}::text)))`,
+          ),
+        ),
+      );
     const collections = await db
-      .select({ id: s.collections.id, name: s.collections.name })
+      .select({
+        id: s.collections.id,
+        name: s.collections.name,
+        isCover: sql<boolean>`${s.collections.coverMediaId} = ${id}`,
+        isVideo: sql<boolean>`${s.collections.heroVideoId} = ${id}`,
+      })
       .from(s.collections)
       .where(
         or(
@@ -1955,7 +2063,7 @@ export function registerAdmin(
       trimStart: row.trimStart,
       trimEnd: row.trimEnd,
       posterTime: row.posterTime,
-      where_used: { trips, collections, slides },
+      where_used: { trips, collections, slides, stories },
     });
   });
   app.patch('/v1/admin/media/:id', auth.guard('content'), async (c) => {

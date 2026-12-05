@@ -1,11 +1,11 @@
 'use client';
 import { useUrlState } from '../lib/url-state';
 import type { ReactNode } from 'react';
-import { useMemo, useState } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowDown, ArrowUp, Minus, Plus } from 'lucide-react';
 import { can } from '@stella/shared/admin';
 import { locales, type Locale } from '@stella/shared';
-import { useAdmin, useData } from '../lib/admin-context';
+import { ApiError, useAdmin, useData } from '../lib/admin-context';
 import { content, obj, rows, type Row } from '../lib/content';
 import { loc, locOut, markReviewed, type Loc } from '../lib/loc';
 import { useEditor } from '../lib/editor';
@@ -13,6 +13,7 @@ import { languageName, money } from '../lib/format';
 import { useMediaMap, usePreview, usePriceText } from '../lib/catalog';
 import { useTripActions, useDebouncedReorder } from '../lib/trip-actions';
 import { useGuard } from '../lib/guard';
+import { movePackageDay } from '../lib/package-itinerary';
 import { PageHeader } from '../components/ui/page-header';
 import { DataTable, SearchBox, type Column } from '../components/ui/data-table';
 import { FilterBar } from '../components/ui/filter-bar';
@@ -23,7 +24,7 @@ import {
 } from '../components/ui/status';
 import { EditorLayout } from '../components/ui/editor';
 import { FieldGroup, FormField, Segmented } from '../components/ui/field';
-import { SortableList } from '../components/ui/sortable';
+import { arrayMove, SortableList } from '../components/ui/sortable';
 import { Modal, useConfirm } from '../components/ui/dialog';
 import { MediaThumb } from '../components/ui/media-picker';
 import { Callout, EmptyState, LoadError } from '../components/ui/states';
@@ -37,6 +38,8 @@ import {
   type TripState,
 } from './trip-editor';
 import { keywordsFrom, keywordsOut } from '../components/search-keywords';
+import { AppLink } from '../components/ui/link';
+import './content-workflows.css';
 
 const packagePriceText = (
   row: Row,
@@ -56,7 +59,7 @@ const packagePriceText = (
 export function PackagesList({ tabs }: { tabs?: ReactNode }) {
   const { t, tp, locale, save, me } = useAdmin(),
     [q, setQ] = useState(''),
-    [filters, setFilters] = useUrlState({ status: '' }),
+    [filters, setFilters] = useUrlState({ status: '', action: '' }),
     status = filters.status,
     setStatus = (value: string) => setFilters({ status: value }),
     [creating, setCreating] = useState(false),
@@ -69,10 +72,10 @@ export function PackagesList({ tabs }: { tabs?: ReactNode }) {
     actions = useTripActions('package'),
     preview = usePreview(),
     confirm = useConfirm(),
-    { navigate } = useGuard(),
     reorder = useDebouncedReorder('/v1/admin/trips/reorder'),
     [localOrder, setLocalOrder] = useState<string[] | null>(null),
     canPublish = can(me!.role, 'publish');
+  useEffect(() => setLocalOrder(null), [list.dataUpdatedAt, archivedView]);
   const all = useMemo(() => {
     const base = list.data ?? [];
     if (!localOrder) return base;
@@ -93,6 +96,15 @@ export function PackagesList({ tabs }: { tabs?: ReactNode }) {
     tp('daysCount', Number(row.daysCount ?? 1)) +
     ' · ' +
     tp('tripsCount', Number(row.partsCount ?? 0));
+  const edit = (row: Row) => (
+    <AppLink
+      className="btn"
+      data-guide="package-open"
+      href={'/packages/' + row.id}
+    >
+      {t('handoffEditPackage')}
+    </AppLink>
+  );
   const columns: Column<Row>[] = [
     {
       key: 'title',
@@ -116,14 +128,11 @@ export function PackagesList({ tabs }: { tabs?: ReactNode }) {
       header: t('status'),
       cell: (row) => <StatusBadge status={contentStatus(row)} />,
     },
+    { key: 'edit', header: t('actions'), cell: edit },
   ];
   const menu = (row: Row): MenuItem[] => {
     const name = content(row.title, locale);
     const items: MenuItem[] = [
-      {
-        label: t('open'),
-        onSelect: () => void navigate('/packages/' + row.id),
-      },
       {
         label: t('preview'),
         onSelect: () => void preview('t', String(row.slug)),
@@ -196,7 +205,17 @@ export function PackagesList({ tabs }: { tabs?: ReactNode }) {
       <PageHeader
         title={t('packages')}
         description={t('packagesDesc')}
-        primary={{ label: t('newPackage'), onClick: () => setCreating(true) }}
+        secondary={
+          <button
+            type="button"
+            data-guide="package-create"
+            className="btn btn-primary page-primary"
+            onClick={() => setCreating(true)}
+          >
+            <Plus size={18} aria-hidden />
+            {t('newPackage')}
+          </button>
+        }
       />
       {tabs}
       <DataTable
@@ -204,14 +223,18 @@ export function PackagesList({ tabs }: { tabs?: ReactNode }) {
         columns={columns}
         rows={filtered}
         getKey={(row) => row.id}
-        href={(row) => '/packages/' + row.id}
         thumb={(row) => (
           <MediaThumb media={media.get(String(row.coverMediaId))} />
         )}
         mobile={{
           title: (row) => content(row.title, locale) || t('untitled'),
           meta: subtitle,
-          actions: (row) => packagePriceText(row, t, locale),
+          actions: (row) => (
+            <div className="handoff-inline-actions">
+              <strong>{packagePriceText(row, t, locale)}</strong>
+              {edit(row)}
+            </div>
+          ),
           badge: (row) => <StatusBadge status={contentStatus(row)} />,
         }}
         menu={menu}
@@ -263,7 +286,7 @@ export function PackagesList({ tabs }: { tabs?: ReactNode }) {
           </FilterBar>
         }
       />
-      {creating && (
+      {(creating || filters.action === 'new') && (
         <CreateDialog
           title={t('newPackage')}
           nameLabel={t('titleEn')}
@@ -275,7 +298,10 @@ export function PackagesList({ tabs }: { tabs?: ReactNode }) {
             name: content(r.title, locale),
           }))}
           success={t('packageCreated')}
-          onClose={() => setCreating(false)}
+          onClose={() => {
+            setCreating(false);
+            if (filters.action === 'new') setFilters({ action: '' });
+          }}
           hrefFor={(id) => '/packages/' + id}
           onCreate={async ({ name, slug, collectionId }) =>
             (
@@ -319,6 +345,7 @@ export function PackageEditor({ id }: { id: string }) {
     trips = useData<Row[]>('/v1/admin/trips'),
     preview = usePreview(),
     actions = useTripActions('package'),
+    confirm = useConfirm(),
     { navigate } = useGuard(),
     role = me!.role,
     canPrices = can(role, 'prices');
@@ -439,30 +466,47 @@ export function PackageEditor({ id }: { id: string }) {
       parts: async (v) =>
         (
           await write('/v1/admin/packages/' + id, 'PATCH', {
+            daysCount: v.days,
             parts: [...v.items]
               .sort((a, b) => a.dayIndex - b.dayIndex)
               .map((p) => ({ tripId: p.tripId, dayIndex: p.dayIndex })),
           })
         ).revisions,
-      price: async (v) =>
-        v.mode === 'sum'
-          ? (await write('/v1/admin/packages/' + id + '/prices', 'DELETE', {}))
-              .revisions
-          : (
-              await write('/v1/admin/trips/' + id + '/prices', 'PUT', {
-                rows: [
-                  {
-                    label: null,
-                    amountEur: v.onRequest
-                      ? null
-                      : Number(Number(v.amount).toFixed(2)),
-                    unit: v.unit,
-                    isPrimary: true,
-                  },
-                ],
-                confirmLargeChange: true,
-              })
-            ).revisions,
+      price: async (v) => {
+        if (v.mode === 'sum')
+          return (
+            await write('/v1/admin/packages/' + id + '/prices', 'DELETE', {})
+          ).revisions;
+        const send = (confirmLargeChange = false) =>
+          write('/v1/admin/trips/' + id + '/prices', 'PUT', {
+            rows: [
+              {
+                label: null,
+                amountEur: v.onRequest
+                  ? null
+                  : Number(Number(v.amount).toFixed(2)),
+                unit: v.unit,
+                isPrimary: true,
+              },
+            ],
+            confirmLargeChange,
+          });
+        try {
+          return (await send()).revisions;
+        } catch (error) {
+          if (
+            !(error instanceof ApiError) ||
+            error.code !== 'PRICE_CONFIRMATION_REQUIRED' ||
+            !(await confirm({
+              title: t('largePriceTitle'),
+              body: t('confirmLarge'),
+              confirmLabel: t('savePrices'),
+            }))
+          )
+            throw error;
+          return (await send(true)).revisions;
+        }
+      },
       media: async (v) =>
         (
           await write('/v1/admin/trips/' + id + '/media', 'PUT', {
@@ -523,25 +567,27 @@ export function PackageEditor({ id }: { id: string }) {
         </button>
       }
       status={
-        <StatusMenu
-          status={status}
-          name={name}
-          canPublish={can(role, 'publish')}
-          missingLocales={missing.map((code) => languageName(code, locale))}
-          onPublish={async () => {
-            if (editor.dirty.length && !(await editor.save())) return;
-            await actions.publish(id);
-          }}
-          onUnpublish={() => actions.unpublish(id)}
-          onArchive={
-            can(role, 'publish')
-              ? () => actions.archive(id, () => void navigate('/packages'))
-              : undefined
-          }
-          onUnarchive={
-            can(role, 'publish') ? () => actions.unarchive(id) : undefined
-          }
-        />
+        <div data-guide="package-publish">
+          <StatusMenu
+            status={status}
+            name={name}
+            canPublish={can(role, 'publish')}
+            missingLocales={missing.map((code) => languageName(code, locale))}
+            onPublish={async () => {
+              if (editor.dirty.length && !(await editor.save())) return;
+              await actions.publish(id);
+            }}
+            onUnpublish={() => actions.unpublish(id)}
+            onArchive={
+              can(role, 'publish')
+                ? () => actions.archive(id, () => void navigate('/packages'))
+                : undefined
+            }
+            onUnarchive={
+              can(role, 'publish') ? () => actions.unarchive(id) : undefined
+            }
+          />
+        </div>
       }
       menu={[
         { label: t('duplicate'), onSelect: () => void actions.duplicate(id) },
@@ -650,7 +696,9 @@ function DaysBuilder({
   const { t, tp, locale } = useAdmin(),
     priceText = usePriceText(),
     media = useMediaMap(),
-    [adding, setAdding] = useState<number | null>(null);
+    [picking, setPicking] = useState<{ day: number; replace?: Part } | null>(
+      null,
+    );
   const byId = new Map(trips.map((r) => [r.id, r]));
   const priceOf = (tripId: string) => {
     const r = byId.get(tripId);
@@ -661,6 +709,13 @@ function DaysBuilder({
   const total = v.items.reduce(
       (sum, p) => sum + Number(byId.get(p.tripId)?.primaryAmountEur ?? 0),
       0,
+    ),
+    minimumDays = Math.max(
+      1,
+      ...v.items.map(
+        (part) =>
+          part.dayIndex + Number(byId.get(part.tripId)?.daysCount ?? 1) - 1,
+      ),
     ),
     anyOnRequest = v.items.some(
       (p) => byId.get(p.tripId)?.primaryAmountEur == null,
@@ -679,9 +734,7 @@ function DaysBuilder({
           type="button"
           className="icon-btn"
           aria-label={t('removeDay')}
-          disabled={
-            locked || v.days <= 1 || v.items.some((p) => p.dayIndex === v.days)
-          }
+          disabled={locked || v.days <= minimumDays}
           onClick={() => set({ ...v, days: v.days - 1 })}
         >
           <Minus size={18} aria-hidden />
@@ -701,7 +754,46 @@ function DaysBuilder({
           const list = v.items.filter((p) => p.dayIndex === day);
           return (
             <li key={day} className="day-card">
-              <h3>{t('dayN', { n: day })}</h3>
+              <div className="handoff-day-heading">
+                <h3>{t('dayN', { n: day })}</h3>
+                {!locked && (
+                  <div
+                    className="handoff-inline-actions"
+                    data-guide="package-activity-order"
+                  >
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      aria-label={t('handoffMoveDayUp', { day })}
+                      title={t('moveUp')}
+                      disabled={day === 1}
+                      onClick={() =>
+                        set({
+                          ...v,
+                          items: movePackageDay(v.items, day, day - 1),
+                        })
+                      }
+                    >
+                      <ArrowUp size={16} aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      aria-label={t('handoffMoveDayDown', { day })}
+                      title={t('moveDown')}
+                      disabled={day === v.days}
+                      onClick={() =>
+                        set({
+                          ...v,
+                          items: movePackageDay(v.items, day, day + 1),
+                        })
+                      }
+                    >
+                      <ArrowDown size={16} aria-hidden />
+                    </button>
+                  </div>
+                )}
+              </div>
               {!list.length && <p className="muted small">{t('freeDay')}</p>}
               <SortableList
                 items={list}
@@ -729,19 +821,64 @@ function DaysBuilder({
                         }),
                     }))
                 }
-                render={(p) => (
-                  <div className="gallery-row">
-                    <MediaThumb
-                      media={media.get(
-                        String(byId.get(p.tripId)?.coverMediaId),
-                      )}
-                      size={44}
-                    />
-                    <span className="truncate">
-                      {content(byId.get(p.tripId)?.title, locale) ||
-                        t('untitled')}
-                    </span>
-                    <span className="muted nowrap">{priceOf(p.tripId)}</span>
+                render={(p, index) => (
+                  <div className="handoff-activity">
+                    <div className="gallery-row">
+                      <MediaThumb
+                        media={media.get(
+                          String(byId.get(p.tripId)?.coverMediaId),
+                        )}
+                        size={44}
+                      />
+                      <span className="truncate">
+                        {content(byId.get(p.tripId)?.title, locale) ||
+                          t('untitled')}
+                      </span>
+                      <span className="muted nowrap">{priceOf(p.tripId)}</span>
+                    </div>
+                    {!locked && (
+                      <div className="handoff-inline-actions">
+                        <button
+                          type="button"
+                          className="btn"
+                          onClick={() => setPicking({ day, replace: p })}
+                        >
+                          {t('replace')}
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label={t('handoffMoveActivityUp', {
+                            name:
+                              content(byId.get(p.tripId)?.title, locale) ||
+                              t('untitled'),
+                          })}
+                          title={t('moveUp')}
+                          disabled={index === 0}
+                          onClick={() =>
+                            replaceDay(day, arrayMove(list, index, index - 1))
+                          }
+                        >
+                          <ArrowUp size={16} aria-hidden />
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label={t('handoffMoveActivityDown', {
+                            name:
+                              content(byId.get(p.tripId)?.title, locale) ||
+                              t('untitled'),
+                          })}
+                          title={t('moveDown')}
+                          disabled={index === list.length - 1}
+                          onClick={() =>
+                            replaceDay(day, arrayMove(list, index, index + 1))
+                          }
+                        >
+                          <ArrowDown size={16} aria-hidden />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               />
@@ -749,7 +886,9 @@ function DaysBuilder({
                 <button
                   type="button"
                   className="btn btn-sm"
-                  onClick={() => setAdding(day)}
+                  data-guide="package-add-activity"
+                  disabled={v.items.length >= 38}
+                  onClick={() => setPicking({ day })}
                 >
                   <Plus size={16} aria-hidden />
                   {t('addTrip')}
@@ -765,19 +904,27 @@ function DaysBuilder({
           <span className="muted"> + {t('onRequest').toLocaleLowerCase()}</span>
         )}
       </p>
-      {adding !== null && (
+      {picking && (
         <TripPickDialog
           trips={trips}
-          onClose={() => setAdding(null)}
+          title={picking.replace ? t('handoffReplaceActivity') : undefined}
+          exclude={v.items.map((item) => item.tripId)}
+          onClose={() => setPicking(null)}
           onPick={(tripId) => {
             set({
               ...v,
-              items: [
-                ...v.items,
-                { key: 'n' + Date.now(), tripId, dayIndex: adding },
-              ],
+              items: picking.replace
+                ? v.items.map((part) =>
+                    part.key === picking.replace?.key
+                      ? { ...part, tripId }
+                      : part,
+                  )
+                : [
+                    ...v.items,
+                    { key: 'n' + Date.now(), tripId, dayIndex: picking.day },
+                  ],
             });
-            setAdding(null);
+            setPicking(null);
           }}
         />
       )}
@@ -790,11 +937,13 @@ export function TripPickDialog({
   onPick,
   onClose,
   exclude = [],
+  title,
 }: {
   trips: Row[];
   onPick: (id: string) => void;
   onClose: () => void;
-  exclude?: string[];
+  exclude?: string[] | undefined;
+  title?: string | undefined;
 }) {
   const { t, locale } = useAdmin(),
     [q, setQ] = useState(''),
@@ -808,7 +957,7 @@ export function TripPickDialog({
         .includes(q.toLocaleLowerCase(locale)),
   );
   return (
-    <Modal title={t('chooseTrip')} onClose={onClose} size="md">
+    <Modal title={title ?? t('chooseTrip')} onClose={onClose} size="md">
       <SearchBox value={q} onChange={setQ} placeholder={t('searchTrips')} />
       {!list.length ? (
         <EmptyState variant="filtered" title={t('noTripsMatch', { q })} />
@@ -858,6 +1007,7 @@ function PackagePrice({
   trips: Row[];
 }) {
   const { t, locale } = useAdmin();
+  const priceText = usePriceText();
   const byId = new Map(trips.map((r) => [r.id, r]));
   const sum = parts.reduce(
       (s, p) => s + Number(byId.get(p.tripId)?.primaryAmountEur ?? 0),
@@ -873,9 +1023,36 @@ function PackagePrice({
         : t('fromPrice', { price: money(sum, locale) ?? '' })
       : v.onRequest
         ? t('onRequest')
-        : t('fromPrice', { price: money(v.amount || 0, locale) ?? '' });
+        : v.amount.trim() === ''
+          ? t('noPriceYet')
+          : priceText({ amountEur: v.amount, unit: v.unit });
   return (
-    <>
+    <div data-guide="package-price">
+      <dl className="handoff-package-pricing">
+        <div>
+          <dt>{t('runningTotal')}</dt>
+          <dd>
+            {parts.length ? (money(sum, locale) ?? '—') : '—'}
+            {anyOnRequest && ' + ' + t('onRequest').toLocaleLowerCase()}
+          </dd>
+        </div>
+        <div>
+          <dt>{t('handoffPriceMethod')}</dt>
+          <dd>
+            {t(
+              v.mode === 'sum'
+                ? 'sumOfTrips'
+                : v.onRequest
+                  ? 'onRequest'
+                  : 'customPrice',
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>{t('handoffWebsitePrice')}</dt>
+          <dd>{shown}</dd>
+        </div>
+      </dl>
       <FieldGroup legend={t('howPriced')}>
         <Segmented
           label={t('howPriced')}
@@ -894,12 +1071,6 @@ function PackagePrice({
           ]}
         />
       </FieldGroup>
-      {v.mode === 'sum' && (
-        <p className="muted">
-          {t('sumOfTrips')}: {money(sum, locale) ?? '—'}
-          {anyOnRequest && ' + ' + t('onRequest').toLocaleLowerCase()}
-        </p>
-      )}
       {v.mode === 'custom' && !v.onRequest && (
         <div className="field-row-2">
           <FormField label={t('amountEur')}>
@@ -932,10 +1103,7 @@ function PackagePrice({
           </FormField>
         </div>
       )}
-      <p className="preview-line">
-        {t('shownAs')} <strong>{shown}</strong>
-      </p>
-    </>
+    </div>
   );
 }
 export type { Loc };

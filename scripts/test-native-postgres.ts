@@ -36,6 +36,8 @@ try {
       'run',
       '--config',
       'vitest.integration.config.ts',
+      // Forward extra flags, e.g. a file filter or -u for contract snapshots.
+      ...process.argv.slice(2),
     ],
     {
       stdio: 'inherit',
