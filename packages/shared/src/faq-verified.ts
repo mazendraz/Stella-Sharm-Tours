@@ -25,7 +25,9 @@ const seven = z
   .transform((v) => v as Record<(typeof coreLocales)[number], string>);
 
 export const verifiedFaqItem = z.strictObject({
-  candidate: z.number().int().min(1).max(60),
+  // 1-60: docs/seo/FAQ-CANDIDATES.md; 101-138: owner answers 2026-12-04
+  // (100 + item number in docs/seo/owner-review/content_en_final.json).
+  candidate: z.number().int().min(1).max(200),
   /** "faq" = the general FAQ page; otherwise the slug of a guide draft. */
   home: z.string().regex(/^(faq|[a-z0-9-]{1,120})$/),
   source: z.string().min(10),

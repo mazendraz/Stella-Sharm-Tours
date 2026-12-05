@@ -1,6 +1,6 @@
 {
-  "_note": "FAQ answers re-verified on 2026-11-28 against the published catalogue (data/catalog.json), the booking flow (request sheet, My trip, confirmation) and the website texts. No prices, no policies, no guide languages, no pickup promises: those need the owner (docs/seo/FAQ-CANDIDATES.md). home=faq items are seeded as DRAFT FAQ entries by scripts/seed-faq-drafts.ts and go live only when an owner/manager publishes them in the admin; other homes are added to that guide draft (data/content/guides-draft.json).",
-  "verifiedOn": "2026-11-28",
+  "_note": "FAQ answers re-verified on 2026-11-28 against the published catalogue (data/catalog.json), the booking flow (request sheet, My trip, confirmation) and the website texts. No prices, no policies, no guide languages, no pickup promises: those need the owner (docs/seo/FAQ-CANDIDATES.md). home=faq items are seeded as DRAFT FAQ entries by scripts/seed-faq-drafts.ts and go live only when an owner/manager publishes them in the admin; other homes are added to that guide draft (data/content/guides-draft.json). Items with candidate 101-138 are the owner's answers of 2026-12-04/05 (docs/seo/owner-review/owner-answers-2026-12-04.md); their number is 100 + the item number in content_en_final.json.",
+  "verifiedOn": "2026-12-05",
   "items": [
     {
       "candidate": 2,
@@ -391,6 +391,857 @@
         "de": "Familiengeeignete Ausflüge erscheinen auf den Kategorieseiten unter dem Filter „Für Familien“. Bei allen anderen Ausflügen fragen Sie uns bitte in Ihrer Anfrage, bevor Sie buchen.",
         "ru": "Экскурсии, подходящие для семей, отображаются с фильтром «С семьёй» на страницах категорий. О любой другой экскурсии спросите нас в заявке до бронирования.",
         "tr": "Ailelere uygun turlar kategori sayfalarında “Aileler için” filtresiyle görünür. Diğer turlar için rezervasyondan önce talebinizde bize sorun."
+      }
+    },
+    {
+      "candidate": 101,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 1)",
+      "q": {
+        "en": "How far in advance should I book?",
+        "it": "Con quanto anticipo devo prenotare?",
+        "es": "¿Con cuánta antelación debo reservar?",
+        "fr": "Combien de temps à l'avance dois-je réserver ?",
+        "de": "Wie früh sollte ich buchen?",
+        "ru": "За сколько времени нужно бронировать?",
+        "tr": "Ne kadar önceden rezervasyon yapmalıyım?"
+      },
+      "a": {
+        "en": "We recommend booking at least one day before, and earlier in high season or for trips with flights or border crossings (Cairo by plane, Luxor, Petra, Jerusalem), which need passport details in advance.",
+        "it": "Consigliamo di prenotare almeno un giorno prima, e con più anticipo in alta stagione o per le escursioni con voli o passaggi di frontiera (Cairo in aereo, Luxor, Petra, Gerusalemme), per le quali servono in anticipo i dati del passaporto.",
+        "es": "Recomendamos reservar al menos un día antes, y con más antelación en temporada alta o para las excursiones con vuelos o pasos fronterizos (El Cairo en avión, Luxor, Petra, Jerusalén), que necesitan los datos del pasaporte con antelación.",
+        "fr": "Nous conseillons de réserver au moins la veille, et plus tôt en haute saison ou pour les excursions avec vol ou passage de frontière (Le Caire en avion, Louxor, Petra, Jérusalem), pour lesquelles nous avons besoin des données du passeport à l'avance.",
+        "de": "Wir empfehlen, mindestens einen Tag vorher zu buchen – in der Hochsaison und bei Ausflügen mit Flug oder Grenzübertritt (Kairo mit dem Flugzeug, Luxor, Petra, Jerusalem) früher, da wir dafür die Passdaten im Voraus brauchen.",
+        "ru": "Рекомендуем бронировать минимум за день, а в высокий сезон и на экскурсии с перелётом или пересечением границы (Каир на самолёте, Луксор, Петра, Иерусалим) — раньше, так как для них заранее нужны паспортные данные.",
+        "tr": "En az bir gün önceden rezervasyon yapmanızı öneririz. Yoğun sezonda ve uçuşlu ya da sınır geçişli turlarda (uçakla Kahire, Luksor, Petra, Kudüs) pasaport bilgileri önceden gerektiği için daha erken ayırtın."
+      }
+    },
+    {
+      "candidate": 102,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 2)",
+      "q": {
+        "en": "Can I book for today or tomorrow?",
+        "it": "Posso prenotare per oggi o per domani?",
+        "es": "¿Puedo reservar para hoy o para mañana?",
+        "fr": "Puis-je réserver pour aujourd'hui ou demain ?",
+        "de": "Kann ich für heute oder morgen buchen?",
+        "ru": "Можно ли забронировать на сегодня или на завтра?",
+        "tr": "Bugün veya yarın için rezervasyon yapabilir miyim?"
+      },
+      "a": {
+        "en": "Often yes, if places are available. Send a request or message us on WhatsApp and we will tell you quickly what is possible.",
+        "it": "Spesso sì, se ci sono posti disponibili. Inviaci una richiesta o scrivici su WhatsApp e ti diremo subito cosa è possibile.",
+        "es": "A menudo sí, si quedan plazas. Envíanos una solicitud o escríbenos por WhatsApp y te diremos enseguida qué es posible.",
+        "fr": "Souvent oui, s'il reste des places. Envoyez-nous une demande ou écrivez-nous sur WhatsApp et nous vous dirons rapidement ce qui est possible.",
+        "de": "Oft ja, wenn noch Plätze frei sind. Senden Sie uns eine Anfrage oder schreiben Sie uns auf WhatsApp – wir sagen Ihnen schnell, was möglich ist.",
+        "ru": "Часто да, если есть места. Отправьте заявку или напишите нам в WhatsApp, и мы быстро ответим, что возможно.",
+        "tr": "Yer varsa çoğu zaman evet. Bize bir talep gönderin veya WhatsApp'tan yazın; neyin mümkün olduğunu hemen söyleriz."
+      }
+    },
+    {
+      "candidate": 103,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 3)",
+      "q": {
+        "en": "Can I change the date after booking?",
+        "it": "Posso cambiare la data dopo la prenotazione?",
+        "es": "¿Puedo cambiar la fecha después de reservar?",
+        "fr": "Puis-je changer la date après la réservation ?",
+        "de": "Kann ich das Datum nach der Buchung ändern?",
+        "ru": "Можно ли изменить дату после бронирования?",
+        "tr": "Rezervasyondan sonra tarihi değiştirebilir miyim?"
+      },
+      "a": {
+        "en": "Yes, in most cases. Message us on WhatsApp as early as possible and we will move your trip to another available date.",
+        "it": "Sì, nella maggior parte dei casi. Scrivici su WhatsApp il prima possibile e sposteremo la tua escursione a un'altra data disponibile.",
+        "es": "Sí, en la mayoría de los casos. Escríbenos por WhatsApp lo antes posible y pasaremos tu excursión a otra fecha disponible.",
+        "fr": "Oui, dans la plupart des cas. Écrivez-nous sur WhatsApp le plus tôt possible et nous déplacerons votre excursion à une autre date disponible.",
+        "de": "Ja, in den meisten Fällen. Schreiben Sie uns so früh wie möglich auf WhatsApp, und wir verlegen Ihren Ausflug auf einen anderen freien Termin.",
+        "ru": "Да, в большинстве случаев. Напишите нам в WhatsApp как можно раньше, и мы перенесём экскурсию на другую свободную дату.",
+        "tr": "Evet, çoğu durumda. Bize WhatsApp'tan mümkün olduğunca erken yazın; turunuzu müsait başka bir tarihe alalım."
+      }
+    },
+    {
+      "candidate": 104,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 4)",
+      "q": {
+        "en": "Do children pay less?",
+        "it": "I bambini pagano meno?",
+        "es": "¿Los niños pagan menos?",
+        "fr": "Les enfants paient-ils moins cher ?",
+        "de": "Zahlen Kinder weniger?",
+        "ru": "Дети платят меньше?",
+        "tr": "Çocuklar daha az mı öder?"
+      },
+      "a": {
+        "en": "Yes. Child prices depend on the trip. For example, at the Dolphin Show children pay a child price from age 3 and the adult price from age 8. The exact price for your children is confirmed when we reply to your request.",
+        "it": "Sì. I prezzi per i bambini dipendono dall'escursione. Per esempio, al Dolphin Show i bambini pagano il prezzo bambino dai 3 anni e il prezzo adulto dagli 8 anni. Il prezzo esatto per i tuoi bambini viene confermato quando rispondiamo alla tua richiesta.",
+        "es": "Sí. Los precios para niños dependen de la excursión. Por ejemplo, en el Dolphin Show los niños pagan precio infantil desde los 3 años y precio de adulto desde los 8. El precio exacto para tus hijos se confirma cuando respondemos a tu solicitud.",
+        "fr": "Oui. Les prix enfants dépendent de l'excursion. Par exemple, au Dolphin Show, les enfants paient le tarif enfant dès 3 ans et le tarif adulte dès 8 ans. Le prix exact pour vos enfants est confirmé dans notre réponse à votre demande.",
+        "de": "Ja. Die Kinderpreise hängen vom Ausflug ab. Bei der Delfinshow zum Beispiel zahlen Kinder ab 3 Jahren den Kinderpreis und ab 8 Jahren den Erwachsenenpreis. Den genauen Preis für Ihre Kinder bestätigen wir in unserer Antwort auf Ihre Anfrage.",
+        "ru": "Да. Детские цены зависят от экскурсии. Например, на шоу дельфинов детская цена действует с 3 лет, а с 8 лет — взрослая. Точную цену для ваших детей мы подтвердим в ответе на вашу заявку.",
+        "tr": "Evet. Çocuk fiyatları tura göre değişir. Örneğin Yunus Gösterisi'nde çocuklar 3 yaşından itibaren çocuk fiyatı, 8 yaşından itibaren yetişkin fiyatı öder. Çocuklarınız için kesin fiyatı talebinize verdiğimiz yanıtta teyit ederiz."
+      }
+    },
+    {
+      "candidate": 105,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 5)",
+      "q": {
+        "en": "Are national park and marina fees included?",
+        "it": "Le tasse del parco nazionale e della marina sono incluse?",
+        "es": "¿Están incluidas las tasas del parque nacional y del puerto deportivo?",
+        "fr": "Les droits du parc national et de la marina sont-ils inclus ?",
+        "de": "Sind Nationalpark- und Hafengebühren inbegriffen?",
+        "ru": "Включены ли сборы национального парка и марины?",
+        "tr": "Milli park ve marina ücretleri dahil mi?"
+      },
+      "a": {
+        "en": "Yes. Our prices include all the main fees — national park, port and marina fees — so there is nothing extra to pay on the day.",
+        "it": "Sì. I nostri prezzi includono tutte le tasse principali — parco nazionale, porto e marina — quindi il giorno dell'escursione non c'è nulla in più da pagare.",
+        "es": "Sí. Nuestros precios incluyen todas las tasas principales — parque nacional, puerto y puerto deportivo —, así que el día de la excursión no hay nada más que pagar.",
+        "fr": "Oui. Nos prix comprennent tous les principaux droits — parc national, port et marina — : il n'y a donc rien à payer en plus le jour même.",
+        "de": "Ja. Unsere Preise enthalten alle wichtigen Gebühren – Nationalpark, Hafen und Marina –, am Ausflugstag ist also nichts extra zu zahlen.",
+        "ru": "Да. В наши цены входят все основные сборы — национального парка, порта и марины, поэтому в день экскурсии доплачивать ничего не нужно.",
+        "tr": "Evet. Fiyatlarımıza milli park, liman ve marina ücretleri dahil tüm temel ücretler dahildir; tur günü ek bir ödeme yapmazsınız."
+      }
+    },
+    {
+      "candidate": 106,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 6)",
+      "q": {
+        "en": "Are tips included?",
+        "it": "Le mance sono incluse?",
+        "es": "¿Las propinas están incluidas?",
+        "fr": "Les pourboires sont-ils inclus ?",
+        "de": "Ist Trinkgeld inbegriffen?",
+        "ru": "Чаевые включены?",
+        "tr": "Bahşişler dahil mi?"
+      },
+      "a": {
+        "en": "No. Tips for guides, drivers and boat crews are not included and are entirely up to you; they are customary in Egypt if you were happy with the service.",
+        "it": "No. Le mance per guide, autisti ed equipaggi delle barche non sono incluse e sono a tua completa discrezione; in Egitto è consuetudine lasciarle se sei soddisfatto del servizio.",
+        "es": "No. Las propinas para guías, conductores y tripulaciones no están incluidas y quedan totalmente a tu criterio; en Egipto es costumbre dejarlas si estás contento con el servicio.",
+        "fr": "Non. Les pourboires pour les guides, les chauffeurs et les équipages ne sont pas inclus et restent entièrement à votre discrétion ; en Égypte, ils sont d'usage si vous êtes satisfait du service.",
+        "de": "Nein. Trinkgeld für Reiseleiter, Fahrer und Bootscrews ist nicht inbegriffen und liegt ganz bei Ihnen; in Ägypten ist es üblich, wenn Sie mit dem Service zufrieden waren.",
+        "ru": "Нет. Чаевые гидам, водителям и экипажу лодок не включены и остаются полностью на ваше усмотрение; в Египте их принято оставлять, если вам понравилось обслуживание.",
+        "tr": "Hayır. Rehber, şoför ve tekne mürettebatı için bahşiş dahil değildir ve tamamen size kalmıştır; hizmetten memnun kaldıysanız Mısır'da bahşiş vermek adettir."
+      }
+    },
+    {
+      "candidate": 107,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 7)",
+      "q": {
+        "en": "Which currencies do you accept?",
+        "it": "Quali valute accettate?",
+        "es": "¿Qué monedas aceptáis?",
+        "fr": "Quelles devises acceptez-vous ?",
+        "de": "Welche Währungen akzeptieren Sie?",
+        "ru": "Какую валюту вы принимаете?",
+        "tr": "Hangi para birimlerini kabul ediyorsunuz?"
+      },
+      "a": {
+        "en": "Euros, US dollars, British pounds and Egyptian pounds are commonly accepted in Sharm El Sheikh.",
+        "it": "A Sharm El Sheikh sono comunemente accettati euro, dollari USA, sterline britanniche e sterline egiziane.",
+        "es": "En Sharm El Sheikh se aceptan habitualmente euros, dólares estadounidenses, libras esterlinas y libras egipcias.",
+        "fr": "À Charm el-Cheikh, les euros, les dollars américains, les livres sterling et les livres égyptiennes sont couramment acceptés.",
+        "de": "In Sharm El Sheikh werden Euro, US-Dollar, britische Pfund und ägyptische Pfund allgemein akzeptiert.",
+        "ru": "В Шарм-эль-Шейхе обычно принимают евро, доллары США, британские фунты и египетские фунты.",
+        "tr": "Şarm El Şeyh'te euro, ABD doları, İngiliz sterlini ve Mısır lirası yaygın olarak kabul edilir."
+      }
+    },
+    {
+      "candidate": 108,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 8)",
+      "q": {
+        "en": "Can I cancel for free?",
+        "it": "Posso cancellare gratuitamente?",
+        "es": "¿Puedo cancelar gratis?",
+        "fr": "Puis-je annuler gratuitement ?",
+        "de": "Kann ich kostenlos stornieren?",
+        "ru": "Можно ли отменить бесплатно?",
+        "tr": "Ücretsiz iptal edebilir miyim?"
+      },
+      "a": {
+        "en": "Yes — you can cancel free of charge up to 24 hours before the trip. Trips with flights cannot be cancelled.",
+        "it": "Sì — puoi cancellare gratuitamente fino a 24 ore prima dell'escursione. Le escursioni con voli non possono essere cancellate.",
+        "es": "Sí, puedes cancelar sin coste hasta 24 horas antes de la excursión. Las excursiones con vuelos no se pueden cancelar.",
+        "fr": "Oui — vous pouvez annuler sans frais jusqu'à 24 heures avant l'excursion. Les excursions avec vol ne peuvent pas être annulées.",
+        "de": "Ja – Sie können bis 24 Stunden vor dem Ausflug kostenlos stornieren. Ausflüge mit Flug können nicht storniert werden.",
+        "ru": "Да — отменить бесплатно можно не позднее чем за 24 часа до экскурсии. Экскурсии с перелётом отменить нельзя.",
+        "tr": "Evet — turdan 24 saat öncesine kadar ücretsiz iptal edebilirsiniz. Uçuşlu turlar iptal edilemez."
+      }
+    },
+    {
+      "candidate": 109,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 9)",
+      "q": {
+        "en": "How and when do I pay?",
+        "it": "Come e quando si paga?",
+        "es": "¿Cómo y cuándo se paga?",
+        "fr": "Comment et quand dois-je payer ?",
+        "de": "Wie und wann bezahle ich?",
+        "ru": "Как и когда платить?",
+        "tr": "Nasıl ve ne zaman ödeme yaparım?"
+      },
+      "a": {
+        "en": "You can pay in cash or by card. For short leisure trips you can pay on the day, when we meet you. Longer trips and trips with flights are paid before the trip.",
+        "it": "Puoi pagare in contanti o con carta. Per le escursioni brevi puoi pagare il giorno stesso, quando ci incontriamo. Le escursioni lunghe e quelle con voli si pagano prima della partenza.",
+        "es": "Puedes pagar en efectivo o con tarjeta. Las excursiones cortas puedes pagarlas el mismo día, cuando nos encontramos. Las excursiones largas y las que incluyen vuelos se pagan antes de la excursión.",
+        "fr": "Vous pouvez payer en espèces ou par carte. Pour les courtes excursions, vous pouvez payer le jour même, quand nous vous retrouvons. Les longues excursions et celles avec vol se paient avant le départ.",
+        "de": "Sie können bar oder mit Karte zahlen. Kurze Ausflüge können Sie am Ausflugstag bezahlen, wenn wir Sie treffen. Lange Ausflüge und Ausflüge mit Flug werden vorher bezahlt.",
+        "ru": "Оплатить можно наличными или картой. Короткие экскурсии можно оплатить в день поездки, при встрече с нами. Длинные экскурсии и экскурсии с перелётом оплачиваются заранее.",
+        "tr": "Nakit veya kartla ödeyebilirsiniz. Kısa turları, sizinle buluştuğumuzda tur günü ödeyebilirsiniz. Uzun turlar ve uçuşlu turlar tur öncesinde ödenir."
+      }
+    },
+    {
+      "candidate": 110,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 10)",
+      "q": {
+        "en": "Are your trips insured?",
+        "it": "Le vostre escursioni sono assicurate?",
+        "es": "¿Vuestras excursiones están aseguradas?",
+        "fr": "Vos excursions sont-elles assurées ?",
+        "de": "Sind Ihre Ausflüge versichert?",
+        "ru": "Застрахованы ли ваши экскурсии?",
+        "tr": "Turlarınız sigortalı mı?"
+      },
+      "a": {
+        "en": "Yes. All our trips include insurance for our guests.",
+        "it": "Sì. Tutte le nostre escursioni includono l'assicurazione per i nostri ospiti.",
+        "es": "Sí. Todas nuestras excursiones incluyen seguro para nuestros clientes.",
+        "fr": "Oui. Toutes nos excursions comprennent une assurance pour nos clients.",
+        "de": "Ja. Alle unsere Ausflüge beinhalten eine Versicherung für unsere Gäste.",
+        "ru": "Да. Все наши экскурсии включают страховку для гостей.",
+        "tr": "Evet. Tüm turlarımız misafirlerimiz için sigorta içerir."
+      }
+    },
+    {
+      "candidate": 111,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 11)",
+      "q": {
+        "en": "Can I rent a wetsuit?",
+        "it": "Posso noleggiare una muta?",
+        "es": "¿Puedo alquilar un traje de neopreno?",
+        "fr": "Puis-je louer une combinaison ?",
+        "de": "Kann ich einen Neoprenanzug leihen?",
+        "ru": "Можно ли взять гидрокостюм напрокат?",
+        "tr": "Dalış kıyafeti (wetsuit) kiralayabilir miyim?"
+      },
+      "a": {
+        "en": "Yes. Wetsuits can be rented on all our sea trips. Snorkelling equipment and life jackets are included on some trips — each trip page says what is included.",
+        "it": "Sì. Su tutte le nostre escursioni in mare si può noleggiare una muta. L'attrezzatura da snorkeling e i giubbotti salvagente sono inclusi in alcune escursioni: ogni pagina indica cosa è incluso.",
+        "es": "Sí. En todas nuestras excursiones por mar se puede alquilar un traje de neopreno. El equipo de snorkel y los chalecos salvavidas están incluidos en algunas excursiones: cada página indica qué incluye.",
+        "fr": "Oui. Une combinaison peut être louée sur toutes nos sorties en mer. L'équipement de snorkeling et les gilets de sauvetage sont inclus sur certaines excursions : chaque page indique ce qui est compris.",
+        "de": "Ja. Auf allen unseren Bootsausflügen können Sie einen Neoprenanzug leihen. Schnorchelausrüstung und Schwimmwesten sind bei manchen Ausflügen inbegriffen – jede Ausflugsseite zeigt, was enthalten ist.",
+        "ru": "Да. Гидрокостюм можно взять напрокат на всех наших морских экскурсиях. Снаряжение для снорклинга и спасательные жилеты включены в некоторые экскурсии — на странице каждой экскурсии указано, что входит.",
+        "tr": "Evet. Tüm deniz turlarımızda wetsuit kiralanabilir. Şnorkel ekipmanı ve can yelekleri bazı turlara dahildir; her tur sayfasında nelerin dahil olduğu yazar."
+      }
+    },
+    {
+      "candidate": 112,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 12)",
+      "q": {
+        "en": "What happens if my boat trip is cancelled for bad weather?",
+        "it": "Cosa succede se la mia escursione in barca viene annullata per maltempo?",
+        "es": "¿Qué pasa si mi excursión en barco se cancela por mal tiempo?",
+        "fr": "Que se passe-t-il si ma sortie en bateau est annulée à cause de la météo ?",
+        "de": "Was passiert, wenn mein Bootsausflug wegen schlechten Wetters abgesagt wird?",
+        "ru": "Что будет, если морскую экскурсию отменят из-за погоды?",
+        "tr": "Tekne turum kötü hava nedeniyle iptal edilirse ne olur?"
+      },
+      "a": {
+        "en": "Boat trips can be stopped by the port authority when the wind is too strong. If that happens we offer you another date or a full refund.",
+        "it": "Le escursioni in barca possono essere sospese dall'autorità portuale quando il vento è troppo forte. In quel caso ti offriamo un'altra data o il rimborso completo.",
+        "es": "Las autoridades portuarias pueden suspender las salidas en barco cuando el viento es demasiado fuerte. En ese caso te ofrecemos otra fecha o el reembolso completo.",
+        "fr": "Les sorties en bateau peuvent être interdites par l'autorité portuaire quand le vent est trop fort. Dans ce cas, nous vous proposons une autre date ou un remboursement intégral.",
+        "de": "Bootsausflüge können von der Hafenbehörde gestoppt werden, wenn der Wind zu stark ist. In diesem Fall bieten wir Ihnen einen anderen Termin oder die volle Erstattung an.",
+        "ru": "Портовые власти могут запретить выход лодок при слишком сильном ветре. В этом случае мы предложим другую дату или полный возврат денег.",
+        "tr": "Rüzgâr çok sert olduğunda liman idaresi tekne turlarını durdurabilir. Böyle bir durumda size başka bir tarih ya da tam iade sunarız."
+      }
+    },
+    {
+      "candidate": 113,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 13)",
+      "q": {
+        "en": "Is hotel pickup included?",
+        "it": "Il ritiro in hotel è incluso?",
+        "es": "¿Está incluida la recogida en el hotel?",
+        "fr": "La prise en charge à l'hôtel est-elle incluse ?",
+        "de": "Ist die Abholung vom Hotel inbegriffen?",
+        "ru": "Включён ли трансфер из отеля?",
+        "tr": "Otelden alınış dahil mi?"
+      },
+      "a": {
+        "en": "Yes. We pick you up and drop you off at your hotel anywhere in Sharm El Sheikh, and the transfer is included in the trip price. The exact pickup time depends on your hotel's location and is confirmed on WhatsApp.",
+        "it": "Sì. Ti veniamo a prendere e ti riaccompagniamo al tuo hotel ovunque a Sharm El Sheikh, e il trasferimento è incluso nel prezzo. L'orario esatto del ritiro dipende dalla posizione dell'hotel e viene confermato su WhatsApp.",
+        "es": "Sí. Te recogemos y te dejamos en tu hotel en cualquier zona de Sharm El Sheikh, y el traslado está incluido en el precio. La hora exacta de recogida depende de la ubicación del hotel y se confirma por WhatsApp.",
+        "fr": "Oui. Nous venons vous chercher et vous raccompagnons à votre hôtel, partout à Charm el-Cheikh, et le transfert est compris dans le prix. L'heure exacte dépend de l'emplacement de l'hôtel et vous est confirmée sur WhatsApp.",
+        "de": "Ja. Wir holen Sie überall in Sharm El Sheikh vom Hotel ab und bringen Sie zurück; der Transfer ist im Preis inbegriffen. Die genaue Abholzeit hängt von der Lage Ihres Hotels ab und wird auf WhatsApp bestätigt.",
+        "ru": "Да. Мы забираем вас из отеля и привозим обратно в любом районе Шарм-эль-Шейха, трансфер входит в цену. Точное время зависит от расположения отеля и подтверждается в WhatsApp.",
+        "tr": "Evet. Şarm El Şeyh'in neresinde olursa olsun sizi otelinizden alıp geri bırakırız; transfer tur fiyatına dahildir. Kesin alınış saati otelinizin konumuna bağlıdır ve WhatsApp'tan teyit edilir."
+      }
+    },
+    {
+      "candidate": 114,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 14)",
+      "q": {
+        "en": "Do I need my passport on excursions?",
+        "it": "Serve il passaporto durante le escursioni?",
+        "es": "¿Necesito el pasaporte en las excursiones?",
+        "fr": "Ai-je besoin de mon passeport pendant les excursions ?",
+        "de": "Brauche ich auf Ausflügen meinen Reisepass?",
+        "ru": "Нужен ли паспорт на экскурсиях?",
+        "tr": "Turlarda pasaportum gerekli mi?"
+      },
+      "a": {
+        "en": "Yes, bring your passport (or a copy for boat trips). Passports are checked when boarding boats at the marina and at police checkpoints on trips outside Sharm.",
+        "it": "Sì, porta il passaporto (o una copia per le escursioni in barca). I passaporti vengono controllati all'imbarco in marina e ai posti di blocco della polizia nelle escursioni fuori Sharm.",
+        "es": "Sí, lleva tu pasaporte (o una copia para las excursiones en barco). Los pasaportes se revisan al embarcar en el puerto deportivo y en los controles policiales de las excursiones fuera de Sharm.",
+        "fr": "Oui, prenez votre passeport (ou une copie pour les sorties en bateau). Les passeports sont contrôlés à l'embarquement à la marina et aux barrages de police lors des excursions hors de Charm.",
+        "de": "Ja, nehmen Sie Ihren Reisepass mit (oder eine Kopie bei Bootsausflügen). Pässe werden beim Einsteigen in der Marina und an Polizeikontrollen auf Ausflügen außerhalb von Sharm geprüft.",
+        "ru": "Да, возьмите паспорт (или копию на морские экскурсии). Паспорта проверяют при посадке на лодку в марине и на полицейских постах во время поездок за пределы Шарма.",
+        "tr": "Evet, pasaportunuzu (tekne turları için fotokopisini) yanınıza alın. Pasaportlar marinada tekneye binerken ve Şarm dışındaki turlarda polis kontrol noktalarında kontrol edilir."
+      }
+    },
+    {
+      "candidate": 115,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 15)",
+      "q": {
+        "en": "Can I go to Cairo, Luxor or Ras Mohammed by road with the free 'Sinai only' stamp?",
+        "it": "Con il timbro gratuito 'Sinai only' posso andare al Cairo, a Luxor o a Ras Mohammed via terra?",
+        "es": "¿Puedo ir a El Cairo, Luxor o Ras Mohammed por carretera con el sello gratuito 'Sinai only'?",
+        "fr": "Puis-je aller au Caire, à Louxor ou à Ras Mohammed par la route avec le tampon gratuit « Sinai only » ?",
+        "de": "Kann ich mit dem kostenlosen „Sinai only“-Stempel auf dem Landweg nach Kairo, Luxor oder Ras Mohammed fahren?",
+        "ru": "Можно ли поехать по суше в Каир, Луксор или Рас-Мохаммед с бесплатным штампом «Sinai only»?",
+        "tr": "Ücretsiz 'Sinai only' damgasıyla karayoluyla Kahire'ye, Luksor'a veya Ras Muhammed'e gidebilir miyim?"
+      },
+      "a": {
+        "en": "The free 'Sinai only' stamp given at Sharm El Sheikh airport is enough for Ras Mohammed and our trips in South Sinai. Trips to Cairo, Alexandria and Luxor need a full Egyptian tourist visa, which you can buy at Sharm El Sheikh airport or online before you travel.",
+        "it": "Il timbro gratuito 'Sinai only' rilasciato all'aeroporto di Sharm El Sheikh basta per Ras Mohammed e per le nostre escursioni nel Sinai del Sud. Le escursioni al Cairo, ad Alessandria e a Luxor richiedono un visto turistico egiziano completo, che puoi acquistare all'aeroporto di Sharm El Sheikh oppure online prima del viaggio.",
+        "es": "El sello gratuito 'Sinai only' que se da en el aeropuerto de Sharm El Sheikh basta para Ras Mohammed y nuestras excursiones en el Sinaí del Sur. Las excursiones a El Cairo, Alejandría y Luxor necesitan un visado turístico egipcio completo, que puedes comprar en el aeropuerto de Sharm El Sheikh o en línea antes de viajar.",
+        "fr": "Le tampon gratuit « Sinai only » délivré à l'aéroport de Charm el-Cheikh suffit pour Ras Mohammed et nos excursions dans le Sud-Sinaï. Les excursions au Caire, à Alexandrie et à Louxor nécessitent un visa touristique égyptien complet, que vous pouvez acheter à l'aéroport de Charm el-Cheikh ou en ligne avant le voyage.",
+        "de": "Der kostenlose „Sinai only“-Stempel vom Flughafen Sharm El Sheikh reicht für Ras Mohammed und unsere Ausflüge im Süd-Sinai. Für Ausflüge nach Kairo, Alexandria und Luxor brauchen Sie ein vollständiges ägyptisches Touristenvisum, das Sie am Flughafen Sharm El Sheikh oder vor der Reise online kaufen können.",
+        "ru": "Бесплатного штампа «Sinai only», который ставят в аэропорту Шарм-эль-Шейха, достаточно для Рас-Мохаммеда и наших экскурсий по Южному Синаю. Для поездок в Каир, Александрию и Луксор нужна полная египетская туристическая виза — её можно купить в аэропорту Шарм-эль-Шейха или онлайн до поездки.",
+        "tr": "Şarm El Şeyh havalimanında verilen ücretsiz 'Sinai only' damgası Ras Muhammed ve Güney Sina'daki turlarımız için yeterlidir. Kahire, İskenderiye ve Luksor turları için tam Mısır turist vizesi gerekir; bu vizeyi Şarm El Şeyh havalimanında ya da seyahatten önce internetten alabilirsiniz."
+      }
+    },
+    {
+      "candidate": 116,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 16)",
+      "q": {
+        "en": "What do I need for the Petra and Jerusalem trips?",
+        "it": "Cosa serve per le escursioni a Petra e Gerusalemme?",
+        "es": "¿Qué necesito para las excursiones a Petra y Jerusalén?",
+        "fr": "De quoi ai-je besoin pour les excursions à Petra et à Jérusalem ?",
+        "de": "Was brauche ich für die Ausflüge nach Petra und Jerusalem?",
+        "ru": "Что нужно для экскурсий в Петру и Иерусалим?",
+        "tr": "Petra ve Kudüs turları için neye ihtiyacım var?"
+      },
+      "a": {
+        "en": "A passport valid for at least six months. The Jordan visa and the ferry ticket are included in the Petra trip, and the visa is included in the Jerusalem trip. For Jerusalem we also need your mother's and father's full names, a passport copy and your mobile number at least 24 hours before departure.",
+        "it": "Un passaporto valido almeno sei mesi. Il visto per la Giordania e il biglietto del traghetto sono inclusi nell'escursione a Petra, e il visto è incluso nell'escursione a Gerusalemme. Per Gerusalemme ci servono anche il nome completo di tua madre e di tuo padre, una copia del passaporto e il tuo numero di cellulare almeno 24 ore prima della partenza.",
+        "es": "Un pasaporte con una validez mínima de seis meses. El visado de Jordania y el billete del ferry están incluidos en la excursión a Petra, y el visado está incluido en la excursión a Jerusalén. Para Jerusalén también necesitamos los nombres completos de tu madre y de tu padre, una copia del pasaporte y tu número de móvil al menos 24 horas antes de la salida.",
+        "fr": "Un passeport valable au moins six mois. Le visa jordanien et le billet de ferry sont compris dans l'excursion à Petra, et le visa est compris dans l'excursion à Jérusalem. Pour Jérusalem, il nous faut aussi les noms complets de votre mère et de votre père, une copie du passeport et votre numéro de portable au moins 24 heures avant le départ.",
+        "de": "Einen Reisepass, der noch mindestens sechs Monate gültig ist. Das Visum für Jordanien und das Fährticket sind im Petra-Ausflug enthalten, das Visum ist im Jerusalem-Ausflug enthalten. Für Jerusalem brauchen wir außerdem die vollständigen Namen Ihrer Mutter und Ihres Vaters, eine Passkopie und Ihre Handynummer mindestens 24 Stunden vor der Abfahrt.",
+        "ru": "Паспорт, действительный не менее шести месяцев. Иорданская виза и билет на паром входят в экскурсию в Петру, а виза — в экскурсию в Иерусалим. Для Иерусалима нам также нужны полные имена вашей матери и отца, копия паспорта и номер мобильного телефона не позднее чем за 24 часа до отправления.",
+        "tr": "En az altı ay geçerli bir pasaport. Ürdün vizesi ve feribot bileti Petra turuna, vize de Kudüs turuna dahildir. Kudüs için ayrıca annenizin ve babanızın tam adlarını, pasaport fotokopinizi ve cep telefonu numaranızı kalkıştan en az 24 saat önce bize iletmeniz gerekir."
+      }
+    },
+    {
+      "candidate": 118,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 18)",
+      "q": {
+        "en": "Is there a minimum age for quad bikes and buggies?",
+        "it": "C'è un'età minima per quad e buggy?",
+        "es": "¿Hay una edad mínima para quads y buggies?",
+        "fr": "Y a-t-il un âge minimum pour les quads et les buggys ?",
+        "de": "Gibt es ein Mindestalter für Quads und Buggys?",
+        "ru": "Есть ли минимальный возраст для квадроциклов и багги?",
+        "tr": "ATV ve buggy için yaş sınırı var mı?"
+      },
+      "a": {
+        "en": "Usually you must be 16 to drive a quad bike and 18 to drive a buggy. Younger children can join as passengers with an adult on a double quad or in a buggy.",
+        "it": "Di solito bisogna avere 16 anni per guidare un quad e 18 per guidare un buggy. I bambini più piccoli possono partecipare come passeggeri con un adulto su un quad doppio o in un buggy.",
+        "es": "Normalmente hay que tener 16 años para conducir un quad y 18 para conducir un buggy. Los niños más pequeños pueden ir como pasajeros con un adulto en un quad doble o en un buggy.",
+        "fr": "En général, il faut avoir 16 ans pour conduire un quad et 18 ans pour conduire un buggy. Les plus jeunes peuvent participer comme passagers avec un adulte sur un quad double ou dans un buggy.",
+        "de": "In der Regel muss man 16 sein, um ein Quad zu fahren, und 18 für einen Buggy. Jüngere Kinder können als Beifahrer mit einem Erwachsenen auf einem Doppel-Quad oder im Buggy mitfahren.",
+        "ru": "Обычно управлять квадроциклом можно с 16 лет, а багги — с 18. Дети младше могут ехать пассажирами со взрослым на двухместном квадроцикле или в багги.",
+        "tr": "Genellikle ATV kullanmak için 16, buggy kullanmak için 18 yaşında olmak gerekir. Daha küçük çocuklar çift kişilik ATV'de veya buggy'de bir yetişkinle yolcu olarak katılabilir."
+      }
+    },
+    {
+      "candidate": 119,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 19)",
+      "q": {
+        "en": "Can non-swimmers join snorkelling trips?",
+        "it": "Chi non sa nuotare può partecipare alle escursioni di snorkeling?",
+        "es": "¿Pueden participar en las excursiones de snorkel quienes no saben nadar?",
+        "fr": "Les personnes qui ne savent pas nager peuvent-elles faire les excursions de snorkeling ?",
+        "de": "Können Nichtschwimmer an Schnorchelausflügen teilnehmen?",
+        "ru": "Можно ли поехать на снорклинг, если не умеешь плавать?",
+        "tr": "Yüzme bilmeyenler şnorkel turlarına katılabilir mi?"
+      },
+      "a": {
+        "en": "Yes. Life jackets are provided, so non-swimmers can float on the surface close to the guide, or simply relax on board. Children must always be supervised by an adult.",
+        "it": "Sì. Vengono forniti i giubbotti salvagente, quindi chi non sa nuotare può galleggiare in superficie vicino alla guida, oppure semplicemente rilassarsi a bordo. I bambini devono essere sempre sorvegliati da un adulto.",
+        "es": "Sí. Se facilitan chalecos salvavidas, así que quienes no saben nadar pueden flotar en la superficie cerca del guía o simplemente relajarse a bordo. Los niños deben estar siempre vigilados por un adulto.",
+        "fr": "Oui. Des gilets de sauvetage sont fournis : les non-nageurs peuvent flotter en surface près du guide, ou simplement se détendre à bord. Les enfants doivent toujours être surveillés par un adulte.",
+        "de": "Ja. Es gibt Schwimmwesten, sodass Nichtschwimmer nahe beim Guide an der Oberfläche treiben oder einfach an Bord entspannen können. Kinder müssen immer von einem Erwachsenen beaufsichtigt werden.",
+        "ru": "Да. Выдаются спасательные жилеты, поэтому те, кто не умеет плавать, могут держаться на поверхности рядом с гидом или просто отдыхать на борту. Дети всегда должны быть под присмотром взрослого.",
+        "tr": "Evet. Can yelekleri verilir; yüzme bilmeyenler rehberin yakınında suyun yüzeyinde kalabilir ya da teknede dinlenebilir. Çocuklar her zaman bir yetişkinin gözetiminde olmalıdır."
+      }
+    },
+    {
+      "candidate": 120,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 20)",
+      "q": {
+        "en": "Are excursions suitable during pregnancy?",
+        "it": "Le escursioni sono adatte in gravidanza?",
+        "es": "¿Son adecuadas las excursiones durante el embarazo?",
+        "fr": "Les excursions conviennent-elles pendant la grossesse ?",
+        "de": "Sind die Ausflüge in der Schwangerschaft geeignet?",
+        "ru": "Подходят ли экскурсии во время беременности?",
+        "tr": "Turlar hamilelikte uygun mu?"
+      },
+      "a": {
+        "en": "We don't recommend quad bikes, buggies, parasailing or long desert drives during pregnancy. Calm boat trips, the Sea Scope and the Glass Bottom Boat are gentler options — please check with your doctor first.",
+        "it": "In gravidanza sconsigliamo quad, buggy, parasailing e lunghi tragitti nel deserto. Le escursioni tranquille in barca, il Sea Scope e la barca con fondo di vetro sono opzioni più delicate — consulta prima il tuo medico.",
+        "es": "Durante el embarazo no recomendamos quads, buggies, parasailing ni largos trayectos por el desierto. Las excursiones tranquilas en barco, el Sea Scope y el barco con fondo de cristal son opciones más suaves; consulta antes con tu médico.",
+        "fr": "Pendant la grossesse, nous déconseillons les quads, les buggys, le parachute ascensionnel et les longs trajets dans le désert. Les sorties en bateau tranquilles, le Sea Scope et le bateau à fond de verre sont des options plus douces — demandez d'abord l'avis de votre médecin.",
+        "de": "In der Schwangerschaft raten wir von Quads, Buggys, Parasailing und langen Wüstenfahrten ab. Ruhige Bootsausflüge, das Sea Scope und das Glasbodenboot sind sanftere Möglichkeiten – bitte sprechen Sie vorher mit Ihrer Ärztin oder Ihrem Arzt.",
+        "ru": "Во время беременности мы не рекомендуем квадроциклы, багги, парасейлинг и долгие поездки по пустыне. Спокойные морские прогулки, Sea Scope и лодка со стеклянным дном — более щадящие варианты; сначала посоветуйтесь с врачом.",
+        "tr": "Hamilelikte ATV, buggy, parasailing ve uzun çöl yolculuklarını önermiyoruz. Sakin tekne turları, Sea Scope ve cam tabanlı tekne daha hafif seçeneklerdir; lütfen önce doktorunuza danışın."
+      }
+    },
+    {
+      "candidate": 121,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 21)",
+      "q": {
+        "en": "Is the company licensed?",
+        "it": "L'agenzia è autorizzata?",
+        "es": "¿La empresa tiene licencia?",
+        "fr": "L'agence est-elle agréée ?",
+        "de": "Ist das Unternehmen lizenziert?",
+        "ru": "Есть ли у компании лицензия?",
+        "tr": "Şirketin lisansı var mı?"
+      },
+      "a": {
+        "en": "Yes. Stella Sharm Tours operates under Heroes Travel, licensed by the Egyptian Ministry of Tourism (licence No. 1367) since 2005.",
+        "it": "Sì. Stella Sharm Tours opera sotto Heroes Travel, autorizzata dal Ministero del Turismo egiziano (licenza n. 1367) dal 2005.",
+        "es": "Sí. Stella Sharm Tours opera bajo Heroes Travel, con licencia del Ministerio de Turismo de Egipto (licencia n.º 1367) desde 2005.",
+        "fr": "Oui. Stella Sharm Tours opère sous Heroes Travel, agréée par le ministère égyptien du Tourisme (licence n° 1367) depuis 2005.",
+        "de": "Ja. Stella Sharm Tours arbeitet unter Heroes Travel, seit 2005 vom ägyptischen Tourismusministerium lizenziert (Lizenz Nr. 1367).",
+        "ru": "Да. Stella Sharm Tours работает под Heroes Travel, лицензированной Министерством туризма Египта (лицензия № 1367) с 2005 года.",
+        "tr": "Evet. Stella Sharm Tours, 2005'ten beri Mısır Turizm Bakanlığı lisanslı (lisans no. 1367) Heroes Travel bünyesinde faaliyet gösterir."
+      }
+    },
+    {
+      "candidate": 122,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 22)",
+      "q": {
+        "en": "Do I need to be a good swimmer for snorkelling?",
+        "it": "Devo essere un buon nuotatore per fare snorkeling?",
+        "es": "¿Tengo que nadar bien para hacer snorkel?",
+        "fr": "Faut-il bien nager pour faire du snorkeling ?",
+        "de": "Muss ich gut schwimmen können, um zu schnorcheln?",
+        "ru": "Нужно ли хорошо плавать для снорклинга?",
+        "tr": "Şnorkel için iyi yüzmem gerekir mi?"
+      },
+      "a": {
+        "en": "No. With a life jacket and mask you can snorkel even as a beginner; our guides stay with you in the water.",
+        "it": "No. Con giubbotto salvagente e maschera puoi fare snorkeling anche da principiante; le nostre guide restano con te in acqua.",
+        "es": "No. Con chaleco salvavidas y máscara puedes hacer snorkel aunque seas principiante; nuestros guías se quedan contigo en el agua.",
+        "fr": "Non. Avec un gilet de sauvetage et un masque, vous pouvez faire du snorkeling même en débutant ; nos guides restent avec vous dans l'eau.",
+        "de": "Nein. Mit Schwimmweste und Maske können auch Anfänger schnorcheln; unsere Guides bleiben mit Ihnen im Wasser.",
+        "ru": "Нет. В спасательном жилете и маске можно плавать с трубкой даже новичку; наши гиды остаются с вами в воде.",
+        "tr": "Hayır. Can yeleği ve maskeyle yeni başlayan biri olarak da şnorkel yapabilirsiniz; rehberlerimiz suda sizinle birlikte olur."
+      }
+    },
+    {
+      "candidate": 123,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 23)",
+      "q": {
+        "en": "How long is the Mount Sinai climb?",
+        "it": "Quanto dura la salita al Monte Sinai?",
+        "es": "¿Cuánto dura la subida al monte Sinaí?",
+        "fr": "Combien de temps dure l'ascension du mont Sinaï ?",
+        "de": "Wie lange dauert der Aufstieg auf den Berg Sinai?",
+        "ru": "Сколько длится подъём на гору Синай?",
+        "tr": "Sina Dağı tırmanışı ne kadar sürer?"
+      },
+      "a": {
+        "en": "About three to four hours up in the dark, and about two hours down. You can walk all the way, or ride a camel for part of the way up — the camels don't go to the top, so the last part is always on foot.",
+        "it": "Circa tre-quattro ore di salita al buio e circa due ore di discesa. Puoi fare tutto a piedi oppure salire in cammello per una parte del percorso — i cammelli non arrivano in cima, quindi l'ultimo tratto è sempre a piedi.",
+        "es": "Unas tres o cuatro horas de subida a oscuras y unas dos horas de bajada. Puedes hacerlo todo a pie o subir parte del camino en camello; los camellos no llegan a la cima, así que el último tramo siempre es a pie.",
+        "fr": "Environ trois à quatre heures de montée dans la nuit et environ deux heures de descente. Vous pouvez tout faire à pied ou monter une partie du chemin à dos de chameau — les chameaux ne vont pas jusqu'au sommet, la dernière partie se fait donc toujours à pied.",
+        "de": "Etwa drei bis vier Stunden Aufstieg im Dunkeln und etwa zwei Stunden Abstieg. Sie können den ganzen Weg gehen oder einen Teil des Aufstiegs auf einem Kamel reiten – die Kamele gehen nicht bis zum Gipfel, das letzte Stück geht man also immer zu Fuß.",
+        "ru": "Около трёх-четырёх часов подъёма в темноте и около двух часов спуска. Можно пройти весь путь пешком или часть подъёма проехать на верблюде — верблюды не доходят до вершины, поэтому последний участок всегда пешком.",
+        "tr": "Karanlıkta yaklaşık üç-dört saat çıkış, yaklaşık iki saat iniş. Tüm yolu yürüyebilir ya da çıkışın bir kısmında deveye binebilirsiniz; develer zirveye kadar çıkmaz, bu yüzden son bölüm her zaman yürüyerek yapılır."
+      }
+    },
+    {
+      "candidate": 124,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 24)",
+      "q": {
+        "en": "What should I wear for Mount Sinai?",
+        "it": "Cosa devo indossare per il Monte Sinai?",
+        "es": "¿Qué ropa debo llevar para el monte Sinaí?",
+        "fr": "Comment m'habiller pour le mont Sinaï ?",
+        "de": "Was sollte ich für den Berg Sinai anziehen?",
+        "ru": "Что надеть для восхождения на Синай?",
+        "tr": "Sina Dağı için ne giymeliyim?"
+      },
+      "a": {
+        "en": "Comfortable sports shoes and warm layers — the summit is cold at night all year and can be close to freezing in winter. Bring a hat, gloves and a scarf from December to February.",
+        "it": "Scarpe sportive comode e abiti caldi a strati — in cima di notte fa freddo tutto l'anno e d'inverno si può arrivare vicino allo zero. Da dicembre a febbraio porta cappello, guanti e sciarpa.",
+        "es": "Zapatillas deportivas cómodas y ropa de abrigo en capas: en la cima hace frío por la noche todo el año y en invierno puede rozar los cero grados. De diciembre a febrero lleva gorro, guantes y bufanda.",
+        "fr": "Des chaussures de sport confortables et des vêtements chauds superposés — au sommet, il fait froid la nuit toute l'année et la température peut approcher zéro en hiver. De décembre à février, prenez un bonnet, des gants et une écharpe.",
+        "de": "Bequeme Sportschuhe und warme Kleidung im Zwiebellook – auf dem Gipfel ist es nachts das ganze Jahr kalt, im Winter kann es fast frieren. Von Dezember bis Februar Mütze, Handschuhe und Schal mitnehmen.",
+        "ru": "Удобные кроссовки и тёплую одежду слоями — на вершине ночью холодно круглый год, а зимой бывает около нуля. С декабря по февраль возьмите шапку, перчатки и шарф.",
+        "tr": "Rahat spor ayakkabıları ve kat kat sıcak giysiler — zirve yıl boyunca geceleri soğuktur, kışın sıfıra yaklaşabilir. Aralık-şubat arasında bere, eldiven ve atkı getirin."
+      }
+    },
+    {
+      "candidate": 125,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 25)",
+      "q": {
+        "en": "What is White Island?",
+        "it": "Che cos'è l'Isola Bianca (White Island)?",
+        "es": "¿Qué es la Isla Blanca (White Island)?",
+        "fr": "Qu'est-ce que l'île Blanche (White Island) ?",
+        "de": "Was ist die White Island?",
+        "ru": "Что такое Белый остров (White Island)?",
+        "tr": "White Island (Beyaz Ada) nedir?"
+      },
+      "a": {
+        "en": "White Island is a sandbank of white sand in turquoise water inside Ras Mohammed National Park. Boats stop there so you can swim and sunbathe between snorkelling stops; it is only reachable by boat.",
+        "it": "L'Isola Bianca è un banco di sabbia bianca in acque turchesi all'interno del Parco Nazionale di Ras Mohammed. Le barche si fermano lì per nuotare e prendere il sole tra una tappa di snorkeling e l'altra; si raggiunge solo in barca.",
+        "es": "La Isla Blanca es un banco de arena blanca en aguas turquesas dentro del Parque Nacional de Ras Mohammed. Los barcos paran allí para nadar y tomar el sol entre las paradas de snorkel; solo se llega en barco.",
+        "fr": "L'île Blanche est un banc de sable blanc dans une eau turquoise, à l'intérieur du parc national de Ras Mohammed. Les bateaux s'y arrêtent pour se baigner et bronzer entre deux arrêts de snorkeling ; on ne peut l'atteindre qu'en bateau.",
+        "de": "Die White Island ist eine weiße Sandbank in türkisfarbenem Wasser im Nationalpark Ras Mohammed. Die Boote halten dort zwischen den Schnorchelstopps zum Baden und Sonnen; erreichbar ist sie nur mit dem Boot.",
+        "ru": "Белый остров — отмель из белого песка в бирюзовой воде на территории национального парка Рас-Мохаммед. Лодки останавливаются там между остановками для снорклинга, чтобы искупаться и позагорать; добраться туда можно только на лодке.",
+        "tr": "White Island, Ras Muhammed Milli Parkı içinde turkuaz sularda beyaz kumlu bir kum adasıdır. Tekneler şnorkel molaları arasında yüzmek ve güneşlenmek için orada durur; oraya sadece tekneyle gidilir."
+      }
+    },
+    {
+      "candidate": 126,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 26)",
+      "q": {
+        "en": "What can you see at Tiran Island?",
+        "it": "Cosa si vede all'isola di Tiran?",
+        "es": "¿Qué se puede ver en la isla de Tirán?",
+        "fr": "Que voit-on à l'île de Tiran ?",
+        "de": "Was kann man bei der Insel Tiran sehen?",
+        "ru": "Что можно увидеть у острова Тиран?",
+        "tr": "Tiran Adası'nda neler görülür?"
+      },
+      "a": {
+        "en": "The Strait of Tiran has four famous reefs — Jackson, Woodhouse, Thomas and Gordon — with very clear water, hard and soft corals and lots of reef fish. Boats snorkel at the reefs around the island; landing on Tiran itself is not allowed.",
+        "it": "Lo Stretto di Tiran ha quattro reef famosi — Jackson, Woodhouse, Thomas e Gordon — con acqua limpidissima, coralli duri e molli e tantissimi pesci di barriera. Le barche fanno snorkeling sui reef intorno all'isola; sbarcare su Tiran non è consentito.",
+        "es": "El estrecho de Tirán tiene cuatro arrecifes famosos —Jackson, Woodhouse, Thomas y Gordon— con aguas muy claras, corales duros y blandos y muchísimos peces de arrecife. Los barcos hacen snorkel en los arrecifes alrededor de la isla; no está permitido desembarcar en Tirán.",
+        "fr": "Le détroit de Tiran compte quatre récifs célèbres — Jackson, Woodhouse, Thomas et Gordon — avec une eau très claire, des coraux durs et mous et une multitude de poissons de récif. Les bateaux font du snorkeling sur les récifs autour de l'île ; il est interdit de débarquer sur Tiran.",
+        "de": "Die Straße von Tiran hat vier berühmte Riffe – Jackson, Woodhouse, Thomas und Gordon – mit sehr klarem Wasser, Hart- und Weichkorallen und unzähligen Rifffischen. Geschnorchelt wird an den Riffen rund um die Insel; das Betreten von Tiran selbst ist nicht erlaubt.",
+        "ru": "В проливе Тиран четыре знаменитых рифа — Джексон, Вудхаус, Томас и Гордон — с очень прозрачной водой, твёрдыми и мягкими кораллами и множеством рифовых рыб. Снорклинг проходит на рифах вокруг острова; высаживаться на сам Тиран запрещено.",
+        "tr": "Tiran Boğazı'nda dört ünlü resif vardır — Jackson, Woodhouse, Thomas ve Gordon — çok berrak suyu, sert ve yumuşak mercanları ve bol resif balığıyla. Tekneler adanın çevresindeki resiflerde şnorkel yapar; Tiran'a çıkmak yasaktır."
+      }
+    },
+    {
+      "candidate": 127,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 27)",
+      "q": {
+        "en": "When is the best time of year for snorkelling in Sharm?",
+        "it": "Qual è il periodo migliore dell'anno per lo snorkeling a Sharm?",
+        "es": "¿Cuál es la mejor época del año para hacer snorkel en Sharm?",
+        "fr": "Quelle est la meilleure période de l'année pour le snorkeling à Charm ?",
+        "de": "Wann ist die beste Jahreszeit zum Schnorcheln in Sharm?",
+        "ru": "Когда лучше всего заниматься снорклингом в Шарме?",
+        "tr": "Şarm'da şnorkel için yılın en iyi zamanı ne zaman?"
+      },
+      "a": {
+        "en": "Snorkelling is good all year. The sea is warmest from June to November (around 26–28°C) and coolest from January to March (around 21–23°C), when a short wetsuit makes it more comfortable.",
+        "it": "Lo snorkeling è bello tutto l'anno. Il mare è più caldo da giugno a novembre (circa 26–28°C) e più fresco da gennaio a marzo (circa 21–23°C), quando una muta corta lo rende più piacevole.",
+        "es": "El snorkel es bueno todo el año. El mar está más cálido de junio a noviembre (unos 26–28°C) y más fresco de enero a marzo (unos 21–23°C), cuando un neopreno corto lo hace más agradable.",
+        "fr": "Le snorkeling est agréable toute l'année. La mer est la plus chaude de juin à novembre (environ 26–28°C) et la plus fraîche de janvier à mars (environ 21–23°C), période où une combinaison courte rend la baignade plus confortable.",
+        "de": "Schnorcheln ist das ganze Jahr über schön. Am wärmsten ist das Meer von Juni bis November (etwa 26–28°C), am kühlsten von Januar bis März (etwa 21–23°C) – dann ist ein kurzer Neoprenanzug angenehmer.",
+        "ru": "Снорклинг хорош круглый год. Море теплее всего с июня по ноябрь (около 26–28°C) и прохладнее всего с января по март (около 21–23°C) — тогда удобнее в коротком гидрокостюме.",
+        "tr": "Şnorkel yıl boyunca güzeldir. Deniz haziran-kasım arasında en sıcak (yaklaşık 26–28°C), ocak-mart arasında en serin (yaklaşık 21–23°C) olur; bu dönemde kısa bir wetsuit daha rahat ettirir."
+      }
+    },
+    {
+      "candidate": 128,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 28)",
+      "q": {
+        "en": "Can I bring a drone?",
+        "it": "Posso portare un drone?",
+        "es": "¿Puedo llevar un dron?",
+        "fr": "Puis-je apporter un drone ?",
+        "de": "Darf ich eine Drohne mitbringen?",
+        "ru": "Можно ли взять с собой дрон?",
+        "tr": "Drone getirebilir miyim?"
+      },
+      "a": {
+        "en": "No. Drones are banned for tourists in Egypt and are confiscated at the airport, so please leave yours at home.",
+        "it": "No. In Egitto i droni sono vietati ai turisti e vengono confiscati in aeroporto, quindi lascia il tuo a casa.",
+        "es": "No. En Egipto los drones están prohibidos para los turistas y se confiscan en el aeropuerto, así que déjalo en casa.",
+        "fr": "Non. Les drones sont interdits aux touristes en Égypte et confisqués à l'aéroport : laissez le vôtre à la maison.",
+        "de": "Nein. Drohnen sind für Touristen in Ägypten verboten und werden am Flughafen beschlagnahmt – lassen Sie Ihre bitte zu Hause.",
+        "ru": "Нет. В Египте дроны для туристов запрещены и изымаются в аэропорту, поэтому оставьте свой дома.",
+        "tr": "Hayır. Mısır'da turistlerin drone kullanması yasaktır ve havalimanında el konur; lütfen drone'unuzu evde bırakın."
+      }
+    },
+    {
+      "candidate": 129,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 29)",
+      "q": {
+        "en": "Is lunch included, and are there vegetarian options?",
+        "it": "Il pranzo è incluso? Ci sono opzioni vegetariane?",
+        "es": "¿Está incluida la comida? ¿Hay opciones vegetarianas?",
+        "fr": "Le déjeuner est-il inclus ? Y a-t-il des options végétariennes ?",
+        "de": "Ist ein Mittagessen inbegriffen, und gibt es vegetarische Optionen?",
+        "ru": "Включён ли обед и есть ли вегетарианские блюда?",
+        "tr": "Öğle yemeği dahil mi, vejetaryen seçenek var mı?"
+      },
+      "a": {
+        "en": "Each trip page shows whether lunch is included. Tell us in your request if you are vegetarian or have allergies and we will arrange it where possible.",
+        "it": "Ogni pagina indica se il pranzo è incluso. Scrivici nella richiesta se sei vegetariano o hai allergie e, dove possibile, ci organizzeremo.",
+        "es": "Cada página indica si la comida está incluida. Dinos en tu solicitud si eres vegetariano o tienes alergias y lo organizaremos siempre que sea posible.",
+        "fr": "Chaque page d'excursion indique si le déjeuner est inclus. Précisez dans votre demande si vous êtes végétarien ou avez des allergies, et nous nous organiserons dans la mesure du possible.",
+        "de": "Jede Ausflugsseite zeigt, ob ein Mittagessen inbegriffen ist. Schreiben Sie in Ihre Anfrage, wenn Sie vegetarisch essen oder Allergien haben – wir kümmern uns darum, wo es möglich ist.",
+        "ru": "На странице каждой экскурсии указано, входит ли обед. Напишите в заявке, если вы вегетарианец или у вас аллергия, и мы постараемся это учесть.",
+        "tr": "Her tur sayfasında öğle yemeğinin dahil olup olmadığı yazar. Vejetaryenseniz ya da alerjiniz varsa talebinizde belirtin; mümkün olduğunca ayarlarız."
+      }
+    },
+    {
+      "candidate": 130,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 30)",
+      "q": {
+        "en": "Which languages do your guides speak?",
+        "it": "Quali lingue parlano le vostre guide?",
+        "es": "¿Qué idiomas hablan vuestros guías?",
+        "fr": "Quelles langues parlent vos guides ?",
+        "de": "Welche Sprachen sprechen Ihre Reiseleiter?",
+        "ru": "На каких языках говорят ваши гиды?",
+        "tr": "Rehberleriniz hangi dilleri konuşuyor?"
+      },
+      "a": {
+        "en": "Guides in Arabic, English, Russian and Italian are available every day. Other languages are possible on request, depending on availability — just ask our team.",
+        "it": "Guide in arabo, inglese, russo e italiano sono disponibili tutti i giorni. Altre lingue sono possibili su richiesta, in base alla disponibilità — basta chiedere al nostro team.",
+        "es": "Hay guías en árabe, inglés, ruso e italiano todos los días. Otros idiomas son posibles bajo petición, según disponibilidad; solo tienes que preguntar a nuestro equipo.",
+        "fr": "Des guides en arabe, anglais, russe et italien sont disponibles tous les jours. D'autres langues sont possibles sur demande, selon les disponibilités — il suffit de demander à notre équipe.",
+        "de": "Reiseleiter auf Arabisch, Englisch, Russisch und Italienisch gibt es jeden Tag. Andere Sprachen sind auf Anfrage je nach Verfügbarkeit möglich – fragen Sie einfach unser Team.",
+        "ru": "Гиды на арабском, английском, русском и итальянском языках доступны каждый день. Другие языки — по запросу, в зависимости от наличия; просто спросите нашу команду.",
+        "tr": "Arapça, İngilizce, Rusça ve İtalyanca rehberler her gün mevcuttur. Diğer diller müsaitliğe göre talep üzerine mümkündür; ekibimize sormanız yeterli."
+      }
+    },
+    {
+      "candidate": 131,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 31)",
+      "q": {
+        "en": "What are the minimum ages for activities?",
+        "it": "Quali sono le età minime per le attività?",
+        "es": "¿Cuáles son las edades mínimas para las actividades?",
+        "fr": "Quels sont les âges minimums pour les activités ?",
+        "de": "Welche Mindestalter gelten für die Aktivitäten?",
+        "ru": "Какой минимальный возраст для разных развлечений?",
+        "tr": "Aktiviteler için yaş sınırları nelerdir?"
+      },
+      "a": {
+        "en": "Quad bikes: 16 to drive, younger children ride as passengers with an adult. Buggies: 18 to drive. Parasailing: about 15–16. Boat trips, the Sea Scope and the Glass Bottom Boat are suitable for all ages.",
+        "it": "Quad: 16 anni per guidare, i bambini più piccoli salgono come passeggeri con un adulto. Buggy: 18 anni per guidare. Parasailing: circa 15–16 anni. Le escursioni in barca, il Sea Scope e la barca con fondo di vetro sono adatti a tutte le età.",
+        "es": "Quads: 16 años para conducir; los niños más pequeños van como pasajeros con un adulto. Buggies: 18 años para conducir. Parasailing: unos 15–16 años. Las excursiones en barco, el Sea Scope y el barco con fondo de cristal son aptos para todas las edades.",
+        "fr": "Quads : 16 ans pour conduire, les plus jeunes montent comme passagers avec un adulte. Buggys : 18 ans pour conduire. Parachute ascensionnel : environ 15–16 ans. Les sorties en bateau, le Sea Scope et le bateau à fond de verre conviennent à tous les âges.",
+        "de": "Quads: ab 16 Jahren selbst fahren, jüngere Kinder fahren als Beifahrer mit einem Erwachsenen. Buggys: ab 18 Jahren selbst fahren. Parasailing: etwa ab 15–16 Jahren. Bootsausflüge, das Sea Scope und das Glasbodenboot sind für jedes Alter geeignet.",
+        "ru": "Квадроциклы: управлять с 16 лет, дети младше едут пассажирами со взрослым. Багги: управлять с 18 лет. Парасейлинг: примерно с 15–16 лет. Морские прогулки, Sea Scope и лодка со стеклянным дном подходят для любого возраста.",
+        "tr": "ATV: kullanmak için 16 yaş; daha küçük çocuklar bir yetişkinle yolcu olarak biner. Buggy: kullanmak için 18 yaş. Parasailing: yaklaşık 15–16 yaş. Tekne turları, Sea Scope ve cam tabanlı tekne her yaşa uygundur."
+      }
+    },
+    {
+      "candidate": 132,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 32)",
+      "q": {
+        "en": "What should I bring on a boat trip?",
+        "it": "Cosa devo portare per un'escursione in barca?",
+        "es": "¿Qué debo llevar en una excursión en barco?",
+        "fr": "Que dois-je emporter pour une sortie en bateau ?",
+        "de": "Was sollte ich auf einen Bootsausflug mitnehmen?",
+        "ru": "Что взять с собой на морскую прогулку?",
+        "tr": "Tekne turuna yanıma ne almalıyım?"
+      },
+      "a": {
+        "en": "Your passport or a copy (checked at the marina), swimwear, a towel, a change of clothes, reef-safe sun cream, a hat and sunglasses, and seasickness tablets if you need them. Wetsuits can be rented on board.",
+        "it": "Il passaporto o una copia (controllato in marina), costume, asciugamano, un cambio di vestiti, crema solare amica del reef, cappello e occhiali da sole, e pastiglie contro il mal di mare se ti servono. A bordo si possono noleggiare le mute.",
+        "es": "El pasaporte o una copia (se revisa en el puerto deportivo), bañador, toalla, ropa de recambio, protector solar respetuoso con los arrecifes, gorra y gafas de sol, y pastillas para el mareo si las necesitas. A bordo se pueden alquilar trajes de neopreno.",
+        "fr": "Votre passeport ou une copie (contrôlé à la marina), un maillot de bain, une serviette, des vêtements de rechange, une crème solaire respectueuse des récifs, un chapeau et des lunettes de soleil, et des comprimés contre le mal de mer si besoin. Des combinaisons peuvent être louées à bord.",
+        "de": "Reisepass oder eine Kopie (wird in der Marina kontrolliert), Badesachen, Handtuch, Wechselkleidung, riffschonende Sonnencreme, Hut und Sonnenbrille sowie bei Bedarf Tabletten gegen Seekrankheit. Neoprenanzüge können an Bord geliehen werden.",
+        "ru": "Паспорт или его копию (проверяют в марине), купальник, полотенце, сменную одежду, безопасный для рифов солнцезащитный крем, головной убор и солнечные очки, а при необходимости — таблетки от укачивания. Гидрокостюм можно взять напрокат на борту.",
+        "tr": "Pasaportunuz ya da fotokopisi (marinada kontrol edilir), mayo, havlu, yedek kıyafet, mercan dostu güneş kremi, şapka ve güneş gözlüğü, gerekirse deniz tutmasına karşı ilaç. Teknede wetsuit kiralanabilir."
+      }
+    },
+    {
+      "candidate": 133,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 33)",
+      "q": {
+        "en": "Tiran Island or Ras Mohammed — which is better for snorkelling?",
+        "it": "Isola di Tiran o Ras Mohammed: quale è meglio per lo snorkeling?",
+        "es": "Isla de Tirán o Ras Mohammed: ¿cuál es mejor para hacer snorkel?",
+        "fr": "Île de Tiran ou Ras Mohammed : lequel est le mieux pour le snorkeling ?",
+        "de": "Insel Tiran oder Ras Mohammed – was ist besser zum Schnorcheln?",
+        "ru": "Остров Тиран или Рас-Мохаммед — где лучше снорклинг?",
+        "tr": "Tiran Adası mı Ras Muhammed mi — şnorkel için hangisi daha iyi?"
+      },
+      "a": {
+        "en": "Ras Mohammed has calmer, sheltered stops and the White Island sandbank, so it is the easier choice for beginners and families. Tiran's reefs in the open strait have exceptionally clear water but can be windier, with stronger currents, so they suit confident swimmers.",
+        "it": "Ras Mohammed ha tappe più calme e riparate e il banco di sabbia dell'Isola Bianca, quindi è la scelta più facile per principianti e famiglie. I reef di Tiran, nello stretto aperto, hanno un'acqua eccezionalmente limpida ma possono essere più ventosi, con correnti più forti, e sono adatti a nuotatori sicuri.",
+        "es": "Ras Mohammed tiene paradas más tranquilas y resguardadas y el banco de arena de la Isla Blanca, así que es la opción más fácil para principiantes y familias. Los arrecifes de Tirán, en el estrecho abierto, tienen un agua excepcionalmente clara pero puede haber más viento y corrientes más fuertes, por lo que son para nadadores seguros.",
+        "fr": "Ras Mohammed offre des arrêts plus calmes et abrités et le banc de sable de l'île Blanche : c'est le choix le plus facile pour les débutants et les familles. Les récifs de Tiran, dans le détroit ouvert, ont une eau exceptionnellement claire mais peuvent être plus venteux, avec des courants plus forts ; ils conviennent aux nageurs à l'aise.",
+        "de": "Ras Mohammed hat ruhigere, geschützte Stopps und die Sandbank White Island und ist daher die einfachere Wahl für Anfänger und Familien. Die Riffe von Tiran in der offenen Meerenge haben außergewöhnlich klares Wasser, können aber windiger sein und stärkere Strömungen haben – sie eignen sich für sichere Schwimmer.",
+        "ru": "В Рас-Мохаммеде более спокойные, защищённые места и отмель Белого острова, поэтому это более простой вариант для новичков и семей. Рифы Тирана в открытом проливе отличаются исключительно прозрачной водой, но там бывает ветренее и течения сильнее, поэтому они подходят уверенным пловцам.",
+        "tr": "Ras Muhammed'de daha sakin, korunaklı duraklar ve White Island kum adası vardır; bu yüzden yeni başlayanlar ve aileler için daha kolay seçimdir. Açık boğazdaki Tiran resiflerinin suyu olağanüstü berraktır ama daha rüzgârlı olabilir ve akıntılar daha güçlüdür; kendine güvenen yüzücülere uygundur."
+      }
+    },
+    {
+      "candidate": 134,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 34)",
+      "q": {
+        "en": "What is Ras Mohammed National Park?",
+        "it": "Che cos'è il Parco Nazionale di Ras Mohammed?",
+        "es": "¿Qué es el Parque Nacional de Ras Mohammed?",
+        "fr": "Qu'est-ce que le parc national de Ras Mohammed ?",
+        "de": "Was ist der Nationalpark Ras Mohammed?",
+        "ru": "Что такое национальный парк Рас-Мохаммед?",
+        "tr": "Ras Muhammed Milli Parkı nedir?"
+      },
+      "a": {
+        "en": "Egypt's first national park, at the southern tip of the Sinai where the Gulfs of Suez and Aqaba meet. It protects some of the richest coral reefs in the Red Sea, as well as mangroves, the Magic Lake and the White Island sandbank.",
+        "it": "Il primo parco nazionale dell'Egitto, sulla punta meridionale del Sinai, dove si incontrano il Golfo di Suez e il Golfo di Aqaba. Protegge alcune delle barriere coralline più ricche del Mar Rosso, oltre alle mangrovie, al Magic Lake e al banco di sabbia dell'Isola Bianca.",
+        "es": "El primer parque nacional de Egipto, en el extremo sur del Sinaí, donde se unen los golfos de Suez y de Áqaba. Protege algunos de los arrecifes de coral más ricos del mar Rojo, además de manglares, el Magic Lake y el banco de arena de la Isla Blanca.",
+        "fr": "Le premier parc national d'Égypte, à la pointe sud du Sinaï, là où se rejoignent les golfes de Suez et d'Aqaba. Il protège certains des récifs coralliens les plus riches de la mer Rouge, ainsi que des mangroves, le Magic Lake et le banc de sable de l'île Blanche.",
+        "de": "Ägyptens erster Nationalpark, an der Südspitze des Sinai, wo der Golf von Suez und der Golf von Akaba aufeinandertreffen. Er schützt einige der artenreichsten Korallenriffe des Roten Meeres sowie Mangroven, den Magic Lake und die Sandbank White Island.",
+        "ru": "Первый национальный парк Египта на южной оконечности Синая, где сходятся Суэцкий и Акабский заливы. Он охраняет одни из самых богатых коралловых рифов Красного моря, а также мангровые заросли, Волшебное озеро (Magic Lake) и отмель Белого острова.",
+        "tr": "Mısır'ın ilk milli parkı; Sina'nın güney ucunda, Süveyş ve Akabe körfezlerinin buluştuğu yerdedir. Kızıldeniz'in en zengin mercan resiflerinden bazılarını, mangrovları, Magic Lake'i ve White Island kum adasını korur."
+      }
+    },
+    {
+      "candidate": 135,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 35)",
+      "q": {
+        "en": "What should I bring on a desert safari?",
+        "it": "Cosa devo portare per un safari nel deserto?",
+        "es": "¿Qué debo llevar en un safari por el desierto?",
+        "fr": "Que dois-je emporter pour un safari dans le désert ?",
+        "de": "Was sollte ich auf eine Wüstensafari mitnehmen?",
+        "ru": "Что взять с собой на сафари в пустыню?",
+        "tr": "Çöl safarisine yanıma ne almalıyım?"
+      },
+      "a": {
+        "en": "Closed shoes, sunglasses, a scarf or buff against the dust, and a warm layer for sunrise or evening trips in winter.",
+        "it": "Scarpe chiuse, occhiali da sole, una sciarpa o uno scaldacollo contro la polvere e, d'inverno, un capo caldo per le escursioni all'alba o di sera.",
+        "es": "Calzado cerrado, gafas de sol, un pañuelo o braga para el polvo y, en invierno, una prenda de abrigo para las salidas al amanecer o por la tarde-noche.",
+        "fr": "Des chaussures fermées, des lunettes de soleil, un foulard ou un tour de cou contre la poussière et, en hiver, une couche chaude pour les sorties au lever du soleil ou en soirée.",
+        "de": "Geschlossene Schuhe, Sonnenbrille, ein Tuch oder Schlauchschal gegen den Staub und im Winter eine warme Schicht für Touren bei Sonnenaufgang oder am Abend.",
+        "ru": "Закрытую обувь, солнечные очки, шарф или бафф от пыли, а зимой — тёплую одежду для поездок на рассвете или вечером.",
+        "tr": "Kapalı ayakkabı, güneş gözlüğü, toza karşı bir eşarp veya boyunluk ve kışın gün doğumu ya da akşam turları için kalın bir üst."
+      }
+    },
+    {
+      "candidate": 136,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 36)",
+      "q": {
+        "en": "Which tickets are included on the Cairo trips?",
+        "it": "Quali biglietti sono inclusi nelle escursioni al Cairo?",
+        "es": "¿Qué entradas están incluidas en las excursiones a El Cairo?",
+        "fr": "Quels billets sont compris dans les excursions au Caire ?",
+        "de": "Welche Eintritte sind bei den Kairo-Ausflügen inbegriffen?",
+        "ru": "Какие билеты входят в экскурсии в Каир?",
+        "tr": "Kahire turlarında hangi biletler dahil?"
+      },
+      "a": {
+        "en": "Museum entrance (Old or Grand Egyptian Museum) and the visit to the Pyramids and the Sphinx are included on every Cairo trip. Entry inside the Great Pyramid is a separate ticket.",
+        "it": "L'ingresso al museo (Museo Egizio o Grand Egyptian Museum) e la visita alle Piramidi e alla Sfinge sono inclusi in ogni escursione al Cairo. L'ingresso all'interno della Grande Piramide è un biglietto a parte.",
+        "es": "La entrada al museo (Museo Egipcio o Gran Museo Egipcio) y la visita a las Pirámides y la Esfinge están incluidas en todas las excursiones a El Cairo. La entrada al interior de la Gran Pirámide es una entrada aparte.",
+        "fr": "L'entrée du musée (ancien Musée égyptien ou Grand Musée égyptien) et la visite des Pyramides et du Sphinx sont comprises dans toutes les excursions au Caire. L'entrée à l'intérieur de la Grande Pyramide est un billet à part.",
+        "de": "Der Museumseintritt (Ägyptisches Museum oder Grand Egyptian Museum) und der Besuch der Pyramiden und der Sphinx sind bei jedem Kairo-Ausflug inbegriffen. Der Eintritt ins Innere der Cheops-Pyramide ist ein separates Ticket.",
+        "ru": "Вход в музей (Старый Египетский музей или Большой Египетский музей) и посещение пирамид и Сфинкса входят во все экскурсии в Каир. Вход внутрь пирамиды Хеопса — отдельный билет.",
+        "tr": "Müze girişi (Eski Mısır Müzesi veya Büyük Mısır Müzesi) ile Piramitler ve Sfenks ziyareti tüm Kahire turlarına dahildir. Büyük Piramit'in içine giriş ayrı bir bilettir."
+      }
+    },
+    {
+      "candidate": 137,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 37)",
+      "q": {
+        "en": "What should I wear and bring for Cairo?",
+        "it": "Cosa indossare e portare per il Cairo?",
+        "es": "¿Qué ropa y qué cosas debo llevar a El Cairo?",
+        "fr": "Que porter et emporter pour Le Caire ?",
+        "de": "Was sollte ich für Kairo anziehen und mitnehmen?",
+        "ru": "Что надеть и взять с собой в Каир?",
+        "tr": "Kahire için ne giymeli ve yanıma ne almalıyım?"
+      },
+      "a": {
+        "en": "Comfortable walking shoes, sun protection, modest clothing for mosques and churches (shoulders and knees covered), a warm layer for the bus or the evening, and cash for extras and tips.",
+        "it": "Scarpe comode da camminata, protezione solare, abiti sobri per moschee e chiese (spalle e ginocchia coperte), un capo caldo per il pullman o la sera e contanti per extra e mance.",
+        "es": "Calzado cómodo para caminar, protección solar, ropa discreta para mezquitas e iglesias (hombros y rodillas cubiertos), una prenda de abrigo para el autobús o la noche y efectivo para extras y propinas.",
+        "fr": "Des chaussures de marche confortables, une protection solaire, une tenue correcte pour les mosquées et les églises (épaules et genoux couverts), une couche chaude pour le bus ou la soirée, et des espèces pour les extras et les pourboires.",
+        "de": "Bequeme Laufschuhe, Sonnenschutz, angemessene Kleidung für Moscheen und Kirchen (Schultern und Knie bedeckt), eine warme Schicht für den Bus oder den Abend sowie Bargeld für Extras und Trinkgeld.",
+        "ru": "Удобную обувь для ходьбы, защиту от солнца, закрытую одежду для мечетей и церквей (плечи и колени покрыты), тёплую вещь для автобуса или вечера и наличные на дополнительные расходы и чаевые.",
+        "tr": "Rahat yürüyüş ayakkabıları, güneş koruması, camiler ve kiliseler için uygun kıyafet (omuzlar ve dizler kapalı), otobüs veya akşam için kalın bir üst ve ekstralar ile bahşiş için nakit."
+      }
+    },
+    {
+      "candidate": 138,
+      "home": "faq",
+      "source": "Owner answers 2026-12-04 (docs/seo/owner-review/content_en_final.json, item 38)",
+      "q": {
+        "en": "Do I need to be fit for Mount Sinai?",
+        "it": "Serve essere allenati per il Monte Sinai?",
+        "es": "¿Hay que estar en forma para el monte Sinaí?",
+        "fr": "Faut-il être en bonne condition physique pour le mont Sinaï ?",
+        "de": "Muss ich für den Berg Sinai fit sein?",
+        "ru": "Нужна ли хорошая физическая форма для восхождения на Синай?",
+        "tr": "Sina Dağı için formda olmam gerekir mi?"
+      },
+      "a": {
+        "en": "Reasonable fitness is needed for the night climb. It is not recommended for people with heart, knee or breathing problems.",
+        "it": "Per la salita notturna serve una discreta forma fisica. Non è consigliata a chi ha problemi cardiaci, alle ginocchia o respiratori.",
+        "es": "Para la subida nocturna se necesita una forma física razonable. No se recomienda a personas con problemas de corazón, de rodillas o respiratorios.",
+        "fr": "Une condition physique correcte est nécessaire pour l'ascension de nuit. Elle est déconseillée aux personnes ayant des problèmes cardiaques, de genoux ou respiratoires.",
+        "de": "Für den nächtlichen Aufstieg braucht man eine ordentliche Kondition. Für Menschen mit Herz-, Knie- oder Atemproblemen wird er nicht empfohlen.",
+        "ru": "Для ночного подъёма нужна неплохая физическая форма. Он не рекомендуется людям с проблемами сердца, коленей или дыхания.",
+        "tr": "Gece tırmanışı için makul bir kondisyon gerekir. Kalp, diz veya solunum sorunu olanlara önerilmez."
       }
     }
   ]
