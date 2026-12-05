@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The 10 guide pages are complete in seven languages** (owner-approved text, 2026-12-04/05) — `data/content/guides-draft.json` now holds the final English text with every confirmation marker resolved (all park, port, marina and safari fees included, Mount Sinai on Sunday/Wednesday/Friday evenings, guide languages, visas) and hand-written IT/ES/FR/DE/RU/TR with the same headings and lists. `pnpm db:seed-content --update-drafts` replaces the text of guides that are still drafts; published pages are never touched. Note: the pages are still shorter than the publish check requires (300 words for a guide) and have no author or sources yet.
+
 - Added the Assal VIP boat trip to Ras Mohammed and White Island at €45 per person, with optional scuba diving and two cabin choices, four owner photos and an owner video. Trip copy and photo descriptions are available in all seven core languages.
 
 - Admin buttons show focus rings during keyboard navigation. Request statuses scroll in one row, and the Collections header uses a labeled archive control.

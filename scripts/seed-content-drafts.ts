@@ -3,6 +3,13 @@
 // never publishes anything.
 //
 //   pnpm db:seed-content
+//
+// With --update-drafts, pages that already exist and are still DRAFTS get
+// the file's title, summary and body (all seven languages). Published pages
+// are never touched. Use it once after the file is replaced by owner-approved
+// text (2026-12-05); it overwrites text typed into those drafts in the admin.
+//
+//   pnpm db:seed-content --update-drafts
 import { readFile } from 'node:fs/promises';
 import { connectDatabase } from '../packages/db/src/index';
 import { contentPages } from '../packages/db/src/schema';
@@ -15,6 +22,9 @@ if (!url) throw new Error('Set DATABASE_URL');
 export async function seedContentDrafts(
   db: ReturnType<typeof connectDatabase>['db'],
   file = new URL('../data/content/guides-draft.json', import.meta.url),
+  options: {
+    updateDrafts?: ReturnType<typeof connectDatabase>['pool'];
+  } = {},
 ) {
   const { pages } = JSON.parse(await readFile(file, 'utf8')) as {
     pages: unknown[];
@@ -59,7 +69,27 @@ export async function seedContentDrafts(
         status: 'draft' as const,
       })),
     );
-  return { inserted: fresh.length, skipped: existing.size };
+  let updated = 0;
+  if (options.updateDrafts)
+    for (const p of parsed.filter((p) => existing.has(p.slug))) {
+      const result = await options.updateDrafts.query(
+        `update content_pages
+            set title = $2, summary = $3, body = $4, updated_at = now()
+          where slug = $1 and status = 'draft'`,
+        [
+          p.slug,
+          JSON.stringify(p.title),
+          p.summary ? JSON.stringify(p.summary) : null,
+          p.body ? JSON.stringify(p.body) : null,
+        ],
+      );
+      updated += result.rowCount ?? 0;
+    }
+  return {
+    inserted: fresh.length,
+    updated,
+    skipped: existing.size - updated,
+  };
 }
 
 if (
@@ -68,7 +98,13 @@ if (
 ) {
   const { db, pool } = connectDatabase(url);
   try {
-    console.log(await seedContentDrafts(db));
+    console.log(
+      await seedContentDrafts(db, undefined, {
+        updateDrafts: process.argv.includes('--update-drafts')
+          ? pool
+          : undefined,
+      }),
+    );
   } finally {
     await pool.end();
   }
