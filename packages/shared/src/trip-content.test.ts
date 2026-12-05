@@ -41,6 +41,16 @@ describe('owner-approved trip content', () => {
           t.description.en.split('\n\n').length,
         );
   });
+  it('has a search title and description for every trip, without prices', () => {
+    for (const t of file.trips) {
+      expect(t.seo, t.slug).toBeDefined();
+      for (const v of [
+        ...Object.values(t.seo!.title),
+        ...Object.values(t.seo!.description),
+      ])
+        expect(v, t.slug).not.toMatch(/[€$£]/);
+    }
+  });
   it('never says a park, port or marina fee is paid on the day', () => {
     for (const t of file.trips)
       for (const text of [t.description, ...t.bring, ...t.notes])

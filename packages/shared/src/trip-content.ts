@@ -20,6 +20,18 @@ export const tripContentFile = z.object({
       excludes: z.array(seven).max(30),
       bring: z.array(seven).max(30),
       notes: z.array(seven).max(20),
+      seo: z
+        .strictObject({
+          title: seven.refine(
+            (v) => Object.values(v).every((x) => x.length <= 60),
+            'search title longer than 60 characters',
+          ),
+          description: seven.refine(
+            (v) => Object.values(v).every((x) => x.length <= 158),
+            'search description longer than 158 characters',
+          ),
+        })
+        .optional(),
       schedule: z
         .strictObject({
           daysLabel: seven,

@@ -1,7 +1,7 @@
 // Writes the owner-approved trip page content (data/content/trip-content.json)
 // into existing trips: description, "Not included" and "What to bring" items,
-// the public "Good to know" notes and, for the VIP boats, the run days and
-// times the owner gave. All seven core languages are written into the
+// the public "Good to know" notes, the search title and description and,
+// for the VIP boats, the run days and times the owner gave. All seven core languages are written into the
 // content columns, which take precedence over translation rows.
 //
 // Dry run by default: it prints what would change and writes nothing.
@@ -81,6 +81,12 @@ export async function seedTripContent(
         if (!same(now, wanted)) changes.push(type);
       }
       if (
+        t.seo &&
+        (!same(trip.seo_title, t.seo.title) ||
+          !same(trip.seo_description, t.seo.description))
+      )
+        changes.push('seo');
+      if (
         t.schedule &&
         (!same(trip.days_label, t.schedule.daysLabel) ||
           trip.departure_label !== t.schedule.departureLabel ||
@@ -102,6 +108,8 @@ export async function seedTripContent(
         daysLabel: trip.days_label,
         departureLabel: trip.departure_label,
         returnLabel: trip.return_label,
+        seoTitle: trip.seo_title,
+        seoDescription: trip.seo_description,
         items,
       };
       await client.query(
@@ -110,6 +118,8 @@ export async function seedTripContent(
                 days_label = coalesce($4::jsonb, days_label),
                 departure_label = coalesce($5, departure_label),
                 return_label = coalesce($6, return_label),
+                seo_title = coalesce($7::jsonb, seo_title),
+                seo_description = coalesce($8::jsonb, seo_description),
                 updated_at = now()
           where id = $1`,
         [
@@ -119,6 +129,8 @@ export async function seedTripContent(
           t.schedule ? JSON.stringify(t.schedule.daysLabel) : null,
           t.schedule?.departureLabel ?? null,
           t.schedule?.returnLabel ?? null,
+          t.seo ? JSON.stringify(t.seo.title) : null,
+          t.seo ? JSON.stringify(t.seo.description) : null,
         ],
       );
       await client.query(
@@ -140,6 +152,7 @@ export async function seedTripContent(
         notes: t.notes,
         excludes: t.excludes,
         bring: t.bring,
+        ...(t.seo ? { seo: t.seo } : {}),
         ...(t.schedule ?? {}),
       };
       await client.query(

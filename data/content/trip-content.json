@@ -1,5 +1,5 @@
 {
-  "_note": "Owner-approved trip page content (owner answers 2026-12-04/05; source: docs/seo/owner-review/content_en_final.json -> trips). EN is the approved text; IT/ES/FR/DE/RU/TR are written by hand from it with the same numbers, times, ages and names. description = 2 paragraphs separated by a blank line; excludes/bring = trip items of that type (replace the existing ones); notes = the public 'Good to know' list; schedule = run days and times the owner gave for the two VIP boats. Applied by scripts/seed-trip-content.ts (dry run by default, --apply to write).",
+  "_note": "Owner-approved trip page content (owner answers 2026-12-04/05; source: docs/seo/owner-review/content_en_final.json -> trips). EN is the approved text; IT/ES/FR/DE/RU/TR are written by hand from it with the same numbers, times, ages and names. description = 2 paragraphs separated by a blank line; excludes/bring = trip items of that type (replace the existing ones); notes = the public 'Good to know' list; schedule = run days and times the owner gave for the two VIP boats. Applied by scripts/seed-trip-content.ts (dry run by default, --apply to write). seo = the search title (max 60 characters; the site adds \" | Stella Sharm Tours\" when it fits) and meta description (max 158) per language; no prices, because prices change in the admin.",
   "approvedOn": "2026-12-05",
   "trips": [
     {
@@ -135,7 +135,27 @@
           "ru": "Много ходьбы по плато пирамид — по песку и неровной земле.",
           "tr": "Piramitler platosunda kum ve engebeli zeminde bolca yürüyüş."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Cairo & Pyramids by Bus from Sharm – Egyptian Museum",
+          "it": "Il Cairo e le Piramidi in pullman da Sharm – Museo Egizio",
+          "es": "El Cairo y las Pirámides en bus desde Sharm – Museo Egipcio",
+          "fr": "Le Caire et les Pyramides en bus depuis Charm",
+          "de": "Kairo & Pyramiden mit dem Bus ab Sharm – Ägyptisches Museum",
+          "ru": "Каир и пирамиды на автобусе из Шарма – Египетский музей",
+          "tr": "Şarm'dan otobüsle Kahire ve Piramitler – Mısır Müzesi"
+        },
+        "description": {
+          "en": "Overnight bus from Sharm El Sheikh to the Giza Pyramids, the Sphinx and the Egyptian Museum with a licensed guide and lunch. Full Egyptian visa needed.",
+          "it": "Giornata in pullman notturno da Sharm alle Piramidi di Giza, alla Sfinge e al Museo Egizio con guida autorizzata e pranzo. Serve il visto egiziano completo.",
+          "es": "Día en bus nocturno desde Sharm a las Pirámides de Guiza, la Esfinge y el Museo Egipcio con guía oficial y comida. Se necesita visado egipcio completo.",
+          "fr": "Journée en bus de nuit depuis Charm : Pyramides de Gizeh, Sphinx et Musée égyptien avec guide agréé et déjeuner. Visa égyptien complet requis.",
+          "de": "Tagesausflug im Nachtbus ab Sharm: Pyramiden von Gizeh, Sphinx und Ägyptisches Museum mit Reiseleiter und Mittagessen. Volles Ägypten-Visum nötig.",
+          "ru": "Ночной автобус из Шарма: пирамиды Гизы, Сфинкс и Египетский музей с лицензированным гидом и обедом. Нужна полная египетская виза.",
+          "tr": "Şarm'dan gece otobüsüyle Gize Piramitleri, Sfenks ve Mısır Müzesi; lisanslı rehber ve öğle yemeği dahil. Tam Mısır vizesi gerekir."
+        }
+      }
     },
     {
       "slug": "cairo-bus-gem",
@@ -261,7 +281,27 @@
           "ru": "Долгий день: много ходьбы по музею и по плато.",
           "tr": "Müzenin içinde ve platoda bolca yürüyüşlü uzun bir gün."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Cairo by Bus from Sharm – Grand Egyptian Museum & Pyramids",
+          "it": "Il Cairo in pullman da Sharm – Grand Egyptian Museum",
+          "es": "El Cairo en bus desde Sharm – Gran Museo Egipcio y Pirámides",
+          "fr": "Le Caire en bus depuis Charm – Grand Musée égyptien",
+          "de": "Kairo mit dem Bus ab Sharm – Grand Egyptian Museum",
+          "ru": "Каир на автобусе из Шарма – Большой Египетский музей",
+          "tr": "Şarm'dan otobüsle Kahire – Büyük Mısır Müzesi ve Piramitler"
+        },
+        "description": {
+          "en": "Overnight bus from Sharm to the Grand Egyptian Museum with Tutankhamun's treasures, the Giza Pyramids and the Sphinx. Licensed guide and lunch included.",
+          "it": "Pullman notturno da Sharm al nuovo Grand Egyptian Museum con i tesori di Tutankhamon, le Piramidi di Giza e la Sfinge. Guida autorizzata e pranzo inclusi.",
+          "es": "Bus nocturno desde Sharm al nuevo Gran Museo Egipcio con los tesoros de Tutankamón, las Pirámides de Guiza y la Esfinge. Guía oficial y comida incluidos.",
+          "fr": "Bus de nuit depuis Charm vers le Grand Musée égyptien et les trésors de Toutânkhamon, les Pyramides de Gizeh et le Sphinx. Guide et déjeuner compris.",
+          "de": "Nachtbus ab Sharm zum neuen Grand Egyptian Museum mit Tutanchamuns Schätzen, zu den Pyramiden von Gizeh und zur Sphinx. Reiseleiter und Mittagessen inklusive.",
+          "ru": "Ночной автобус из Шарма в Большой Египетский музей с сокровищами Тутанхамона, к пирамидам Гизы и Сфинксу. Гид и обед включены.",
+          "tr": "Şarm'dan gece otobüsüyle Tutankamon hazineleriyle Büyük Mısır Müzesi, Gize Piramitleri ve Sfenks. Lisanslı rehber ve öğle yemeği dahil."
+        }
+      }
     },
     {
       "slug": "cairo-plane-1-day",
@@ -378,7 +418,27 @@
           "ru": "Действуют правила авиакомпании о багаже и безопасности; не кладите жидкости и острые предметы в ручную кладь.",
           "tr": "Havayolunun bagaj ve güvenlik kuralları geçerlidir; sıvıları ve kesici aletleri el bagajına koymayın."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Cairo by Plane from Sharm in One Day – Pyramids & GEM",
+          "it": "Il Cairo in aereo da Sharm in un giorno – Piramidi e GEM",
+          "es": "El Cairo en avión desde Sharm en un día – Pirámides y GEM",
+          "fr": "Le Caire en avion depuis Charm en une journée",
+          "de": "Kairo mit dem Flugzeug ab Sharm an einem Tag",
+          "ru": "Каир на самолёте из Шарма за один день – пирамиды",
+          "tr": "Şarm'dan uçakla günübirlik Kahire – Piramitler ve GEM"
+        },
+        "description": {
+          "en": "Fly from Sharm to Cairo in about an hour: Grand Egyptian Museum, Giza Pyramids and the Sphinx with a licensed guide and lunch, back the same evening.",
+          "it": "In aereo da Sharm al Cairo in circa un'ora: Grand Egyptian Museum, Piramidi di Giza e Sfinge con guida autorizzata e pranzo, rientro in serata.",
+          "es": "Vuela de Sharm a El Cairo en una hora: Gran Museo Egipcio, Pirámides de Guiza y la Esfinge con guía oficial y comida; regreso por la tarde.",
+          "fr": "Vol Charm–Le Caire en une heure environ : Grand Musée égyptien, Pyramides de Gizeh et Sphinx avec guide agréé et déjeuner, retour le soir.",
+          "de": "In etwa einer Stunde von Sharm nach Kairo: Grand Egyptian Museum, Pyramiden von Gizeh und Sphinx mit Reiseleiter und Mittagessen, abends zurück.",
+          "ru": "Перелёт из Шарма в Каир около часа: Большой Египетский музей, пирамиды Гизы и Сфинкс с гидом и обедом, вечером обратно.",
+          "tr": "Şarm'dan Kahire'ye yaklaşık bir saatlik uçuş: Büyük Mısır Müzesi, Gize Piramitleri ve Sfenks; rehber ve öğle yemeği dahil, akşam dönüş."
+        }
+      }
     },
     {
       "slug": "cairo-bus-2-days",
@@ -495,7 +555,27 @@
           "ru": "Одноместные номера — по запросу за доплату.",
           "tr": "Tek kişilik odalar talep üzerine ek ücretle mevcuttur."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Cairo 2 Days by Bus from Sharm – Pyramids, Museum & Hotel",
+          "it": "Il Cairo in 2 giorni in pullman da Sharm – con hotel",
+          "es": "El Cairo en 2 días en bus desde Sharm – con hotel",
+          "fr": "Le Caire en 2 jours en bus depuis Charm – avec hôtel",
+          "de": "Kairo in 2 Tagen mit dem Bus ab Sharm – mit Hotel",
+          "ru": "Каир за 2 дня на автобусе из Шарма – с отелем",
+          "tr": "Şarm'dan otobüsle 2 günlük Kahire turu – otel dahil"
+        },
+        "description": {
+          "en": "Two days in Cairo from Sharm: Grand Egyptian Museum, Giza Pyramids and the Sphinx, a hotel night with breakfast, then Coptic or Islamic Cairo and the bazaar.",
+          "it": "Due giorni al Cairo da Sharm: Grand Egyptian Museum, Piramidi e Sfinge, notte in hotel con colazione, poi Cairo copto o islamico e il bazar.",
+          "es": "Dos días en El Cairo desde Sharm: Gran Museo Egipcio, Pirámides y Esfinge, noche de hotel con desayuno y después el Cairo copto o islámico y el bazar.",
+          "fr": "Deux jours au Caire depuis Charm : Grand Musée égyptien, Pyramides et Sphinx, nuit d'hôtel avec petit-déjeuner, puis Caire copte ou islamique et bazar.",
+          "de": "Zwei Tage Kairo ab Sharm: Grand Egyptian Museum, Pyramiden und Sphinx, Hotelnacht mit Frühstück, dann koptisches oder islamisches Kairo und Basar.",
+          "ru": "Два дня в Каире из Шарма: Большой Египетский музей, пирамиды и Сфинкс, ночь в отеле с завтраком, затем коптский или исламский Каир и базар.",
+          "tr": "Şarm'dan iki gün Kahire: Büyük Mısır Müzesi, Piramitler ve Sfenks, kahvaltılı otel gecesi, ardından Kıpti veya İslami Kahire ve çarşı."
+        }
+      }
     },
     {
       "slug": "cairo-alexandria-bus-2-days",
@@ -612,7 +692,27 @@
           "ru": "Долгая поездка с многими часами в дороге; лучше всего подойдёт тем, кто любит историю и осмотр городов.",
           "tr": "Yolda çok saat geçen uzun bir gezi; tarihi ve şehir gezmeyi sevenler için en uygunu."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Cairo & Alexandria 2 Days by Bus from Sharm El Sheikh",
+          "it": "Il Cairo e Alessandria in 2 giorni in pullman da Sharm",
+          "es": "El Cairo y Alejandría en 2 días en bus desde Sharm",
+          "fr": "Le Caire et Alexandrie en 2 jours en bus depuis Charm",
+          "de": "Kairo & Alexandria in 2 Tagen mit dem Bus ab Sharm",
+          "ru": "Каир и Александрия за 2 дня на автобусе из Шарма",
+          "tr": "Şarm'dan otobüsle 2 günde Kahire ve İskenderiye"
+        },
+        "description": {
+          "en": "Day one: Grand Egyptian Museum, Pyramids and Sphinx, hotel night in Cairo. Day two: Alexandria's Montazah Park, Qaitbay Citadel and the Library from outside.",
+          "it": "Primo giorno: Grand Egyptian Museum, Piramidi e Sfinge, notte al Cairo. Secondo giorno: Alessandria con Montazah, Cittadella di Qaitbay e Biblioteca.",
+          "es": "Día uno: Gran Museo Egipcio, Pirámides y Esfinge, noche en El Cairo. Día dos: Alejandría con Montaza, la Ciudadela de Qaitbay y la Biblioteca.",
+          "fr": "Jour 1 : Grand Musée égyptien, Pyramides et Sphinx, nuit au Caire. Jour 2 : Alexandrie, parc de Montazah, citadelle de Qaitbay et Bibliothèque.",
+          "de": "Tag 1: Grand Egyptian Museum, Pyramiden und Sphinx, Nacht in Kairo. Tag 2: Alexandria mit Montazah-Park, Zitadelle Qaitbay und Bibliothek.",
+          "ru": "День 1: Большой Египетский музей, пирамиды и Сфинкс, ночь в Каире. День 2: Александрия, парк Монтаза, цитадель Кайтбей и библиотека.",
+          "tr": "1. gün: Büyük Mısır Müzesi, Piramitler ve Sfenks, Kahire'de gece. 2. gün: İskenderiye, Montaza Parkı, Kayıtbay Kalesi ve Kütüphane."
+        }
+      }
     },
     {
       "slug": "cairo-plane-2-days-private",
@@ -720,7 +820,27 @@
           "ru": "Так как экскурсия индивидуальная, программу можно подстроить под ваши интересы — скажите, что хотели бы увидеть.",
           "tr": "Özel bir tur olduğu için program ilgi alanlarınıza göre ayarlanabilir — görmek istediklerinizi bize söyleyin."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Private Cairo Tour by Plane from Sharm – 2 Days",
+          "it": "Il Cairo privato in aereo da Sharm – 2 giorni",
+          "es": "El Cairo privado en avión desde Sharm – 2 días",
+          "fr": "Le Caire en privé en avion depuis Charm – 2 jours",
+          "de": "Private Kairo-Reise mit dem Flugzeug ab Sharm – 2 Tage",
+          "ru": "Индивидуальный тур в Каир на самолёте из Шарма – 2 дня",
+          "tr": "Şarm'dan uçakla özel Kahire turu – 2 gün"
+        },
+        "description": {
+          "en": "Return flights, your own car and guide for two days: Pyramids, Sphinx and Grand Egyptian Museum, then the Citadel, Khan el-Khalili and Coptic Cairo.",
+          "it": "Voli andata e ritorno, auto e guida privata per due giorni: Piramidi, Sfinge e Grand Egyptian Museum, poi Cittadella, Khan el-Khalili e Cairo copto.",
+          "es": "Vuelos de ida y vuelta, coche y guía privados dos días: Pirámides, Esfinge y Gran Museo Egipcio, luego la Ciudadela, Jan el-Jalili y el Cairo copto.",
+          "fr": "Vols aller-retour, voiture et guide privés pendant deux jours : Pyramides, Sphinx, Grand Musée égyptien, puis Citadelle, Khan el-Khalili, Caire copte.",
+          "de": "Hin- und Rückflug, eigenes Auto und Guide für zwei Tage: Pyramiden, Sphinx, Grand Egyptian Museum, dann Zitadelle, Khan el-Khalili und koptisches Kairo.",
+          "ru": "Перелёты, своя машина и гид на два дня: пирамиды, Сфинкс и Большой Египетский музей, затем Цитадель, Хан эль-Халили и коптский Каир.",
+          "tr": "Gidiş-dönüş uçuş, iki gün özel araç ve rehber: Piramitler, Sfenks ve Büyük Mısır Müzesi, ardından Kale, Han el-Halili ve Kıpti Kahire."
+        }
+      }
     },
     {
       "slug": "luxor-plane-1-day",
@@ -819,7 +939,27 @@
           "ru": "Очень долгий, но незабываемый день; подойдёт детям постарше, которым по силам ранний подъём.",
           "tr": "Çok uzun ama unutulmaz bir gün; erken kalkışa dayanabilen büyük çocuklar için uygun."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Luxor by Plane from Sharm in One Day – Karnak & Hatshepsut",
+          "it": "Luxor in aereo da Sharm in un giorno – Karnak e Hatshepsut",
+          "es": "Luxor en avión desde Sharm en un día – Karnak y Hatshepsut",
+          "fr": "Louxor en avion depuis Charm en une journée",
+          "de": "Luxor mit dem Flugzeug ab Sharm an einem Tag – Karnak",
+          "ru": "Луксор на самолёте из Шарма за один день – Карнак",
+          "tr": "Şarm'dan uçakla günübirlik Luksor – Karnak ve Hatşepsut"
+        },
+        "description": {
+          "en": "One-hour flight to Luxor: Karnak Temple, the Temple of Hatshepsut and the Colossi of Memnon with a guide and lunch. Pickup 04:00, back about 21:00.",
+          "it": "Volo di un'ora per Luxor: Tempio di Karnak, Tempio di Hatshepsut e Colossi di Memnone con guida e pranzo. Ritiro alle 04:00, rientro verso le 21:00.",
+          "es": "Vuelo de una hora a Luxor: Templo de Karnak, Templo de Hatshepsut y Colosos de Memnón con guía y comida. Recogida 04:00, regreso hacia las 21:00.",
+          "fr": "Vol d'une heure vers Louxor : temple de Karnak, temple d'Hatchepsout et colosses de Memnon, guide et déjeuner. Départ 04:00, retour vers 21:00.",
+          "de": "Einstündiger Flug nach Luxor: Karnak-Tempel, Hatschepsut-Tempel und Memnonkolosse mit Guide und Mittagessen. Abholung 04:00, zurück gegen 21:00 Uhr.",
+          "ru": "Час полёта до Луксора: Карнакский храм, храм Хатшепсут и колоссы Мемнона с гидом и обедом. Трансфер в 04:00, возвращение около 21:00.",
+          "tr": "Luksor'a bir saatlik uçuş: Karnak Tapınağı, Hatşepsut Tapınağı ve Memnon Kolosları; rehber ve öğle yemeği dahil. Alınış 04:00, dönüş 21:00."
+        }
+      }
     },
     {
       "slug": "mount-sinai-st-catherine",
@@ -963,7 +1103,27 @@
           "ru": "Верблюды не доходят до вершины — последний участок подъёма всегда пешком.",
           "tr": "Develer zirveye kadar çıkmaz — tırmanışın son bölümü her zaman yürüyerek yapılır."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Mount Sinai Sunrise & St Catherine from Sharm El Sheikh",
+          "it": "Alba sul Monte Sinai e Santa Caterina da Sharm",
+          "es": "Amanecer en el monte Sinaí y Santa Catalina desde Sharm",
+          "fr": "Lever du soleil au mont Sinaï et Sainte-Catherine",
+          "de": "Sonnenaufgang Berg Sinai & Katharinenkloster ab Sharm",
+          "ru": "Рассвет на горе Синай и монастырь Святой Екатерины",
+          "tr": "Şarm'dan Sina Dağı'nda gün doğumu ve Aziz Katerina"
+        },
+        "description": {
+          "en": "Night climb with a Bedouin guide to watch the sunrise from Mount Sinai, then St Catherine's Monastery. Departs Sunday, Wednesday and Friday evenings.",
+          "it": "Salita notturna con guida beduina per l'alba sul Monte Sinai, poi il Monastero di Santa Caterina. Partenze domenica, mercoledì e venerdì sera.",
+          "es": "Subida nocturna con guía beduino para ver amanecer en el monte Sinaí y visita al Monasterio de Santa Catalina. Sale domingos, miércoles y viernes.",
+          "fr": "Ascension de nuit avec un guide bédouin pour le lever du soleil au mont Sinaï, puis le monastère Sainte-Catherine. Départ dimanche, mercredi et vendredi.",
+          "de": "Nachtaufstieg mit Beduinenführer zum Sonnenaufgang auf dem Berg Sinai, danach Katharinenkloster. Abfahrt sonntags, mittwochs und freitags abends.",
+          "ru": "Ночной подъём с гидом-бедуином к рассвету на горе Синай, затем монастырь Святой Екатерины. Выезд в воскресенье, среду и пятницу вечером.",
+          "tr": "Bedevi rehberle gece tırmanışı, Sina Dağı'nda gün doğumu ve Aziz Katerina Manastırı. Pazar, çarşamba ve cuma akşamları kalkış."
+        }
+      }
     },
     {
       "slug": "st-catherine-monastery-dahab",
@@ -1062,7 +1222,27 @@
           "ru": "Проводится в субботу, понедельник и вторник.",
           "tr": "Cumartesi, pazartesi ve salı günleri yapılır."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "St Catherine's Monastery & Dahab Day Trip from Sharm",
+          "it": "Monastero di Santa Caterina e Dahab da Sharm",
+          "es": "Monasterio de Santa Catalina y Dahab desde Sharm",
+          "fr": "Monastère Sainte-Catherine et Dahab depuis Charm",
+          "de": "Katharinenkloster & Dahab – Tagesausflug ab Sharm",
+          "ru": "Монастырь Святой Екатерины и Дахаб из Шарма",
+          "tr": "Şarm'dan Aziz Katerina Manastırı ve Dahab turu"
+        },
+        "description": {
+          "en": "Day trip to St Catherine's Monastery, the Well of Moses and the Burning Bush with a licensed guide, then lunch by the sea in Dahab. Sat, Mon and Tue.",
+          "it": "Gita di giorno al Monastero di Santa Caterina e al Roveto Ardente con guida, poi pranzo sul mare a Dahab. Sabato, lunedì e martedì.",
+          "es": "Excursión de día al Monasterio de Santa Catalina y la Zarza Ardiente con guía, y comida junto al mar en Dahab. Sábado, lunes y martes.",
+          "fr": "Excursion de jour au monastère Sainte-Catherine et au Buisson ardent avec guide, puis déjeuner au bord de la mer à Dahab. Samedi, lundi et mardi.",
+          "de": "Tagesausflug zum Katharinenkloster und zum brennenden Dornbusch mit Reiseleiter, danach Mittagessen am Meer in Dahab. Samstag, Montag und Dienstag.",
+          "ru": "Дневная поездка в монастырь Святой Екатерины к Неопалимой купине с гидом, затем обед у моря в Дахабе. Суббота, понедельник и вторник.",
+          "tr": "Rehberle Aziz Katerina Manastırı ve Yanan Çalı, ardından Dahab'da deniz kenarında öğle yemeği. Cumartesi, pazartesi ve salı."
+        }
+      }
     },
     {
       "slug": "petra-bus-ferry",
@@ -1197,7 +1377,27 @@
           "ru": "Бронируйте заранее — паспортные данные нужны заранее для границы и парома.",
           "tr": "Erken ayırtın — sınır ve feribot için pasaport bilgileri önceden gerekir."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Petra Day Trip from Sharm by Bus & Ferry – Visa Included",
+          "it": "Petra in un giorno da Sharm in pullman e traghetto",
+          "es": "Petra en un día desde Sharm en bus y ferry – visado incluido",
+          "fr": "Petra en une journée depuis Charm en bus et ferry",
+          "de": "Petra-Tagesausflug ab Sharm mit Bus & Fähre – Visum inkl.",
+          "ru": "Петра за один день из Шарма – автобус и паром, виза включена",
+          "tr": "Şarm'dan otobüs ve feribotla günübirlik Petra – vize dahil"
+        },
+        "description": {
+          "en": "One long day to Petra in Jordan: ferry across the Gulf of Aqaba, the Siq, the Treasury and the Royal Tombs, buffet lunch. Jordan visa and ferry included.",
+          "it": "Una lunga giornata a Petra: traghetto sul Golfo di Aqaba, il Siq, il Tesoro e le Tombe Reali, pranzo a buffet. Visto giordano e traghetto inclusi.",
+          "es": "Un día largo a Petra: ferry por el golfo de Áqaba, el Siq, el Tesoro y las Tumbas Reales, comida bufé. Visado de Jordania y ferry incluidos.",
+          "fr": "Une longue journée à Petra : ferry sur le golfe d'Aqaba, le Siq, le Trésor et les tombeaux royaux, buffet. Visa jordanien et ferry compris.",
+          "de": "Ein langer Tag in Petra: Fähre über den Golf von Akaba, Siq, Schatzhaus und Königsgräber, Mittagsbuffet. Jordanien-Visum und Fähre inklusive.",
+          "ru": "Долгий день в Петре: паром через Акабский залив, ущелье Сик, Сокровищница и Царские гробницы, обед шведский стол. Виза и паром включены.",
+          "tr": "Petra'da uzun bir gün: Akabe Körfezi'nde feribot, Sik, Hazine ve Kraliyet Mezarları, açık büfe öğle yemeği. Ürdün vizesi ve feribot dahil."
+        }
+      }
     },
     {
       "slug": "jerusalem-bethlehem",
@@ -1305,7 +1505,27 @@
           "ru": "Решение о въезде в Израиль принимают израильские пограничные власти; во въезде могут отказать.",
           "tr": "İsrail'e girişe İsrail sınır makamları karar verir; giriş reddedilebilir."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Jerusalem & Bethlehem Tour from Sharm – Visa Included",
+          "it": "Gerusalemme e Betlemme da Sharm – visto incluso",
+          "es": "Jerusalén y Belén desde Sharm – visado incluido",
+          "fr": "Jérusalem et Bethléem depuis Charm – visa compris",
+          "de": "Jerusalem & Bethlehem ab Sharm – Visum inklusive",
+          "ru": "Иерусалим и Вифлеем из Шарма – виза включена",
+          "tr": "Şarm'dan Kudüs ve Beytüllahim turu – vize dahil"
+        },
+        "description": {
+          "en": "Overnight trip to the Dead Sea, the Jordan River, Bethlehem and Jerusalem: Mount of Olives, Western Wall, Via Dolorosa. Twice a week; visa included.",
+          "it": "Viaggio notturno: Mar Morto, fiume Giordano, Betlemme e Gerusalemme con Monte degli Ulivi, Muro Occidentale e Via Dolorosa. Due volte a settimana.",
+          "es": "Viaje nocturno: mar Muerto, río Jordán, Belén y Jerusalén con el Monte de los Olivos, el Muro Occidental y la Vía Dolorosa. Dos veces por semana.",
+          "fr": "Voyage de nuit : mer Morte, Jourdain, Bethléem et Jérusalem avec le mont des Oliviers, le mur des Lamentations et la Via Dolorosa. Deux fois par semaine.",
+          "de": "Nachtfahrt zu Totem Meer, Jordan, Bethlehem und Jerusalem mit Ölberg, Klagemauer und Via Dolorosa. Zweimal pro Woche, Visum inklusive.",
+          "ru": "Ночная поездка: Мёртвое море, Иордан, Вифлеем и Иерусалим – Масличная гора, Стена Плача, Виа Долороза. Два раза в неделю, виза включена.",
+          "tr": "Gece yolculuğu: Lut Gölü, Ürdün Nehri, Beytüllahim ve Kudüs; Zeytin Dağı, Batı Duvarı, Via Dolorosa. Haftada iki kez, vize dahil."
+        }
+      }
     },
     {
       "slug": "ras-mohammed-bus",
@@ -1404,7 +1624,27 @@
           "ru": "Лёгкая экскурсия, подходит для семей; в воде за детьми нужно внимательно следить.",
           "tr": "Kolay bir tur, ailelere uygun; suda çocuklar yakından izlenmelidir."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Ras Mohammed National Park by Bus from Sharm El Sheikh",
+          "it": "Parco Nazionale di Ras Mohammed in pullman da Sharm",
+          "es": "Parque Nacional de Ras Mohammed en bus desde Sharm",
+          "fr": "Parc national de Ras Mohammed en bus depuis Charm",
+          "de": "Nationalpark Ras Mohammed mit dem Bus ab Sharm",
+          "ru": "Национальный парк Рас-Мохаммед на автобусе из Шарма",
+          "tr": "Şarm'dan otobüsle Ras Muhammed Milli Parkı"
+        },
+        "description": {
+          "en": "Half day in Ras Mohammed by land: Gate of Allah, mangroves, the Earthquake Crack and a swim in the Magic Lake, snorkelling from the shore. Park fees included.",
+          "it": "Mezza giornata a Ras Mohammed via terra: Porta di Allah, mangrovie, Faglia del Terremoto, bagno nel Magic Lake e snorkeling da riva. Tasse incluse.",
+          "es": "Media jornada en Ras Mohammed por tierra: Puerta de Alá, manglares, Grieta del Terremoto, baño en el Magic Lake y snorkel desde la orilla. Tasas incluidas.",
+          "fr": "Demi-journée à Ras Mohammed par la route : Porte d'Allah, mangroves, Faille, baignade au Magic Lake et snorkeling depuis la plage. Droits compris.",
+          "de": "Halber Tag in Ras Mohammed an Land: Tor Allahs, Mangroven, Erdbebenspalte, Baden im Magic Lake und Schnorcheln vom Ufer. Parkgebühren inklusive.",
+          "ru": "Полдня в Рас-Мохаммеде по суше: Врата Аллаха, мангры, Трещина, купание в Волшебном озере и снорклинг с берега. Сборы парка включены.",
+          "tr": "Karadan yarım gün Ras Muhammed: Allah'ın Kapısı, mangrovlar, Deprem Yarığı, Magic Lake'te yüzme ve kıyıdan şnorkel. Park ücretleri dahil."
+        }
+      }
     },
     {
       "slug": "ras-mohammed-private-car",
@@ -1485,7 +1725,27 @@
           "ru": "Идеально для семей с маленькими детьми, которым нужен свой ритм.",
           "tr": "Kendi temposuna ihtiyaç duyan küçük çocuklu aileler için ideal."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Private Ras Mohammed Tour by Car from Sharm El Sheikh",
+          "it": "Ras Mohammed privato in auto da Sharm El Sheikh",
+          "es": "Ras Mohammed privado en coche desde Sharm El Sheikh",
+          "fr": "Ras Mohammed en voiture privée depuis Charm",
+          "de": "Ras Mohammed privat mit dem Auto ab Sharm",
+          "ru": "Рас-Мохаммед индивидуально на машине из Шарма",
+          "tr": "Şarm'dan özel araçla Ras Muhammed turu"
+        },
+        "description": {
+          "en": "Your own car and guide in Ras Mohammed at your pace: Gate of Allah, mangroves, Magic Lake and shore snorkelling with gear. Park fees and water included.",
+          "it": "Auto e guida privata a Ras Mohammed al vostro ritmo: Porta di Allah, mangrovie, Magic Lake e snorkeling con attrezzatura. Tasse e acqua incluse.",
+          "es": "Coche y guía privados en Ras Mohammed a tu ritmo: Puerta de Alá, manglares, Magic Lake y snorkel con equipo incluido. Tasas y agua incluidas.",
+          "fr": "Voiture et guide privés à Ras Mohammed à votre rythme : Porte d'Allah, mangroves, Magic Lake et snorkeling, équipement fourni. Droits et eau compris.",
+          "de": "Eigenes Auto und Guide in Ras Mohammed: Tor Allahs, Mangroven, Magic Lake und Schnorcheln mit Ausrüstung. Parkgebühren und Wasser inklusive.",
+          "ru": "Своя машина и гид в Рас-Мохаммеде: Врата Аллаха, мангры, Волшебное озеро и снорклинг со снаряжением. Сборы парка и вода включены.",
+          "tr": "Kendi temponuzda özel araç ve rehber: Allah'ın Kapısı, mangrovlar, Magic Lake ve ekipmanlı şnorkel. Park ücretleri ve su dahil."
+        }
+      }
     },
     {
       "slug": "ras-mohammed-white-island-boat",
@@ -1611,7 +1871,27 @@
           "ru": "Гидрокостюм можно взять напрокат на борту.",
           "tr": "Teknede wetsuit kiralanabilir."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Ras Mohammed & White Island Snorkelling Boat Trip",
+          "it": "Ras Mohammed e Isola Bianca in barca – snorkeling",
+          "es": "Ras Mohammed e Isla Blanca en barco – snorkel",
+          "fr": "Ras Mohammed et île Blanche en bateau – snorkeling",
+          "de": "Ras Mohammed & White Island – Schnorchel-Bootsausflug",
+          "ru": "Рас-Мохаммед и Белый остров на яхте – снорклинг",
+          "tr": "Ras Muhammed ve White Island tekne turu – şnorkel"
+        },
+        "description": {
+          "en": "Full day by yacht from Sharm: two snorkelling stops in Ras Mohammed, White Island, lunch and soft drinks, mask and life jackets. All fees included.",
+          "it": "Giornata in yacht da Sharm: due tappe di snorkeling a Ras Mohammed, Isola Bianca, pranzo e bibite, maschera e giubbotti. Tasse parco e marina incluse.",
+          "es": "Día en yate desde Sharm: dos paradas de snorkel en Ras Mohammed, Isla Blanca, comida y refrescos, máscara y chalecos. Tasas del parque incluidas.",
+          "fr": "Journée en yacht depuis Charm : deux arrêts snorkeling à Ras Mohammed, île Blanche, déjeuner et boissons, masque et gilets. Droits de parc compris.",
+          "de": "Ganzer Tag auf der Yacht ab Sharm: zwei Schnorchelstopps in Ras Mohammed, White Island, Mittagessen, Maske und Schwimmwesten. Gebühren inklusive.",
+          "ru": "Целый день на яхте из Шарма: два снорклинга в Рас-Мохаммеде, Белый остров, обед и напитки, маска и жилеты. Сборы парка и марины включены.",
+          "tr": "Şarm'dan yatla tam gün: Ras Muhammed'de iki şnorkel molası, White Island, öğle yemeği ve içecek, maske ve can yeleği. Ücretler dahil."
+        }
+      }
     },
     {
       "slug": "ras-mohammed-white-island-vip-boat",
@@ -1714,6 +1994,26 @@
         },
         "departureLabel": "~08:00",
         "returnLabel": "~17:00"
+      },
+      "seo": {
+        "title": {
+          "en": "Ras Mohammed & White Island – Elite VIP Boat from Sharm",
+          "it": "Ras Mohammed e Isola Bianca – barca Elite VIP",
+          "es": "Ras Mohammed e Isla Blanca – barco Elite VIP",
+          "fr": "Ras Mohammed et île Blanche – bateau Elite VIP",
+          "de": "Ras Mohammed & White Island – Elite-VIP-Boot",
+          "ru": "Рас-Мохаммед и Белый остров – VIP-лодка Elite",
+          "tr": "Ras Muhammed ve White Island – Elite VIP tekne"
+        },
+        "description": {
+          "en": "The classic Ras Mohammed and White Island route on a VIP boat with more space: two snorkelling stops, lunch and all fees included. Every day, 08:00 to 17:00.",
+          "it": "La classica rotta Ras Mohammed e Isola Bianca su barca VIP: due tappe di snorkeling, pranzo e tutte le tasse incluse. Tutti i giorni, 08:00–17:00.",
+          "es": "La ruta clásica de Ras Mohammed e Isla Blanca en barco VIP: dos paradas de snorkel, comida y todas las tasas incluidas. Todos los días, 08:00–17:00.",
+          "fr": "L'itinéraire classique Ras Mohammed et île Blanche en bateau VIP : deux arrêts snorkeling, déjeuner et droits compris. Tous les jours, 08:00–17:00.",
+          "de": "Die klassische Route Ras Mohammed und White Island im VIP-Boot: zwei Schnorchelstopps, Mittagessen und alle Gebühren inklusive. Täglich 08:00–17:00.",
+          "ru": "Классический маршрут Рас-Мохаммед и Белый остров на VIP-лодке: два снорклинга, обед и все сборы включены. Каждый день, 08:00–17:00.",
+          "tr": "Klasik Ras Muhammed ve White Island rotası VIP teknede: iki şnorkel molası, öğle yemeği ve tüm ücretler dahil. Her gün 08:00–17:00."
+        }
       }
     },
     {
@@ -1826,6 +2126,26 @@
         },
         "departureLabel": "~08:00",
         "returnLabel": "~17:00"
+      },
+      "seo": {
+        "title": {
+          "en": "Assal VIP Boat – Ras Mohammed & White Island from Sharm",
+          "it": "Barca Assal VIP – Ras Mohammed e Isola Bianca",
+          "es": "Barco Assal VIP – Ras Mohammed e Isla Blanca",
+          "fr": "Bateau Assal VIP – Ras Mohammed et île Blanche",
+          "de": "Assal-VIP-Boot – Ras Mohammed & White Island",
+          "ru": "VIP-лодка Assal – Рас-Мохаммед и Белый остров",
+          "tr": "Assal VIP tekne – Ras Muhammed ve White Island"
+        },
+        "description": {
+          "en": "VIP boat with a speedboat to the best reefs of Ras Mohammed and White Island; lunch, mask, life jackets and fees included. Private cabins optional. Every day.",
+          "it": "Barca VIP con motoscafo verso i reef migliori di Ras Mohammed e Isola Bianca; pranzo, maschera e tasse inclusi. Cabine private su richiesta. Tutti i giorni.",
+          "es": "Barco VIP con lancha a los mejores arrecifes de Ras Mohammed e Isla Blanca; comida, máscara y tasas incluidas. Camarotes privados opcionales. Diario.",
+          "fr": "Bateau VIP avec hors-bord vers les plus beaux récifs de Ras Mohammed et l'île Blanche ; déjeuner, masque et droits compris. Cabines en option.",
+          "de": "VIP-Boot mit Schnellboot zu den besten Riffen von Ras Mohammed und White Island; Mittagessen, Maske und Gebühren inklusive. Kabinen optional. Täglich.",
+          "ru": "VIP-лодка с катером к лучшим рифам Рас-Мохаммеда и Белого острова; обед, маска и сборы включены. Каюты по желанию. Каждый день.",
+          "tr": "Sürat teknesiyle Ras Muhammed ve White Island'ın en iyi resiflerine VIP tekne; öğle yemeği, maske ve ücretler dahil. Özel kabin isteğe bağlı."
+        }
       }
     },
     {
@@ -1925,7 +2245,27 @@
           "ru": "Гидрокостюм можно взять напрокат на борту.",
           "tr": "Teknede wetsuit kiralanabilir."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Tiran Island Snorkelling Boat Trip from Sharm El Sheikh",
+          "it": "Isola di Tiran in barca da Sharm – snorkeling",
+          "es": "Isla de Tirán en barco desde Sharm – snorkel",
+          "fr": "Île de Tiran en bateau depuis Charm – snorkeling",
+          "de": "Insel Tiran Bootsausflug ab Sharm – Schnorcheln",
+          "ru": "Остров Тиран на яхте из Шарма – снорклинг",
+          "tr": "Şarm'dan Tiran Adası tekne turu – şnorkel"
+        },
+        "description": {
+          "en": "Full day at sea in the Strait of Tiran with two snorkelling stops at the famous reefs Jackson, Woodhouse, Thomas and Gordon. Lunch, drinks and fees included.",
+          "it": "Giornata nello Stretto di Tiran con due tappe di snorkeling sui reef Jackson, Woodhouse, Thomas e Gordon. Pranzo, bevande e tasse incluse.",
+          "es": "Día en el estrecho de Tirán con dos paradas de snorkel en los arrecifes Jackson, Woodhouse, Thomas y Gordon. Comida, bebidas y tasas incluidas.",
+          "fr": "Journée dans le détroit de Tiran, deux arrêts snorkeling sur les récifs Jackson, Woodhouse, Thomas et Gordon. Déjeuner, boissons et droits compris.",
+          "de": "Ganzer Tag in der Straße von Tiran mit zwei Schnorchelstopps an Jackson, Woodhouse, Thomas und Gordon. Mittagessen, Getränke und Gebühren inklusive.",
+          "ru": "Целый день в проливе Тиран: два снорклинга на рифах Джексон, Вудхаус, Томас и Гордон. Обед, напитки и сборы включены.",
+          "tr": "Tiran Boğazı'nda tam gün: Jackson, Woodhouse, Thomas ve Gordon resiflerinde iki şnorkel molası. Öğle yemeği, içecek ve ücretler dahil."
+        }
+      }
     },
     {
       "slug": "sea-scope-submarine",
@@ -1997,7 +2337,27 @@
           "ru": "Подходит для любого возраста.",
           "tr": "Her yaşa uygundur."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Sea Scope Submarine in Sharm El Sheikh – See the Reef Dry",
+          "it": "Sea Scope a Sharm El Sheikh – il reef senza bagnarsi",
+          "es": "Sea Scope en Sharm El Sheikh – el arrecife sin mojarte",
+          "fr": "Sea Scope à Charm el-Cheikh – le récif sans se mouiller",
+          "de": "Sea Scope in Sharm El Sheikh – das Riff trocken erleben",
+          "ru": "Sea Scope в Шарм-эль-Шейхе – риф без погружения",
+          "tr": "Şarm El-Şeyh'te Sea Scope – ıslanmadan resif"
+        },
+        "description": {
+          "en": "Watch coral reefs and fish through the glass walls of the Sea Scope, about two hours with a welcome drink. Free hotel pickup. Great for kids and non-swimmers.",
+          "it": "Coralli e pesci attraverso le pareti di vetro del Sea Scope, circa due ore con drink di benvenuto. Ritiro in hotel gratuito. Ideale per bambini.",
+          "es": "Corales y peces tras las paredes de cristal del Sea Scope, unas dos horas con bebida de bienvenida. Recogida gratis en el hotel. Ideal para niños.",
+          "fr": "Coraux et poissons derrière les vitres du Sea Scope, environ deux heures avec boisson d'accueil. Prise en charge gratuite à l'hôtel. Idéal enfants.",
+          "de": "Korallen und Fische durch die Glaswände des Sea Scope, etwa zwei Stunden mit Willkommensgetränk. Kostenlose Hotelabholung. Ideal für Kinder.",
+          "ru": "Кораллы и рыбы через стеклянные стены Sea Scope, около двух часов с приветственным напитком. Бесплатный трансфер. Отлично для детей.",
+          "tr": "Sea Scope'un cam duvarlarından mercan ve balıklar, hoş geldin içeceğiyle yaklaşık iki saat. Ücretsiz otel transferi. Çocuklar için ideal."
+        }
+      }
     },
     {
       "slug": "glass-bottom-boat",
@@ -2060,7 +2420,27 @@
           "ru": "Подходит для любого возраста и для тех, кто не умеет плавать.",
           "tr": "Her yaşa ve yüzme bilmeyenlere uygundur."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Glass Bottom Boat in Sharm El Sheikh – 1 Hour Reef Trip",
+          "it": "Barca con fondo di vetro a Sharm El Sheikh – 1 ora",
+          "es": "Barco con fondo de cristal en Sharm El Sheikh – 1 hora",
+          "fr": "Bateau à fond de verre à Charm el-Cheikh – 1 heure",
+          "de": "Glasbodenboot in Sharm El Sheikh – 1 Stunde am Riff",
+          "ru": "Лодка со стеклянным дном в Шарм-эль-Шейхе – 1 час",
+          "tr": "Şarm El-Şeyh'te cam tabanlı tekne – 1 saat"
+        },
+        "description": {
+          "en": "One hour over the reefs near Sharm looking at corals and tropical fish through a glass floor. Hotel pickup included; departures at 09:00 or 15:00. All ages.",
+          "it": "Un'ora sui reef vicino a Sharm guardando coralli e pesci attraverso il fondo di vetro. Ritiro in hotel incluso, partenze alle 09:00 o 15:00.",
+          "es": "Una hora sobre los arrecifes de Sharm viendo corales y peces por el fondo de cristal. Recogida en el hotel incluida; salidas 09:00 o 15:00.",
+          "fr": "Une heure au-dessus des récifs de Charm à voir coraux et poissons par le fond vitré. Prise en charge incluse, départs à 09:00 ou 15:00.",
+          "de": "Eine Stunde über den Riffen bei Sharm, Korallen und Fische durch den Glasboden. Hotelabholung inklusive, Abfahrt 09:00 oder 15:00 Uhr.",
+          "ru": "Час над рифами у Шарма: кораллы и рыбы через стеклянное дно. Трансфер из отеля включён, отправление в 09:00 или 15:00.",
+          "tr": "Şarm yakınındaki resiflerde cam tabandan mercan ve balıklar, bir saat. Otel transferi dahil, kalkış 09:00 veya 15:00."
+        }
+      }
     },
     {
       "slug": "private-speed-boat",
@@ -2150,7 +2530,27 @@
           "ru": "До 5 человек плюс ребёнок на лодку. Для больших групп мы предоставим лодку побольше по специальной цене.",
           "tr": "Tekne başına 5 kişiye kadar artı bir çocuk. Daha büyük gruplar için özel fiyatla daha büyük bir tekne ayarlarız."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Private Speedboat in Sharm El Sheikh – Snorkelling by Hour",
+          "it": "Motoscafo privato a Sharm El Sheikh – snorkeling a ore",
+          "es": "Lancha privada en Sharm El Sheikh – snorkel por horas",
+          "fr": "Hors-bord privé à Charm el-Cheikh – snorkeling à l'heure",
+          "de": "Privates Schnellboot in Sharm El Sheikh – stundenweise",
+          "ru": "Частный катер в Шарм-эль-Шейхе – снорклинг почасово",
+          "tr": "Şarm El-Şeyh'te özel sürat teknesi – saatlik şnorkel"
+        },
+        "description": {
+          "en": "Your own speedboat by the hour with snorkelling stops where conditions are best. Up to 5 people plus a child, hotel pickup included, available 09:00 to 17:00.",
+          "it": "Il vostro motoscafo a ore con soste di snorkeling dove il mare è migliore. Fino a 5 persone più un bambino, ritiro in hotel incluso, 09:00–17:00.",
+          "es": "Tu propia lancha por horas con paradas de snorkel donde mejor esté el mar. Hasta 5 personas más un niño, recogida incluida, de 09:00 a 17:00.",
+          "fr": "Votre hors-bord à l'heure avec arrêts snorkeling selon la mer. Jusqu'à 5 personnes plus un enfant, prise en charge incluse, de 09:00 à 17:00.",
+          "de": "Eigenes Schnellboot stundenweise mit Schnorchelstopps. Bis zu 5 Personen plus ein Kind, Hotelabholung inklusive, von 09:00 bis 17:00 Uhr.",
+          "ru": "Свой катер на часы с остановками для снорклинга. До 5 человек плюс ребёнок, трансфер из отеля включён, с 09:00 до 17:00.",
+          "tr": "Saatlik özel sürat teknesi, en iyi noktalarda şnorkel. 5 kişiye kadar artı bir çocuk, otel transferi dahil, 09:00–17:00."
+        }
+      }
     },
     {
       "slug": "water-activities",
@@ -2240,7 +2640,27 @@
           "ru": "Не рекомендуется при беременности и проблемах со спиной или сердцем.",
           "tr": "Hamilelikte, sırt veya kalp sorunlarında önerilmez."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Parasailing, Banana & Sofa Boat in Sharm El Sheikh",
+          "it": "Parasailing, banana e sofa boat a Sharm El Sheikh",
+          "es": "Parasailing, banana y sofá acuático en Sharm El Sheikh",
+          "fr": "Parachute ascensionnel et bouée banane à Charm",
+          "de": "Parasailing, Bananaboot & Sofaboot in Sharm",
+          "ru": "Парасейлинг, «банан» и «диван» в Шарм-эль-Шейхе",
+          "tr": "Şarm El-Şeyh'te parasailing, muz bot ve sofa bot"
+        },
+        "description": {
+          "en": "Half a day of fun on the water in Sharm: fly over the bay on a parasail, then ride the banana and sofa boats. Private transfer from your hotel included.",
+          "it": "Mezza giornata di divertimento a Sharm: parasailing sopra la baia, poi banana boat e sofa boat. Trasferimento privato dall'hotel incluso.",
+          "es": "Media jornada de diversión en Sharm: parasailing sobre la bahía, luego banana y sofá acuático. Traslado privado desde el hotel incluido.",
+          "fr": "Une demi-journée de fun à Charm : parachute ascensionnel au-dessus de la baie, puis bouée banane et sofa tracté. Transfert privé compris.",
+          "de": "Ein halber Tag Wasserspaß in Sharm: Parasailing über der Bucht, dann Bananaboot und Sofaboot. Privater Hoteltransfer inklusive.",
+          "ru": "Полдня веселья на воде в Шарме: парасейлинг над заливом, затем «банан» и «диван». Индивидуальный трансфер из отеля включён.",
+          "tr": "Şarm'da yarım gün su eğlencesi: koyun üzerinde parasailing, ardından muz bot ve sofa bot. Otelden özel transfer dahil."
+        }
+      }
     },
     {
       "slug": "quad-bike-safari",
@@ -2357,7 +2777,27 @@
           "ru": "Водительские права не нужны.",
           "tr": "Ehliyet gerekmez."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Quad Bike Safari in Sharm El Sheikh – Sunrise or Sunset",
+          "it": "Safari in quad a Sharm El Sheikh – alba o tramonto",
+          "es": "Safari en quad en Sharm El Sheikh – amanecer o atardecer",
+          "fr": "Safari en quad à Charm el-Cheikh – lever ou coucher",
+          "de": "Quad-Safari in Sharm El Sheikh – Sonnenauf- oder -untergang",
+          "ru": "Сафари на квадроциклах в Шарме – рассвет или закат",
+          "tr": "Şarm El-Şeyh'te ATV safari – gün doğumu veya batımı"
+        },
+        "description": {
+          "en": "Ride your own quad into the Sinai desert at sunrise or sunset with a guide, Bedouin tea and photo stops. About three hours with hotel pickup; fees included.",
+          "it": "Il vostro quad nel deserto del Sinai all'alba o al tramonto con guida, tè beduino e soste foto. Circa tre ore con ritiro in hotel; tasse incluse.",
+          "es": "Tu propio quad por el desierto del Sinaí al amanecer o atardecer con guía, té beduino y fotos. Unas tres horas con recogida; tasas incluidas.",
+          "fr": "Votre quad dans le désert du Sinaï au lever ou au coucher du soleil avec guide, thé bédouin et photos. Environ trois heures ; droits compris.",
+          "de": "Eigenes Quad in der Sinai-Wüste bei Sonnenauf- oder -untergang mit Guide, Beduinentee und Fotostopps. Etwa drei Stunden mit Abholung.",
+          "ru": "Свой квадроцикл в пустыне Синая на рассвете или закате: гид, бедуинский чай, фото. Около трёх часов с трансфером; сборы включены.",
+          "tr": "Gün doğumu ya da batımında Sina çölünde kendi ATV'niz; rehber, Bedevi çayı ve fotoğraf molaları. Transferle yaklaşık üç saat."
+        }
+      }
     },
     {
       "slug": "buggy-car-safari",
@@ -2456,7 +2896,27 @@
           "ru": "Не рекомендуется при беременности и проблемах со спиной.",
           "tr": "Hamilelikte ve sırt sorunlarında önerilmez."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Buggy Safari in Sharm El Sheikh – Desert at Sunrise/Sunset",
+          "it": "Safari in buggy a Sharm El Sheikh – deserto all'alba",
+          "es": "Safari en buggy en Sharm El Sheikh – desierto",
+          "fr": "Safari en buggy à Charm el-Cheikh – désert",
+          "de": "Buggy-Safari in Sharm El Sheikh – Wüste",
+          "ru": "Сафари на багги в Шарм-эль-Шейхе – пустыня",
+          "tr": "Şarm El-Şeyh'te buggy safari – çöl turu"
+        },
+        "description": {
+          "en": "Drive a two-seat dune buggy through the Sinai desert and mountains at sunrise or sunset, with Bedouin tea. About three hours with hotel pickup; fees included.",
+          "it": "Guidate un buggy biposto nel deserto e tra le montagne del Sinai all'alba o al tramonto, con tè beduino. Circa tre ore con ritiro; tasse incluse.",
+          "es": "Conduce un buggy biplaza por el desierto y las montañas del Sinaí al amanecer o atardecer, con té beduino. Unas tres horas con recogida.",
+          "fr": "Pilotez un buggy biplace dans le désert et les montagnes du Sinaï au lever ou au coucher du soleil, thé bédouin. Environ trois heures.",
+          "de": "Zweisitzer-Buggy durch Wüste und Berge des Sinai bei Sonnenauf- oder -untergang, mit Beduinentee. Etwa drei Stunden mit Hotelabholung.",
+          "ru": "Двухместный багги по пустыне и горам Синая на рассвете или закате, бедуинский чай. Около трёх часов с трансфером; сборы включены.",
+          "tr": "Gün doğumu ya da batımında Sina çölü ve dağlarında iki kişilik buggy, Bedevi çayı. Transferle yaklaşık üç saat; ücretler dahil."
+        }
+      }
     },
     {
       "slug": "super-safari-5in1",
@@ -2537,7 +2997,27 @@
           "ru": "Управлять квадроциклом — примерно с 16 лет; дети едут со взрослым.",
           "tr": "ATV kullanmak için yaş sınırı yaklaşık 16; çocuklar bir yetişkinle biner."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Super Safari 5 in 1 in Sharm – Quad, Camel, Dinner & Show",
+          "it": "Super Safari 5 in 1 a Sharm – quad, cammello, cena",
+          "es": "Súper Safari 5 en 1 en Sharm – quad, camello y cena",
+          "fr": "Super Safari 5 en 1 à Charm – quad, chameau, dîner",
+          "de": "Super Safari 5 in 1 in Sharm – Quad, Kamel, Dinner",
+          "ru": "Супер-сафари 5 в 1 в Шарме – квадро, верблюд, ужин",
+          "tr": "Şarm'da Süper Safari 5'i 1 arada – ATV, deve, yemek"
+        },
+        "description": {
+          "en": "The complete desert evening from 17:00: quad ride at sunset, Bedouin tea, camel ride, dinner and a show with music under the stars. About five hours.",
+          "it": "La serata completa nel deserto dalle 17:00: quad al tramonto, tè beduino, cammello, cena e spettacolo sotto le stelle. Circa cinque ore.",
+          "es": "La noche completa en el desierto desde las 17:00: quad al atardecer, té beduino, camello, cena y espectáculo bajo las estrellas. Unas cinco horas.",
+          "fr": "La soirée complète dans le désert dès 17:00 : quad au coucher du soleil, thé bédouin, chameau, dîner et spectacle sous les étoiles. Environ 5 h.",
+          "de": "Der komplette Wüstenabend ab 17:00 Uhr: Quad bei Sonnenuntergang, Beduinentee, Kamelritt, Abendessen und Show unter Sternen. Etwa fünf Stunden.",
+          "ru": "Вечер в пустыне с 17:00: квадроцикл на закате, бедуинский чай, верблюд, ужин и шоу под звёздами. Около пяти часов.",
+          "tr": "17:00'den itibaren tam çöl akşamı: gün batımında ATV, Bedevi çayı, deve, akşam yemeği ve yıldızlar altında gösteri. Yaklaşık beş saat."
+        }
+      }
     },
     {
       "slug": "stella-sharm-7in1",
@@ -2636,7 +3116,27 @@
           "ru": "Квадроцикл: управлять примерно с 16 лет. Парасейлинг: минимальный возраст около 15–16 лет.",
           "tr": "ATV: kullanmak için yaş sınırı yaklaşık 16. Parasailing: yaş sınırı yaklaşık 15–16."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Stella Sharm 7 in 1 – Desert & Sea Full-Day Combo",
+          "it": "Stella Sharm 7 in 1 – deserto e mare in un giorno",
+          "es": "Stella Sharm 7 en 1 – desierto y mar en un día",
+          "fr": "Stella Sharm 7 en 1 – désert et mer en une journée",
+          "de": "Stella Sharm 7 in 1 – Wüste & Meer an einem Tag",
+          "ru": "Stella Sharm 7 в 1 – пустыня и море за один день",
+          "tr": "Stella Sharm 7'si 1 arada – çöl ve deniz tek günde"
+        },
+        "description": {
+          "en": "Try a bit of everything in one day from 10:00: quad and buggy in the desert, camel ride and Bedouin tea with lunch, then parasailing and banana boat.",
+          "it": "Un po' di tutto in un giorno dalle 10:00: quad e buggy nel deserto, cammello e tè beduino con pranzo, poi parasailing e banana boat.",
+          "es": "Un poco de todo en un día desde las 10:00: quad y buggy por el desierto, camello y té beduino con comida, luego parasailing y banana.",
+          "fr": "Un peu de tout en une journée dès 10:00 : quad et buggy dans le désert, chameau et thé bédouin avec déjeuner, puis parachute et bouée banane.",
+          "de": "Von allem etwas an einem Tag ab 10:00 Uhr: Quad und Buggy in der Wüste, Kamel und Beduinentee mit Mittagessen, dann Parasailing und Bananaboot.",
+          "ru": "Всё понемногу за день с 10:00: квадроцикл и багги в пустыне, верблюд и бедуинский чай с обедом, затем парасейлинг и «банан».",
+          "tr": "10:00'dan itibaren tek günde her şeyden biraz: çölde ATV ve buggy, deve ve öğle yemekli Bedevi çayı, ardından parasailing ve muz bot."
+        }
+      }
     },
     {
       "slug": "arabian-night-safari",
@@ -2708,7 +3208,27 @@
           "ru": "Индивидуально — отлично для семей, пар и праздников.",
           "tr": "Özel — aileler, çiftler ve kutlamalar için harika."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Private Arabian Night Desert Safari in Sharm El Sheikh",
+          "it": "Safari privato Arabian Night a Sharm El Sheikh",
+          "es": "Safari privado Arabian Night en Sharm El Sheikh",
+          "fr": "Safari privé Arabian Night à Charm el-Cheikh",
+          "de": "Private Arabian-Night-Safari in Sharm El Sheikh",
+          "ru": "Индивидуальное сафари Arabian Night в Шарме",
+          "tr": "Şarm El-Şeyh'te özel Arabian Night çöl safarisi"
+        },
+        "description": {
+          "en": "Private evening for your group: buggy or quad with your own guide, Bedouin village and camel ride, then BBQ dinner, live show and stargazing by telescope.",
+          "it": "Serata privata per il vostro gruppo: buggy o quad con guida, villaggio beduino e cammello, poi cena BBQ, spettacolo e stelle al telescopio.",
+          "es": "Noche privada para tu grupo: buggy o quad con guía propio, poblado beduino y camello, luego cena barbacoa, espectáculo y estrellas con telescopio.",
+          "fr": "Soirée privée pour votre groupe : buggy ou quad avec guide, village bédouin et chameau, puis dîner barbecue, spectacle et étoiles au télescope.",
+          "de": "Privater Abend für Ihre Gruppe: Buggy oder Quad mit Guide, Beduinendorf und Kamel, dann BBQ-Dinner, Live-Show und Sterne durchs Teleskop.",
+          "ru": "Индивидуальный вечер: багги или квадроцикл с гидом, бедуинская деревня и верблюд, затем ужин-барбекю, шоу и звёзды в телескоп.",
+          "tr": "Grubunuza özel akşam: rehberle buggy veya ATV, Bedevi köyü ve deve, ardından mangal yemeği, canlı gösteri ve teleskopla yıldızlar."
+        }
+      }
     },
     {
       "slug": "nabq-private-morning",
@@ -2798,7 +3318,27 @@
           "ru": "Индивидуально — порядок развлечений можно подстроить под вашу группу.",
           "tr": "Özel — aktivitelerin sırası grubunuza göre ayarlanabilir."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Nabq National Park Private Morning Tour from Sharm",
+          "it": "Parco Nazionale di Nabq – tour privato del mattino",
+          "es": "Parque Nacional de Nabq – tour privado de mañana",
+          "fr": "Parc national de Nabq – excursion privée le matin",
+          "de": "Nationalpark Nabq – private Vormittagstour ab Sharm",
+          "ru": "Национальный парк Набк – индивидуальный утренний тур",
+          "tr": "Nabk Milli Parkı – özel sabah turu"
+        },
+        "description": {
+          "en": "Private jeep tour of Nabq: canyons and dunes, sandboarding, quad, kayaking in the mangroves, camel ride on the beach, Bedouin tea and lunch.",
+          "it": "Tour privato in jeep a Nabq: canyon e dune, sandboarding, quad, kayak tra le mangrovie, cammello in spiaggia, tè beduino e pranzo. Tasse incluse.",
+          "es": "Tour privado en jeep por Nabq: cañones y dunas, sandboard, quad, kayak entre manglares, camello en la playa, té beduino y comida. Tasas incluidas.",
+          "fr": "Jeep privé à Nabq : canyons et dunes, sandboard, quad, kayak dans les mangroves, chameau sur la plage, thé bédouin et déjeuner. Droits compris.",
+          "de": "Private Jeeptour in Nabq: Canyons und Dünen, Sandboarding, Quad, Kajak in den Mangroven, Kamel am Strand, Beduinentee und Mittagessen.",
+          "ru": "Индивидуальный джип-тур по Набку: каньоны и дюны, сэндборд, квадро, каяк в манграх, верблюд на пляже, чай и обед. Сборы включены.",
+          "tr": "Nabk'ta özel cip turu: kanyonlar ve kumullar, kum kayağı, ATV, mangrovlarda kano, plajda deve, Bedevi çayı ve öğle yemeği."
+        }
+      }
     },
     {
       "slug": "nabq-private-afternoon",
@@ -2888,7 +3428,27 @@
           "ru": "Индивидуально — идеально для семей и небольших групп.",
           "tr": "Özel — aileler ve küçük gruplar için ideal."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Nabq Private Afternoon & Evening Tour – Dinner & Stars",
+          "it": "Nabq privato pomeriggio e sera – cena e stelle",
+          "es": "Nabq privado tarde y noche – cena y estrellas",
+          "fr": "Nabq en privé après-midi et soir – dîner et étoiles",
+          "de": "Nabq privat am Nachmittag & Abend – Dinner & Sterne",
+          "ru": "Набк индивидуально днём и вечером – ужин и звёзды",
+          "tr": "Nabk özel öğleden sonra ve akşam – yemek ve yıldızlar"
+        },
+        "description": {
+          "en": "Private jeep through Nabq's canyons and dunes with sandboarding, quad and the mangroves, a sunset camel ride, dinner, Bedouin show and telescope stargazing.",
+          "it": "Jeep privata tra canyon e dune di Nabq con sandboarding, quad e mangrovie, cammello al tramonto, cena, spettacolo beduino e stelle al telescopio.",
+          "es": "Jeep privado por los cañones y dunas de Nabq con sandboard, quad y manglares, camello al atardecer, cena, espectáculo beduino y estrellas.",
+          "fr": "Jeep privé dans les canyons et dunes de Nabq avec sandboard, quad et mangroves, chameau au couchant, dîner, soirée bédouine et étoiles.",
+          "de": "Privater Jeep durch Canyons und Dünen von Nabq mit Sandboarding, Quad und Mangroven, Kamel bei Sonnenuntergang, Dinner, Show und Sterne.",
+          "ru": "Частный джип по каньонам и дюнам Набка: сэндборд, квадро, мангры, верблюд на закате, ужин, бедуинское шоу и звёзды в телескоп.",
+          "tr": "Nabk kanyon ve kumullarında özel cip: kum kayağı, ATV, mangrovlar, gün batımında deve, akşam yemeği, Bedevi gösterisi ve yıldızlar."
+        }
+      }
     },
     {
       "slug": "camping-nabq",
@@ -2969,7 +3529,27 @@
           "ru": "Развлечения — водные велосипеды, снорклинг, каяки — за дополнительную плату и по желанию.",
           "tr": "Deniz bisikleti, şnorkel ve kano gibi aktiviteler ek ücretlidir — hepsi isteğe bağlıdır."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Camping in Nabq National Park – Night in a Desert Cabin",
+          "it": "Campeggio nel Parco di Nabq – notte in cabina",
+          "es": "Acampada en el Parque de Nabq – noche en cabaña",
+          "fr": "Camping au parc de Nabq – nuit en cabane",
+          "de": "Camping im Nationalpark Nabq – Nacht in der Hütte",
+          "ru": "Кемпинг в национальном парке Набк – ночь в домике",
+          "tr": "Nabk Milli Parkı'nda kamp – kabinde bir gece"
+        },
+        "description": {
+          "en": "Spend a night between the desert mountains and the sea in Nabq: sleep in a cabin, enjoy the sunset and a sky full of stars. Cabin and park entry included.",
+          "it": "Una notte tra montagne del deserto e mare a Nabq: si dorme in cabina, tramonto e cielo stellato. Cabina e ingresso all'area protetta inclusi.",
+          "es": "Una noche entre las montañas del desierto y el mar en Nabq: duermes en una cabaña, atardecer y cielo estrellado. Cabaña y entrada incluidas.",
+          "fr": "Une nuit entre montagnes du désert et mer à Nabq : nuit en cabane, coucher de soleil et ciel étoilé. Cabane et entrée de l'aire protégée comprises.",
+          "de": "Eine Nacht zwischen Wüstenbergen und Meer in Nabq: Schlafen in der Hütte, Sonnenuntergang und Sternenhimmel. Hütte und Eintritt inklusive.",
+          "ru": "Ночь между горами пустыни и морем в Набке: ночёвка в домике, закат и звёздное небо. Домик и вход на территорию включены.",
+          "tr": "Nabk'ta çöl dağlarıyla deniz arasında bir gece: kabinde konaklama, gün batımı ve yıldızlı gökyüzü. Kabin ve giriş ücreti dahil."
+        }
+      }
     },
     {
       "slug": "red-canyon-three-pools",
@@ -3077,7 +3657,27 @@
           "ru": "Прогулка по каньону включает несложные участки, где нужно перелезать через камни.",
           "tr": "Kanyon yürüyüşünde kayaların üzerinden kolay tırmanışlar vardır."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Red Canyon & Three Pools Dahab – Day Trip from Sharm",
+          "it": "Red Canyon e Three Pools a Dahab – gita da Sharm",
+          "es": "Red Canyon y Three Pools en Dahab – desde Sharm",
+          "fr": "Red Canyon et Three Pools à Dahab – depuis Charm",
+          "de": "Red Canyon & Three Pools in Dahab – ab Sharm",
+          "ru": "Красный каньон и Три бассейна в Дахабе – из Шарма",
+          "tr": "Şarm'dan Red Canyon ve Dahab Three Pools turu"
+        },
+        "description": {
+          "en": "Jeep safari to the Red (Salama) Canyon and a walk through the sandstone gorge, then easy snorkelling at the Three Pools near Dahab, lunch, camel and quad.",
+          "it": "Safari in jeep al Red Canyon (Salama) e camminata nella gola, poi snorkeling facile alle Three Pools di Dahab, pranzo, cammello e quad.",
+          "es": "Safari en jeep al Red Canyon (Salama) y paseo por el desfiladero, luego snorkel fácil en las Three Pools de Dahab, comida, camello y quad.",
+          "fr": "Safari en jeep au Red Canyon (Salama) et marche dans la gorge, puis snorkeling facile aux Three Pools de Dahab, déjeuner, chameau et quad.",
+          "de": "Jeepsafari zum Red Canyon (Salama) und Wanderung durch die Schlucht, dann leichtes Schnorcheln an den Three Pools bei Dahab, Essen, Kamel, Quad.",
+          "ru": "Джип-сафари в Красный каньон (Салама) и прогулка по ущелью, затем лёгкий снорклинг у Трёх бассейнов в Дахабе, обед, верблюд и квадро.",
+          "tr": "Red Canyon'a (Salama) cip safarisi ve boğazda yürüyüş, ardından Dahab Three Pools'ta kolay şnorkel, öğle yemeği, deve ve ATV."
+        }
+      }
     },
     {
       "slug": "red-canyon-blue-hole",
@@ -3176,7 +3776,27 @@
           "ru": "Блю-Хол очень глубокий — плавайте только вдоль края и держитесь рядом с гидом.",
           "tr": "Blue Hole derindir — yalnızca kenar boyunca şnorkel yapın ve rehberin yanında kalın."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Red Canyon & Blue Hole Dahab – Day Trip from Sharm",
+          "it": "Red Canyon e Blue Hole a Dahab – gita da Sharm",
+          "es": "Red Canyon y Blue Hole en Dahab – desde Sharm",
+          "fr": "Red Canyon et Blue Hole à Dahab – depuis Charm",
+          "de": "Red Canyon & Blue Hole in Dahab – ab Sharm",
+          "ru": "Красный каньон и Блю-Хол в Дахабе – из Шарма",
+          "tr": "Şarm'dan Red Canyon ve Dahab Blue Hole turu"
+        },
+        "description": {
+          "en": "Jeep safari and a walk through the Red Canyon, then snorkelling along the rim of Dahab's Blue Hole. Lunch, camel and quad included; Blue Hole entry too.",
+          "it": "Safari in jeep e camminata nel Red Canyon, poi snorkeling sul bordo del Blue Hole di Dahab. Pranzo, cammello e quad inclusi, ingresso al Blue Hole compreso.",
+          "es": "Safari en jeep y paseo por el Red Canyon, luego snorkel por el borde del Blue Hole de Dahab. Comida, camello, quad y entrada al Blue Hole incluidos.",
+          "fr": "Safari en jeep et marche dans le Red Canyon, puis snorkeling au bord du Blue Hole de Dahab. Déjeuner, chameau, quad et entrée du Blue Hole compris.",
+          "de": "Jeepsafari und Wanderung im Red Canyon, dann Schnorcheln am Rand des Blue Hole in Dahab. Mittagessen, Kamel, Quad und Blue-Hole-Eintritt inklusive.",
+          "ru": "Джип-сафари и прогулка по Красному каньону, затем снорклинг по краю Блю-Хола в Дахабе. Обед, верблюд, квадро и вход на Блю-Хол включены.",
+          "tr": "Cip safarisi ve Red Canyon yürüyüşü, ardından Dahab Blue Hole kenarında şnorkel. Öğle yemeği, deve, ATV ve Blue Hole girişi dahil."
+        }
+      }
     },
     {
       "slug": "dahab-day-trip",
@@ -3284,7 +3904,27 @@
           "ru": "Точное время трансфера зависит от расположения вашего отеля.",
           "tr": "Kesin alınış saati otelinizin konumuna bağlıdır."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Dahab Day Trip from Sharm – Snorkelling, Quad & Camel",
+          "it": "Gita a Dahab da Sharm – snorkeling, quad e cammello",
+          "es": "Excursión a Dahab desde Sharm – snorkel, quad y camello",
+          "fr": "Excursion à Dahab depuis Charm – snorkeling, quad",
+          "de": "Dahab-Tagesausflug ab Sharm – Schnorcheln, Quad, Kamel",
+          "ru": "Поездка в Дахаб из Шарма – снорклинг, квадро, верблюд",
+          "tr": "Şarm'dan Dahab turu – şnorkel, ATV ve deve"
+        },
+        "description": {
+          "en": "A varied day in Dahab: snorkelling in the Gulf of Aqaba, a quad by the sea, a camel on the beach, a canyon walk near Nuweiba, lunch and free time to shop.",
+          "it": "Giornata varia a Dahab: snorkeling nel Golfo di Aqaba, quad sul mare, cammello in spiaggia, canyon vicino a Nuweiba, pranzo e tempo libero.",
+          "es": "Un día variado en Dahab: snorkel en el golfo de Áqaba, quad junto al mar, camello en la playa, cañón cerca de Nuweiba, comida y tiempo libre.",
+          "fr": "Journée variée à Dahab : snorkeling dans le golfe d'Aqaba, quad au bord de l'eau, chameau sur la plage, canyon près de Nuweiba, déjeuner.",
+          "de": "Abwechslungsreicher Tag in Dahab: Schnorcheln im Golf von Akaba, Quad am Meer, Kamel am Strand, Canyon bei Nuweiba, Mittagessen, Freizeit.",
+          "ru": "Насыщенный день в Дахабе: снорклинг в Акабском заливе, квадро у моря, верблюд на пляже, каньон у Нувейбы, обед и шопинг.",
+          "tr": "Dahab'da dolu bir gün: Akabe Körfezi'nde şnorkel, deniz kenarında ATV, plajda deve, Nuveyba yakınında kanyon, öğle yemeği ve alışveriş."
+        }
+      }
     },
     {
       "slug": "wishwash-lake-canyon",
@@ -3383,7 +4023,27 @@
           "ru": "На маршруте нужно перелезать через камни и подниматься по коротким лестницам; нужна средняя физическая форма.",
           "tr": "Yürüyüşte kayalara ve kısa merdivenlere tırmanılır; orta düzeyde kondisyon gerekir."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Wishwash Lake & Canyon – Private Jeep Trip from Sharm",
+          "it": "Lago Wishwash e canyon – jeep privata da Sharm",
+          "es": "Lago Wishwash y cañón – jeep privado desde Sharm",
+          "fr": "Lac Wishwash et canyon – jeep privée depuis Charm",
+          "de": "Wishwash-See & Canyon – privater Jeep ab Sharm",
+          "ru": "Озеро Вишваш и каньон – частный джип из Шарма",
+          "tr": "Wishwash Gölü ve kanyon – Şarm'dan özel cip turu"
+        },
+        "description": {
+          "en": "Private jeep adventure into the mountains near Nuweiba and a canyon walk to Wishwash, a hidden freshwater pool between rock walls. Swim, lunch, shopping.",
+          "it": "Avventura privata in jeep tra le montagne di Nuweiba e camminata nel canyon fino a Wishwash, piscina naturale nascosta tra le rocce. Bagno e pranzo.",
+          "es": "Aventura privada en jeep por las montañas de Nuweiba y paseo por el cañón hasta Wishwash, piscina natural oculta entre rocas. Baño y comida.",
+          "fr": "Aventure privée en jeep dans les montagnes de Nuweiba et marche jusqu'à Wishwash, piscine naturelle cachée entre les roches. Baignade et déjeuner.",
+          "de": "Private Jeeptour in die Berge bei Nuweiba und Canyonwanderung zum Wishwash, einem versteckten Süßwasserbecken. Baden, Mittagessen, Einkaufen.",
+          "ru": "Частный джип в горы у Нувейбы и прогулка по каньону к Вишвашу – скрытому пресному бассейну среди скал. Купание, обед, шопинг.",
+          "tr": "Nuveyba yakınındaki dağlara özel cip ve kaya duvarları arasındaki gizli tatlı su havuzu Wishwash'a kanyon yürüyüşü. Yüzme ve öğle yemeği."
+        }
+      }
     },
     {
       "slug": "desert-horse-riding",
@@ -3446,7 +4106,27 @@
           "ru": "Дети едут верхом, а гид ведёт лошадь; о минимальном возрасте спросите у нас.",
           "tr": "Çocuklar, atı yöneten bir rehber eşliğinde biner; yaş sınırını bize sorun."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Desert Horse Riding in Sharm El Sheikh – 1 Hour",
+          "it": "Passeggiata a cavallo nel deserto a Sharm – 1 ora",
+          "es": "Paseo a caballo por el desierto en Sharm – 1 hora",
+          "fr": "Balade à cheval dans le désert à Charm – 1 heure",
+          "de": "Reiten in der Wüste in Sharm El Sheikh – 1 Stunde",
+          "ru": "Конная прогулка по пустыне в Шарме – 1 час",
+          "tr": "Şarm El-Şeyh'te çölde at binme – 1 saat"
+        },
+        "description": {
+          "en": "One hour on horseback through the desert around Sharm with mountains all around, then Bedouin tea. Suitable for beginners; start any time from 09:00 to 18:00.",
+          "it": "Un'ora a cavallo nel deserto intorno a Sharm tra le montagne, poi tè beduino. Adatto ai principianti; partenza dalle 09:00 alle 18:00.",
+          "es": "Una hora a caballo por el desierto de Sharm entre montañas y té beduino. Apto para principiantes; empieza cuando quieras de 09:00 a 18:00.",
+          "fr": "Une heure à cheval dans le désert de Charm entre les montagnes, puis thé bédouin. Pour débutants ; départ entre 09:00 et 18:00.",
+          "de": "Eine Stunde zu Pferd durch die Wüste um Sharm, umgeben von Bergen, danach Beduinentee. Für Anfänger; Start zwischen 09:00 und 18:00 Uhr.",
+          "ru": "Час верхом по пустыне вокруг Шарма среди гор, затем бедуинский чай. Для новичков; начало в любое время с 09:00 до 18:00.",
+          "tr": "Şarm çevresindeki çölde dağlarla çevrili bir saatlik at binişi ve Bedevi çayı. Yeni başlayanlara uygun; 09:00–18:00 arası başlangıç."
+        }
+      }
     },
     {
       "slug": "horse-riding-by-sea-nabq",
@@ -3509,7 +4189,27 @@
           "ru": "Подходит для новичков.",
           "tr": "Yeni başlayanlara uygundur."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Horse Riding by the Sea in Nabq – Sharm El Sheikh",
+          "it": "Cavalcata sul mare a Nabq – Sharm El Sheikh",
+          "es": "Paseo a caballo junto al mar en Nabq – Sharm",
+          "fr": "Balade à cheval en bord de mer à Nabq – Charm",
+          "de": "Reiten am Meer in Nabq – Sharm El Sheikh",
+          "ru": "Конная прогулка у моря в Набке – Шарм-эль-Шейх",
+          "tr": "Nabk'ta deniz kenarında at binme – Şarm El-Şeyh"
+        },
+        "description": {
+          "en": "One hour on horseback along the shore of Nabq National Park, with the sea on one side and desert mountains on the other. Beginners welcome, 09:00 to 18:00.",
+          "it": "Un'ora a cavallo lungo la riva del Parco di Nabq, tra mare e montagne del deserto. Adatto ai principianti, dalle 09:00 alle 18:00.",
+          "es": "Una hora a caballo por la orilla del Parque de Nabq, entre el mar y las montañas del desierto. Apto para principiantes, de 09:00 a 18:00.",
+          "fr": "Une heure à cheval le long du rivage du parc de Nabq, entre mer et montagnes du désert. Débutants bienvenus, de 09:00 à 18:00.",
+          "de": "Eine Stunde zu Pferd am Ufer des Nationalparks Nabq, zwischen Meer und Wüstenbergen. Für Anfänger geeignet, 09:00 bis 18:00 Uhr.",
+          "ru": "Час верхом вдоль берега национального парка Набк, между морем и горами пустыни. Для новичков, с 09:00 до 18:00.",
+          "tr": "Nabk Milli Parkı kıyısında, deniz ile çöl dağları arasında bir saatlik at binişi. Yeni başlayanlara uygun, 09:00–18:00."
+        }
+      }
     },
     {
       "slug": "dolphin-show",
@@ -3581,7 +4281,27 @@
           "ru": "Для плавания с дельфинами обычно есть минимальный возраст; спросите у нас.",
           "tr": "Yunuslarla yüzmek için genellikle yaş sınırı vardır; bize sorun."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Dolphin Show in Sharm El Sheikh – With Hotel Pickup",
+          "it": "Dolphin Show a Sharm El Sheikh – con ritiro in hotel",
+          "es": "Show de delfines en Sharm El Sheikh – con recogida",
+          "fr": "Spectacle de dauphins à Charm – avec prise en charge",
+          "de": "Delfinshow in Sharm El Sheikh – mit Hotelabholung",
+          "ru": "Шоу дельфинов в Шарм-эль-Шейхе – с трансфером",
+          "tr": "Şarm El-Şeyh'te yunus gösterisi – otel transferli"
+        },
+        "description": {
+          "en": "Afternoon dolphin show with hotel pickup in an air-conditioned vehicle, about two hours including transfer. Add a 15- or 30-minute swim with the dolphins.",
+          "it": "Spettacolo pomeridiano con i delfini e ritiro in hotel, circa due ore con il trasferimento. Si può aggiungere una nuotata di 15 o 30 minuti.",
+          "es": "Espectáculo de delfines por la tarde con recogida en el hotel, unas dos horas con traslado. Puedes añadir un baño de 15 o 30 minutos.",
+          "fr": "Spectacle de dauphins l'après-midi avec prise en charge à l'hôtel, environ deux heures transfert compris. Baignade de 15 ou 30 minutes en option.",
+          "de": "Delfinshow am Nachmittag mit Hotelabholung, etwa zwei Stunden inklusive Transfer. Optional 15 oder 30 Minuten Schwimmen mit Delfinen.",
+          "ru": "Дневное шоу дельфинов с трансфером из отеля, около двух часов вместе с дорогой. Можно добавить плавание на 15 или 30 минут.",
+          "tr": "Otelden transferli öğleden sonra yunus gösterisi, transfer dahil yaklaşık iki saat. 15 veya 30 dakikalık yüzme eklenebilir."
+        }
+      }
     },
     {
       "slug": "romantic-dinner-cruise",
@@ -3653,7 +4373,27 @@
           "ru": "Сообщите нам об аллергии или если вы не едите морепродукты.",
           "tr": "Alerjiniz varsa ya da deniz ürünü yemiyorsanız bize söyleyin."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Sunset Dinner Cruise in Sharm El Sheikh – Seafood & Show",
+          "it": "Crociera con cena al tramonto a Sharm El Sheikh",
+          "es": "Crucero con cena al atardecer en Sharm El Sheikh",
+          "fr": "Croisière dîner au coucher du soleil à Charm",
+          "de": "Dinner-Kreuzfahrt bei Sonnenuntergang in Sharm",
+          "ru": "Круиз с ужином на закате в Шарм-эль-Шейхе",
+          "tr": "Şarm El-Şeyh'te gün batımı akşam yemeği teknesi"
+        },
+        "description": {
+          "en": "Board at 17:00, watch the sunset over the Red Sea and enjoy a seafood dinner on board with a belly dance, oriental show and magic show. Soft drinks included.",
+          "it": "Imbarco alle 17:00, tramonto sul Mar Rosso e cena di pesce a bordo con danza del ventre, spettacolo orientale e magia. Bibite incluse.",
+          "es": "Embarque a las 17:00, atardecer sobre el mar Rojo y cena de marisco a bordo con danza del vientre, show oriental y magia. Refrescos incluidos.",
+          "fr": "Embarquement à 17:00, coucher de soleil sur la mer Rouge et dîner de fruits de mer avec danse orientale, spectacle et magie. Boissons comprises.",
+          "de": "Einsteigen um 17:00 Uhr, Sonnenuntergang über dem Roten Meer und Seafood-Dinner mit Bauchtanz, orientalischer Show und Zauberei. Softdrinks inklusive.",
+          "ru": "Посадка в 17:00, закат над Красным морем и ужин из морепродуктов с танцем живота, восточным шоу и фокусником. Напитки включены.",
+          "tr": "17:00'de biniş, Kızıldeniz'de gün batımı ve oryantal dans, gösteri ve sihirbazlıkla deniz ürünleri akşam yemeği. Alkolsüz içecekler dahil."
+        }
+      }
     },
     {
       "slug": "aqua-park",
@@ -3734,7 +4474,27 @@
           "ru": "На некоторых горках из соображений безопасности есть ограничение по росту.",
           "tr": "Güvenlik için bazı kaydıraklarda boy sınırı vardır."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Aqua Park Day from Sharm El Sheikh – 48 Water Slides",
+          "it": "Giornata all'Aqua Park da Sharm – 48 scivoli",
+          "es": "Día en el Aqua Park desde Sharm – 48 toboganes",
+          "fr": "Journée à l'Aqua Park depuis Charm – 48 toboggans",
+          "de": "Aquapark-Tag ab Sharm El Sheikh – 48 Wasserrutschen",
+          "ru": "Аквапарк из Шарм-эль-Шейха – 48 горок",
+          "tr": "Şarm'dan Aqua Park günü – 48 su kaydırağı"
+        },
+        "description": {
+          "en": "A full day of slides and pools at an aqua park with 48 water slides, from gentle kids' slides to high-speed rides. Lunch and drinks included; leaves at 10:00.",
+          "it": "Una giornata di scivoli e piscine in un parco con 48 scivoli, da quelli per bambini a quelli veloci. Pranzo e bevande inclusi; partenza alle 10:00.",
+          "es": "Un día de toboganes y piscinas en un parque con 48 toboganes, desde los infantiles hasta los rápidos. Comida y bebidas incluidas; salida a las 10:00.",
+          "fr": "Une journée de toboggans et piscines dans un parc de 48 toboggans, des plus doux aux plus rapides. Déjeuner et boissons compris ; départ 10:00.",
+          "de": "Ein ganzer Tag im Aquapark mit 48 Rutschen, von Kinderrutschen bis Highspeed. Mittagessen und Getränke inklusive; Abfahrt um 10:00 Uhr.",
+          "ru": "Целый день в аквапарке с 48 горками – от детских до скоростных. Обед и напитки включены; отправление в 10:00.",
+          "tr": "Çocuk kaydıraklarından hızlı olanlara 48 kaydıraklı su parkında tam gün. Öğle yemeği ve içecekler dahil; kalkış 10:00."
+        }
+      }
     },
     {
       "slug": "spa-turkish-bath",
@@ -3788,7 +4548,27 @@
           "ru": "Перед бронированием массажа сообщите нам о беременности или проблемах со здоровьем.",
           "tr": "Masaj ayırtmadan önce hamileyseniz ya da bir sağlık sorununuz varsa bize söyleyin."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Turkish Bath & Spa in Sharm El Sheikh – With Pickup",
+          "it": "Bagno turco e spa a Sharm El Sheikh – con ritiro",
+          "es": "Baño turco y spa en Sharm El Sheikh – con recogida",
+          "fr": "Hammam et spa à Charm el-Cheikh – avec transfert",
+          "de": "Türkisches Bad & Spa in Sharm El Sheikh – mit Abholung",
+          "ru": "Турецкая баня и спа в Шарм-эль-Шейхе – с трансфером",
+          "tr": "Şarm El-Şeyh'te Türk hamamı ve spa – transferli"
+        },
+        "description": {
+          "en": "Traditional Turkish bath and spa: choose Massage (50 min), Turkish Bath or Cleopatra (90 min) or the full VIP programme (120 min). Hotel pickup included.",
+          "it": "Bagno turco e spa: Massaggio (50 min), Bagno turco o Cleopatra (90 min) o programma VIP completo (120 min). Ritiro in hotel incluso.",
+          "es": "Baño turco y spa: Masaje (50 min), Baño turco o Cleopatra (90 min) o el programa VIP completo (120 min). Recogida en el hotel incluida.",
+          "fr": "Hammam et spa : Massage (50 min), Hammam ou Cléopâtre (90 min) ou programme VIP complet (120 min). Prise en charge à l'hôtel comprise.",
+          "de": "Hamam und Spa: Massage (50 Min.), Türkisches Bad oder Kleopatra (90 Min.) oder das VIP-Programm (120 Min.). Hotelabholung inklusive.",
+          "ru": "Турецкая баня и спа: массаж (50 мин), «Турецкая баня» или «Клеопатра» (90 мин) или VIP-программа (120 мин). Трансфер включён.",
+          "tr": "Türk hamamı ve spa: Masaj (50 dk), Türk Hamamı veya Kleopatra (90 dk) ya da tam VIP program (120 dk). Otel transferi dahil."
+        }
+      }
     },
     {
       "slug": "sharm-city-tour",
@@ -3860,7 +4640,27 @@
           "ru": "Индивидуально — порядок остановок можно изменить.",
           "tr": "Özel — durakların sırası değiştirilebilir."
         }
-      ]
+      ],
+      "seo": {
+        "title": {
+          "en": "Private Sharm El Sheikh City Tour – Old Market & Mosques",
+          "it": "Tour privato di Sharm El Sheikh – Old Market e moschee",
+          "es": "Tour privado por Sharm El Sheikh – Old Market y mezquitas",
+          "fr": "Visite privée de Charm el-Cheikh – Old Market",
+          "de": "Private Stadttour Sharm El Sheikh – Old Market",
+          "ru": "Обзорная экскурсия по Шарму – Старый рынок и мечети",
+          "tr": "Özel Şarm El-Şeyh şehir turu – Eski Çarşı ve camiler"
+        },
+        "description": {
+          "en": "See Sharm in one evening by private car: SOHO Square, the Old Market, Al Sahaba Mosque, the Heavenly Cathedral, tea at Farsha Café and time to shop.",
+          "it": "Sharm in una serata in auto privata: SOHO Square, Old Market, Moschea Al Sahaba, Cattedrale Celeste, tè al Farsha Café e shopping.",
+          "es": "Sharm en una tarde-noche en coche privado: SOHO Square, Old Market, Mezquita Al Sahaba, Catedral Celestial, té en el Farsha Café y compras.",
+          "fr": "Charm en une soirée en voiture privée : SOHO Square, Old Market, mosquée Al Sahaba, cathédrale céleste, thé au Farsha Café et shopping.",
+          "de": "Sharm an einem Abend im Privatwagen: SOHO Square, Old Market, Al-Sahaba-Moschee, Himmlische Kathedrale, Tee im Farsha Café und Shopping.",
+          "ru": "Шарм за вечер на частной машине: SOHO Square, Старый рынок, мечеть Ас-Сахаба, Небесный собор, чай в Farsha Café и шопинг.",
+          "tr": "Özel araçla bir akşamda Şarm: SOHO Square, Eski Çarşı, Sahabe Camii, Göksel Katedral, Farsha Café'de çay ve alışveriş."
+        }
+      }
     }
   ]
 }
