@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **37 new FAQ answers from the owner** (owner answers, 2026-12-04/05) — booking ahead, payment (cash or card; short trips on the day, long trips and trips with flights before), child prices, included park/port/marina fees, insurance, free cancellation up to 24 hours (not for trips with flights), free hotel pickup anywhere in Sharm, visas, Petra and Jerusalem, guide languages, safety and what to bring. Written by hand in all seven core languages in `data/content/faq-verified.json` and seeded as drafts by `pnpm db:seed-faq`; the owner's source files are in `docs/seo/owner-review/`. The duplicate "Which excursions are good for children?" was skipped.
+
 - Added the Assal VIP boat trip to Ras Mohammed and White Island at €45 per person, with optional scuba diving and two cabin choices, four owner photos and an owner video. Trip copy and photo descriptions are available in all seven core languages.
 
 - Admin buttons show focus rings during keyboard navigation. Request statuses scroll in one row, and the Collections header uses a labeled archive control.
