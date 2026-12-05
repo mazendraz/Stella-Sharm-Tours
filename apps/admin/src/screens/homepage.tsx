@@ -316,7 +316,7 @@ export function Homepage() {
                 content: (
                   <TripSlugs
                     slugs={v.featured.slugs}
-                    max={4}
+                    max={12}
                     onChange={(slugs) => editor.set('featured', { slugs })}
                     filter={(r) => r.status === 'published'}
                   />
