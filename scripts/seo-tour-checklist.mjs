@@ -61,13 +61,19 @@ for (const { slug, collection } of slugs) {
     !has.bring &&
       'What to bring (swimwear, towel, ID/passport, sun protection, warm layer, cash for fees…).',
     !has.itinerary && 'Step-by-step itinerary with approximate times.',
-    'Pickup: which hotel areas are covered, pickup window, and whether pickup is free.',
-    'Guide languages actually available on this trip (do not list Italian until confirmed).',
-    'Minimum age / suitability for children, pregnancy, mobility limits, swimming ability.',
-    'Cancellation and weather policy for this trip.',
-    'Documents needed (passport for boats/Cairo; Sinai-only visa limits for trips outside South Sinai).',
+    // Pickup, guide languages, cancellation/weather, documents/visas and
+    // child prices were answered for every trip by the owner on 2026-12-04
+    // (docs/seo/owner-review/owner-answers-2026-12-04.md) and are published
+    // in the FAQ; per-trip details are in "Good to know" (notes).
+    !en.notes?.length &&
+      'Good to know: suitability (children, pregnancy, mobility, swimming) and anything specific to this trip.',
     !has.price && 'Price, or confirm it stays "on request".',
     ['history', 'beyond'].some((k) => en.collection === k) &&
+      ![
+        ...items('include'),
+        ...items('exclude'),
+        ...en.notes.map((n) => n.text),
+      ].some((t) => /entrance|ticket|visa|fees/i.test(t)) &&
       'Which entrance tickets are included (museum, sites, monastery).',
     /boat|island|snork|tiran|ras-mohammed|glass|sea-scope|speed/.test(slug) &&
       !items('include').some((t) => /snork/i.test(t)) &&
@@ -77,6 +83,7 @@ for (const { slug, collection } of slugs) {
 }
 
 const tick = (v) => (v ? 'yes' : '**no**');
+const complete = rows.filter((r) => r.confirm.length === 0).length;
 let md = `# Tour verification checklist
 
 Generated ${new Date().toISOString().slice(0, 10)} from the public catalogue API
@@ -85,6 +92,14 @@ the website already publishes and the facts the owner must confirm. **Nothing
 below "To confirm" may be published until the owner (and, for policies, legal)
 approves the wording.** Enter approved facts in the admin trip editor; the SEO
 screen (Website → Search (SEO) → Tour pages) then shows the tour as complete.
+
+Answered for all trips by the owner on 2026-12-04 and published in the FAQ:
+pickup (free, any hotel in Sharm), payment, child prices, insurance, included
+park/port/marina/safari fees, cancellation (free up to 24 hours; trips with
+flights cannot be cancelled), visas and guide languages
+(\`docs/seo/owner-review/owner-answers-2026-12-04.md\`).
+
+Complete: ${complete} of ${rows.length} tours.
 
 | Tour | Collection | Description | Not included | Bring | Itinerary | Price | Own SEO texts | Italian |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

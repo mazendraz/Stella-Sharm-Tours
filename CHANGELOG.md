@@ -1,6 +1,14 @@
 # Changelog
 
+## 2026-12-05 — Search titles and descriptions for all 40 trips
+
+- `data/content/trip-content.json`: each trip now has a hand-written search title (max 60 characters) and description (max 158) in all seven languages, built only from the owner-approved trip facts, with no prices.
+- `db:seed-trip-content` writes them into `seo_title` / `seo_description` (same dry-run-first, revision and audit flow). The long French title for water activities (74 characters) is now 45.
+- The content schema rejects over-length texts; the test checks every trip has them and that none contains a price.
+
 ## Unreleased
+
+- **Trip pages get the owner-approved content in seven languages** (owner answers, 2026-12-04/05) — every one of the 40 trips now has a two-paragraph description, "Not included", "What to bring" and "Good to know", written by hand in EN/IT/ES/FR/DE/RU/TR (`data/content/trip-content.json`). The owner's facts are kept exactly: all park, port, marina, safari and Blue Hole fees are included (only the optional Blue Hole add-on on the Dahab Day Trip is extra); Mount Sinai leaves on Sunday, Wednesday and Friday evenings; the Private Speed Boat takes up to 5 people plus a child; both VIP boats run every day, pickup ~08:00, back ~17:00. `pnpm db:seed-trip-content` shows what would change; `--apply` writes it with a revision and audit entry per trip and revalidates the site. The tour checklist script now treats pickup, languages, cancellation and visas as answered site-wide.
 
 - Added the Assal VIP boat trip to Ras Mohammed and White Island at €45 per person, with optional scuba diving and two cabin choices, four owner photos and an owner video. Trip copy and photo descriptions are available in all seven core languages.
 
