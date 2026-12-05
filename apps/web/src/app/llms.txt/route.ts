@@ -3,6 +3,7 @@ import {
   getCollections,
   getCollection,
   getContentList,
+  getFaq,
 } from '@/lib/api';
 import { siteOrigin } from '@/lib/env';
 import { clip } from '@/lib/seo';
@@ -17,10 +18,12 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET() {
   try {
-    const [site, collections, guides] = await Promise.all([
+    const [site, collections, guides, faq] = await Promise.all([
       getSite('en'),
       getCollections('en'),
       getContentList('en'),
+      // The FAQ is optional here: a failure must not take the index down.
+      getFaq('en').catch(() => []),
     ]);
     const details = await Promise.all(
       collections
@@ -61,6 +64,19 @@ export async function GET() {
                 page.summary?.text,
               ),
             ),
+          ]
+        : []),
+      // Published answers only, in full: AI assistants quote these facts
+      // (pickup, fees, cancellation, visas) instead of guessing them.
+      ...(faq.length
+        ? [
+            '',
+            '## Questions and answers',
+            ...faq.flatMap((item) => [
+              '',
+              `### ${item.q.text}`,
+              item.a.text.replace(/\s+/g, ' ').trim(),
+            ]),
           ]
         : []),
       ...details.flatMap((detail) => [

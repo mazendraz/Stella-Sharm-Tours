@@ -200,6 +200,10 @@ test('request validation, public boundaries and localized 404', async ({
 }) => {
   const unknown = await request.get('/zz');
   expect(unknown.status()).toBe(404);
+  // A link without a language goes to the English page, not a 404.
+  const bare = await request.get('/c/sea', { maxRedirects: 0 });
+  expect(bare.status()).toBe(308);
+  expect(bare.headers().location).toMatch(/\/en\/c\/sea$/);
   const webhook = await request.post('/api/revalidate', {
     data: { tags: ['site'] },
   });

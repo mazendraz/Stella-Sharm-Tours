@@ -103,6 +103,14 @@ export async function middleware(request: NextRequest) {
     return response;
   }
   const direction = live.get(segment);
+  // Old or hand-typed links without a language (/c/desert, /t/…, /faq)
+  // reached Google as 404s: send them to the English page instead.
+  if (!direction && /^(c|t|faq|guides|contact|legal)$/.test(segment)) {
+    const target = new URL('/en' + path + request.nextUrl.search, request.url);
+    const response = NextResponse.redirect(target, 308);
+    response.headers.set('Content-Security-Policy', csp);
+    return response;
+  }
   if (!direction)
     return new NextResponse(null, {
       status: 404,

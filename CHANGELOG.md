@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Search and AI assistants** — `/llms.txt` now includes the published FAQ answers in full (pickup, fees, cancellation, visas), so assistants such as ChatGPT can quote the owner's facts. Links without a language (for example `/c/desert`, which Google reported as a 404) now redirect to the English page.
+
 - Added the Assal VIP boat trip to Ras Mohammed and White Island at €45 per person, with optional scuba diving and two cabin choices, four owner photos and an owner video. Trip copy and photo descriptions are available in all seven core languages.
 
 - Admin buttons show focus rings during keyboard navigation. Request statuses scroll in one row, and the Collections header uses a labeled archive control.
