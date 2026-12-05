@@ -301,6 +301,7 @@ export function Overview() {
                       row.estimateEur as string | null,
                       locale,
                       String(row.currency ?? 'EUR'),
+                      row.displayRate as string | null | undefined,
                     ),
                   ]
                     .filter(Boolean)

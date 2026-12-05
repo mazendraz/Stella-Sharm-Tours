@@ -141,6 +141,13 @@
       "when": 1796047997097,
       "tag": "0021_developer_role",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796220000000,
+      "tag": "0022_live_exchange_rates",
+      "breakpoints": true
     }
   ]
 }

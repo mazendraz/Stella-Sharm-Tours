@@ -7,15 +7,15 @@ import { Content } from './text';
 import { money } from '@/lib/links';
 export { TripCard } from './trip-card';
 import { StackMotion } from './stack-motion';
-import { getCurrency } from '@/lib/currency';
+import { getPriceDisplay } from '@/lib/currency';
 export async function CollectionCards({
   collections,
 }: {
   collections: Collection[];
 }) {
-  const currency = await getCurrency();
   const locale = await getLocale(),
     t = await getTranslations();
+  const currency = await getPriceDisplay(locale);
   return (
     <StackMotion>
       <div className="collection-stack">

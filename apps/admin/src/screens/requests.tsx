@@ -354,6 +354,7 @@ export function Requests({ id }: { id?: string }) {
                             row.estimateEur as string | null,
                             locale,
                             row.currency as string | undefined,
+                            row.displayRate as string | null | undefined,
                           ) ?? t('onRequest')}
                         </span>
                       </span>
@@ -710,6 +711,7 @@ function RequestDetail({
                       row.estimateEur as string | null,
                       locale,
                       row.currency as string | undefined,
+                      row.displayRate as string | null | undefined,
                     ) ?? t('onRequest')}
                   </td>
                 </tr>

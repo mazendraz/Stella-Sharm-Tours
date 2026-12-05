@@ -932,25 +932,52 @@ describe('real PostgreSQL catalog and requests', () => {
     );
     expect(elsewhere.status).toBe(403);
   });
-  it('stores the currency the visitor saw: English by region, RU/TR dollars, the rest euros', async () => {
-    for (const [locale, currency, stored] of [
-      ['en', 'GBP', 'GBP'],
-      ['en', 'USD', 'USD'],
-      ['en', undefined, 'EUR'],
-      ['it', 'USD', 'EUR'],
-      ['ru', undefined, 'USD'],
-      ['tr', 'EUR', 'USD'],
-    ] as const) {
-      const response = await submit(
-        booking({ locale, ...(currency ? { currency } : {}) }),
-      );
+  it('stores the currency and rate the visitor saw: English by region, RU/TR dollars, the rest euros', async () => {
+    const stored = async (body: ReturnType<typeof booking>) => {
+      const response = await submit(body);
       expect(response.status).toBe(201);
       const { ref } = await response.json();
       const [row] = await connection.db
-        .select({ currency: s.bookingRequests.currency })
+        .select({
+          currency: s.bookingRequests.currency,
+          rate: s.bookingRequests.displayRate,
+        })
         .from(s.bookingRequests)
         .where(eq(s.bookingRequests.ref, ref));
-      expect(row?.currency).toBe(stored);
+      return row;
+    };
+    // Without a usable rate every page shows (and stores) euros.
+    await connection.db
+      .delete(s.settings)
+      .where(eq(s.settings.key, 'exchange_rates'));
+    expect(await stored(booking({ locale: 'ru' }))).toEqual({
+      currency: 'EUR',
+      rate: '1.000000',
+    });
+    await connection.db.insert(s.settings).values({
+      key: 'exchange_rates',
+      value: {
+        USD: 1.08,
+        GBP: 0.84,
+        date: new Date().toISOString().slice(0, 10),
+      },
+    });
+    try {
+      for (const [locale, currency, code, rate] of [
+        ['en', 'GBP', 'GBP', '0.840000'],
+        ['en', 'USD', 'USD', '1.080000'],
+        ['en', undefined, 'EUR', '1.000000'],
+        ['it', 'USD', 'EUR', '1.000000'],
+        ['ru', undefined, 'USD', '1.080000'],
+        ['tr', 'EUR', 'USD', '1.080000'],
+      ] as const)
+        expect(
+          await stored(booking({ locale, ...(currency ? { currency } : {}) })),
+        ).toEqual({ currency: code, rate });
+    } finally {
+      await connection.db
+        .delete(s.settings)
+        .where(eq(s.settings.key, 'exchange_rates'));
     }
     expect((await submit(booking({ currency: 'EGP' }))).status).toBe(422);
   });
