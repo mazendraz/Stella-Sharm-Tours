@@ -140,6 +140,7 @@ type Props<T> = {
     actions?: (row: T) => ReactNode;
   };
   menu?: (row: T) => MenuItem[];
+  menuGuide?: string;
   loading?: boolean;
   error?: boolean;
   onRetry?: () => void;
@@ -388,6 +389,7 @@ function TableRow<T>({
           {menu.length > 0 && (
             <Menu
               items={menu}
+              guide={props.menuGuide}
               label={t('actionsFor', {
                 name: props.reorder?.itemName(row) ?? '',
               })}
@@ -446,7 +448,13 @@ function MobileGroup<T>({
             ) : (
               <div className="list-link">{inner}</div>
             )}
-            {menu.length > 0 && <Menu items={menu} label={t('moreActions')} />}
+            {menu.length > 0 && (
+              <Menu
+                items={menu}
+                label={t('moreActions')}
+                guide={props.menuGuide}
+              />
+            )}
             {props.mobile.actions && (
               <div className="list-actions">{props.mobile.actions(row)}</div>
             )}

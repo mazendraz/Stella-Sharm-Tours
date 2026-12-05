@@ -225,7 +225,7 @@ function SessionsSection() {
 }
 
 function PushSection() {
-  const { t, request, report, locale, notify } = useAdmin(),
+  const { t, request, report, uiLocale, notify } = useAdmin(),
     query = useData<{ publicKey: string | null }>('/v1/admin/push/key'),
     [enabled, setEnabled] = useState(false),
     [busy, setBusy] = useState(false),
@@ -291,7 +291,7 @@ function PushSection() {
                 });
                 await request('/v1/admin/push/subscriptions', 'POST', {
                   ...sub.toJSON(),
-                  locale,
+                  locale: uiLocale,
                 });
                 setEnabled(true);
                 notify(t('pushOn'));

@@ -48,6 +48,7 @@ import { fail } from './errors';
 import { coreWebMessages } from './web-dictionaries';
 import { requireCoreCopy } from './publication-languages';
 import { restorePublication } from './restore-publication';
+import { bulkPricePreviewSchema, packageInput } from './admin-contracts';
 import {
   restoreTranslation,
   revalidateTranslations,
@@ -209,23 +210,6 @@ export function registerMore(
     });
     return c.json({ ok: true });
   });
-  const packageSchema = z.strictObject({
-    title: localizedSchema.optional(),
-    summary: localizedSchema.nullable().optional(),
-    slug: z
-      .string()
-      .regex(/^[a-z0-9-]{1,120}$/)
-      .optional(),
-    parts: z
-      .array(
-        z.strictObject({
-          tripId: z.uuid(),
-          dayIndex: z.number().int().min(1).max(120),
-        }),
-      )
-      .min(1)
-      .max(38),
-  });
   app.get('/v1/admin/packages', auth.guard('content'), async (c) =>
     c.json(
       await db
@@ -246,7 +230,7 @@ export function registerMore(
     const route =
       method === 'post' ? '/v1/admin/packages' : '/v1/admin/packages/:id';
     app[method](route, auth.guard('content'), async (c) => {
-      const b = await parse(c, packageSchema);
+      const b = await parse(c, packageInput);
       const id = method === 'post' ? randomUUID() : uuid(c.req.param('id'));
       await db.transaction(async (tx) => {
         const parts = await tx
@@ -315,6 +299,7 @@ export function registerMore(
           .update(s.trips)
           .set({
             daysCount: Math.max(
+              b.daysCount ?? 1,
               ...b.parts.map(
                 (p) =>
                   p.dayIndex +
@@ -1101,13 +1086,8 @@ function registerBulkAndRestore(
   cfg: Config,
   auth: ReturnType<typeof authService>,
 ) {
-  const previewSchema = z.strictObject({
-    collectionId: z.uuid().optional(),
-    tripIds: z.array(z.uuid()).min(1).max(200).optional(),
-    mode: z.enum(['percent', 'amount']),
-    value: z.number().min(-10000).max(10000),
-    /** Round results to the nearest €1 (default) or €5. */
-    round: z.union([z.literal(0), z.literal(1), z.literal(5)]).default(1),
+  const previewSchema = bulkPricePreviewSchema.extend({
+    round: bulkPricePreviewSchema.shape.round.default(1),
   });
   const rowLimit = 5000;
   const tripLimit = 200;
@@ -1124,6 +1104,7 @@ function registerBulkAndRestore(
         id: s.tripPrices.id,
         tripId: s.tripPrices.tripId,
         amount: s.tripPrices.amountEur,
+        unit: s.tripPrices.unit,
         slug: s.trips.slug,
       })
       .from(s.tripPrices)
@@ -1136,6 +1117,7 @@ function registerBulkAndRestore(
             ? eq(s.trips.collectionId, input.collectionId)
             : undefined,
           input.tripIds ? inArray(s.trips.id, input.tripIds) : undefined,
+          input.units ? inArray(s.tripPrices.unit, input.units) : undefined,
         ),
       )
       .orderBy(s.tripPrices.id)
@@ -1147,11 +1129,11 @@ function registerBulkAndRestore(
   const fingerprint = (rows: PriceRows) =>
     sha(
       JSON.stringify(
-        rows.map(({ id, tripId, amount }) => [id, tripId, amount]),
+        rows.map(({ id, tripId, amount, unit }) => [id, tripId, amount, unit]),
       ),
     );
   const adjustment = (rows: PriceRows, input: PreviewInput) =>
-    rows.map(({ id, tripId, amount }) => {
+    rows.map(({ id, tripId, amount, unit }) => {
       const before = Number(amount);
       const raw =
         input.mode === 'percent'
@@ -1163,7 +1145,7 @@ function registerBulkAndRestore(
         Number((Math.round(raw / step) * step).toFixed(2)),
       );
       if (after > 99999999) fail(422, 'INVALID_PRICE');
-      return { id, tripId, before, after };
+      return { id, tripId, unit, before, after };
     });
   const large = (a: number, b: number) =>
     a === 0 ? b !== 0 : Math.abs(b - a) / a > 0.4;
@@ -1261,7 +1243,11 @@ function registerBulkAndRestore(
       await tx.insert(s.outbox).values({
         name: 'revalidate.web',
         data: {
-          tags: [...byTrip.keys()].map((id) => 'trip:' + slugs.get(id)!),
+          tags: [
+            'site',
+            'collections',
+            ...[...byTrip.keys()].map((id) => 'trip:' + slugs.get(id)!),
+          ],
         },
       });
     });

@@ -1,0 +1,200 @@
+.catalog-list-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
+.catalog-list-filters > :first-child,
+.catalog-extra-filters {
+  grid-column: 1 / -1;
+}
+
+.catalog-list-filters .searchbox,
+.catalog-list-filters .field {
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.catalog-extra-filters summary,
+.catalog-category-picker summary {
+  min-block-size: 44px;
+  padding-block: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.catalog-extra-filters > div,
+.catalog-check-grid,
+.catalog-adjustment {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.catalog-row-price {
+  display: grid;
+  gap: 3px;
+}
+
+.catalog-row-actions,
+.catalog-mobile-meta,
+.catalog-selection-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.catalog-row-actions .btn,
+.catalog-selection-tools .btn {
+  min-block-size: 44px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: start;
+}
+
+.catalog-row-actions svg {
+  flex: none;
+}
+
+.catalog-mobile-row {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.catalog-mobile-meta,
+.catalog-selection-tools {
+  justify-content: space-between;
+}
+
+.catalog-workflow-intro {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.catalog-price-list {
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.catalog-price-edit-row,
+.catalog-price-review-row,
+.catalog-bulk-fieldset {
+  min-inline-size: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.catalog-price-edit-row,
+.catalog-price-review-row {
+  display: grid;
+  align-items: start;
+  gap: 8px 16px;
+  overflow-wrap: anywhere;
+}
+
+.catalog-price-list :is(.field, p),
+.catalog-price-comparison,
+.catalog-price-comparison dd {
+  margin: 0;
+}
+
+.catalog-price-comparison {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.catalog-price-comparison dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.catalog-price-comparison dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-bulk-fieldset {
+  margin-block: 0 12px;
+  margin-inline: 0;
+}
+
+.catalog-bulk-fieldset legend {
+  font-weight: 750;
+  padding-inline: 4px;
+}
+
+.catalog-check-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.catalog-check-scroll {
+  max-block-size: 11rem;
+  padding: 4px;
+  margin-block: 4px;
+  overflow: auto;
+}
+
+.catalog-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-inline: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.catalog-check:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.catalog-check input {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  accent-color: var(--ink);
+}
+
+@media (min-width: 640px) {
+  .catalog-list-filters {
+    grid-template-columns: minmax(10rem, 2fr) repeat(2, minmax(0, 1fr));
+  }
+
+  .catalog-list-filters > :first-child {
+    grid-column: auto;
+  }
+
+  .catalog-price-edit-row,
+  .catalog-price-review-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.catalog-private-price {
+  margin-block-start: 18px;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 12px;
+}
+.catalog-private-price summary {
+  cursor: pointer;
+  min-block-size: 44px;
+  padding-block: 12px;
+  font-weight: 700;
+}

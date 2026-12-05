@@ -238,6 +238,7 @@ export function Homepage() {
                 className="btn"
                 disabled={busy || editor.saving}
                 onClick={() => void run(false)}
+                data-guide="homepage-save"
               >
                 {t('saveDraft')}
               </button>
@@ -248,6 +249,7 @@ export function Homepage() {
                 className="btn btn-primary"
                 disabled={busy || editor.saving}
                 onClick={() => void run(true)}
+                data-guide="homepage-publish"
               >
                 {(busy || editor.saving) && (
                   <span className="spinner" aria-hidden />
@@ -265,7 +267,7 @@ export function Homepage() {
                 id: 'private',
                 label: labels.private,
                 content: (
-                  <>
+                  <div data-guide="homepage-private">
                     <I18nField
                       label={t('headline')}
                       required
@@ -304,7 +306,7 @@ export function Homepage() {
                       }
                       hint={t('privateTripsHint')}
                     />
-                  </>
+                  </div>
                 ),
               },
               {

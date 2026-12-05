@@ -1,0 +1,162 @@
+{
+  "dailyActions": [
+    "What would you like to do?",
+    "Che cosa vuoi fare?",
+    "¿Qué quieres hacer?",
+    "Que souhaitez-vous faire ?",
+    "Was möchtest du tun?",
+    "Что вы хотите сделать?",
+    "Ne yapmak istersiniz?",
+    "عاوز تعمل إيه؟"
+  ],
+  "weeklyConfirmations": [
+    "Confirmed this week",
+    "Confermate questa settimana",
+    "Confirmadas esta semana",
+    "Confirmées cette semaine",
+    "Diese Woche bestätigt",
+    "Подтверждены на этой неделе",
+    "Bu hafta onaylananlar",
+    "طلبات اتأكدت الأسبوع ده"
+  ],
+  "upcomingConfirmed": [
+    "Upcoming confirmed requests",
+    "Prossime richieste confermate",
+    "Próximas solicitudes confirmadas",
+    "Demandes confirmées à venir",
+    "Anstehende bestätigte Anfragen",
+    "Предстоящие подтверждённые заявки",
+    "Yaklaşan onaylı talepler",
+    "الطلبات المؤكدة الجاية"
+  ],
+  "availablePackages": [
+    "Packages on the website",
+    "Pacchetti sul sito",
+    "Paquetes en la web",
+    "Forfaits sur le site",
+    "Pakete auf der Website",
+    "Пакеты на сайте",
+    "Sitedeki paketler",
+    "الباقات الظاهرة على الموقع"
+  ],
+  "changeTripPhotos": [
+    "Change trip photos",
+    "Cambia le foto di una gita",
+    "Cambiar las fotos de una excursión",
+    "Modifier les photos d’une excursion",
+    "Ausflugsfotos ändern",
+    "Изменить фото экскурсии",
+    "Tur fotoğraflarını değiştir",
+    "غيّر صور رحلة"
+  ],
+  "changeTripPrices": [
+    "Change trip prices",
+    "Cambia i prezzi delle gite",
+    "Cambiar los precios de las excursiones",
+    "Modifier les tarifs des excursions",
+    "Ausflugspreise ändern",
+    "Изменить цены экскурсий",
+    "Tur fiyatlarını değiştir",
+    "غيّر أسعار الرحلات"
+  ],
+  "changeTripVisibility": [
+    "Show or hide a trip",
+    "Mostra o nascondi una gita",
+    "Mostrar u ocultar una excursión",
+    "Afficher ou masquer une excursion",
+    "Ausflug ein- oder ausblenden",
+    "Показать или скрыть экскурсию",
+    "Turu göster veya gizle",
+    "اظهر أو اخفي رحلة"
+  ],
+  "pastTravelDate": [
+    "Travel date passed",
+    "Data del viaggio trascorsa",
+    "Fecha de viaje pasada",
+    "Date de voyage passée",
+    "Reisedatum liegt zurück",
+    "Дата поездки прошла",
+    "Seyahat tarihi geçti",
+    "ميعاد الرحلة عدى"
+  ],
+  "websiteSetup": [
+    "Website setup",
+    "Configurazione del sito",
+    "Configuración de la web",
+    "Configuration du site",
+    "Website-Einrichtung",
+    "Настройка сайта",
+    "Site kurulumu",
+    "تجهيز الموقع"
+  ],
+  "navBusiness": [
+    "Your business",
+    "La tua attività",
+    "Tu negocio",
+    "Votre activité",
+    "Dein Betrieb",
+    "Ваш бизнес",
+    "İşletmeniz",
+    "شغلك"
+  ],
+  "navYourWebsite": [
+    "Your website",
+    "Il tuo sito",
+    "Tu sitio web",
+    "Votre site",
+    "Deine Website",
+    "Ваш сайт",
+    "Web siteniz",
+    "موقعك"
+  ],
+  "navTourPackages": [
+    "Tour packages",
+    "Pacchetti turistici",
+    "Paquetes turísticos",
+    "Forfaits touristiques",
+    "Ausflugspakete",
+    "Турпакеты",
+    "Tur paketleri",
+    "باقات الرحلات"
+  ],
+  "navTripCategories": [
+    "Trip categories",
+    "Categorie delle gite",
+    "Categorías de excursiones",
+    "Catégories d’excursions",
+    "Ausflugskategorien",
+    "Категории экскурсий",
+    "Tur kategorileri",
+    "أقسام الرحلات"
+  ],
+  "editSaving": [
+    "Saving changes…",
+    "Salvataggio in corso…",
+    "Guardando los cambios…",
+    "Enregistrement en cours…",
+    "Änderungen werden gespeichert…",
+    "Сохраняем изменения…",
+    "Değişiklikler kaydediliyor…",
+    "بنحفظ التعديلات…"
+  ],
+  "editSaved": [
+    "All changes saved",
+    "Tutte le modifiche sono salvate",
+    "Todos los cambios guardados",
+    "Toutes les modifications sont enregistrées",
+    "Alle Änderungen gespeichert",
+    "Все изменения сохранены",
+    "Tüm değişiklikler kaydedildi",
+    "كل التعديلات اتحفظت"
+  ],
+  "editSaveChanges": [
+    "Save changes",
+    "Salva modifiche",
+    "Guardar cambios",
+    "Enregistrer les modifications",
+    "Änderungen speichern",
+    "Сохранить изменения",
+    "Değişiklikleri kaydet",
+    "احفظ التعديلات"
+  ]
+}

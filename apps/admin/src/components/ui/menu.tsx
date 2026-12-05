@@ -18,6 +18,7 @@ export type MenuItem =
       disabled?: boolean;
       icon?: ReactNode;
       checked?: boolean;
+      guide?: string;
     }
   | 'separator';
 
@@ -28,12 +29,14 @@ export function Menu({
   trigger,
   align = 'end',
   triggerClass = 'icon-btn',
+  guide,
 }: {
   items: MenuItem[];
   label?: string;
   trigger?: ReactNode;
   align?: 'start' | 'end';
   triggerClass?: string;
+  guide?: string | undefined;
 }) {
   const { t } = useAdmin(),
     [open, setOpen] = useState(false),
@@ -100,6 +103,7 @@ export function Menu({
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         aria-label={trigger ? undefined : (label ?? t('moreActions'))}
+        data-guide={guide}
         onClick={() => setOpen((v) => !v)}
       >
         {trigger ?? <MoreHorizontal aria-hidden size={20} />}
@@ -123,6 +127,7 @@ export function Menu({
                 aria-checked={item.checked}
                 className={'menu-item' + (item.tone ? ' danger' : '')}
                 disabled={item.disabled}
+                data-guide={item.guide}
                 onClick={() => {
                   setOpen(false);
                   button.current?.focus();

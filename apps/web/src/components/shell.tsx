@@ -337,8 +337,8 @@ export function Shell({
                 <img
                   src="/brand/logo.webp"
                   alt={t('brand')}
-                  width={415}
-                  height={360}
+                  width={508}
+                  height={400}
                   loading="lazy"
                 />
               </Link>

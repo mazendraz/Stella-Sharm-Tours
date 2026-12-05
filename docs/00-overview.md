@@ -132,7 +132,7 @@ The next file is `01-frontend-plan.md`, after the user authorizes that handoff.
 - Domain name and who owns it (build with `example.com` env placeholders).
 - Which WhatsApp number receives requests (default: +20 106 901 2881, editable in settings).
 - ~~Price conflicts~~ — resolved.
-- Child pricing rules (age bands, % off) — currently unknown, so the site shows adult price only and says "children: ask us".
+- Staff can set an optional child rate per trip. For per-person bookings, children pay the selected adult rate when no child rate applies.
 - Real photos of: Stella office, cabins at Nabq, Sea Scope, buggies, parasailing, aqua park, Alexandria. Logo as SVG.
 - Permission to use the third-party videos (see `assets/ASSETS.md`).
 - Legal entity ("Stella Sharm Tours by Heroes Travel"?) for the footer, terms and privacy policy.

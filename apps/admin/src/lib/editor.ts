@@ -29,6 +29,7 @@ export function useEditor<S extends Record<string, unknown>>({
   success,
   afterSave,
   saveAll,
+  allowMissingDraftTranslations = false,
 }: {
   id: string;
   initial: S | null;
@@ -40,6 +41,7 @@ export function useEditor<S extends Record<string, unknown>>({
   validate?: Validators<S>;
   success: string | (() => string);
   afterSave?: () => Promise<unknown>;
+  allowMissingDraftTranslations?: boolean;
   /** One request for the whole editor (e.g. homepage) instead of per-section savers. */
   saveAll?: (
     values: S,
@@ -107,7 +109,7 @@ export function useEditor<S extends Record<string, unknown>>({
         p.stale.forEach((code) => stale.add(code));
       });
       const name = (code: string) => languageName(code, locale);
-      if (missing.size)
+      if (missing.size && !allowMissingDraftTranslations)
         return t('sectionMissingLangs', {
           langs: [...missing].map(name).join(', '),
         });
@@ -117,7 +119,7 @@ export function useEditor<S extends Record<string, unknown>>({
         });
       return null;
     },
-    [validate, t, locale],
+    [validate, t, locale, allowMissingDraftTranslations],
   );
   const save = useCallback(async () => {
     const submitted = currentValues.current;

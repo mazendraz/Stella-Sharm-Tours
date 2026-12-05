@@ -180,12 +180,17 @@ export function Segmented<T extends string>({
           onClick={() => onChange(option.value)}
           onKeyDown={(event) => {
             const index = options.findIndex((o) => o.value === value);
+            const inline = event.currentTarget.closest('[dir="rtl"]') ? -1 : 1;
             const step =
-              event.key === 'ArrowRight' || event.key === 'ArrowDown'
-                ? 1
-                : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
-                  ? -1
-                  : 0;
+              event.key === 'ArrowRight'
+                ? inline
+                : event.key === 'ArrowLeft'
+                  ? -inline
+                  : event.key === 'ArrowDown'
+                    ? 1
+                    : event.key === 'ArrowUp'
+                      ? -1
+                      : 0;
             if (!step) return;
             event.preventDefault();
             const next =
@@ -280,7 +285,7 @@ export function I18nField({
         <>
           {lang !== 'en' && english && (
             <div className="source-line">
-              <p lang="en" className="source-text">
+              <p lang="en" dir="ltr" className="source-text">
                 {english}
               </p>
               <button
@@ -298,6 +303,7 @@ export function I18nField({
             <AutoTextarea
               {...props}
               lang={lang}
+              dir="ltr"
               value={text}
               placeholder={placeholder}
               maxLength={20000}
@@ -309,6 +315,7 @@ export function I18nField({
             <input
               {...props}
               lang={lang}
+              dir="ltr"
               value={text}
               placeholder={placeholder}
               maxLength={limit ? Math.max(limit * 3, 300) : 500}

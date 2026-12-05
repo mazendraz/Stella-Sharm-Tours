@@ -57,6 +57,7 @@ and real committed-history acceptance remain open. See `scaffold-verification.md
 - [x] i18n core: locale settings, resolver (+ unit tests for the fallback order), translation provider adapters incl. `fake`, glossary, placeholder guard, worker jobs `translate_entity` / `backfill_locale` / `refresh_stale` (`08-i18n-plan.md` §4–5). Real providers remain operator acceptance.
 - [x] `packages/shared`: zod schemas, DTO types, `price.ts` (+ unit tests: per person, per quad/car/boat/hour, null price, children, packages, private on request).
 - [x] Seed from `data/catalog.json`: 7 collections, **hero slides (mobile and desktop video pairs, All of Egypt first then Private)**, 38 trips, prices, itinerary, items, 4 draft packages, settings (DECISIONS defaults), media import from `assets/` through the pipeline (rights status per `assets/ASSETS.md`).
+- [x] Add the Assal VIP boat to the Sea catalog with seven-language content, owner media and optional cabin and diving rates. The Elite VIP Cruise has its own catalog entry.
 - [x] Public endpoints (§1.1) incl. the virtual `private` collection, hero slides in `/site`, `/messages` for auto locales, locale resolution on every endpoint; caching + ETag.
       **Gate:** `pnpm db:migrate && pnpm db:seed` on an empty DB; `GET /v1/public/collections` returns 7 collections; `GET /v1/public/trips/quad-bike-safari` returns two price rows (€15 person, €20 quad); `GET /v1/public/site` returns hero slides with All of Egypt first, then Private; `?locale=tr` returns TR (or machine/EN fallback flagged) and `?locale=pl` returns the machine translation (or machine/EN fallback flagged); fake-provider test proves no PII is sent; integration tests pass.
 
@@ -102,6 +103,7 @@ See `docs/build-order-verification.md` and `docs/screens/README.md`.
 - [x] Requests inbox + detail + one-tap statuses + "Reply on WhatsApp" template + optional Web Push implementation (real-device acceptance pending).
 - [x] Trips editor sections (Basics incl. format & private surcharge, Schedule, Prices, Day plan, Items, Media, SEO) + preview link.
 - [x] Prices screen + bulk change preview/apply + history/undo.
+- [x] Optional child pricing in the trip list and editor, with the selected adult rate as the per-person booking default.
 - [x] Collections (incl. Private block perks) + Packages.
       **Gate:** e2e on a 390px viewport: owner logs in with email + password → changes Tiran price to €40 → site shows €40 within 60 s → Undo restores €35. Editor role gets 403 on price change via API.
 

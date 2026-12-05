@@ -1,30 +1,25 @@
 'use client';
-import { locales, type Locale } from '@stella/shared';
 import { useAdmin } from '../lib/admin-context';
-
-const names: Record<Locale, string> = {
-  en: 'English',
-  it: 'Italiano',
-  es: 'Español',
-  fr: 'Français',
-  de: 'Deutsch',
-  ru: 'Русский',
-  tr: 'Türkçe',
-};
+import {
+  adminLocale,
+  adminLocales,
+  adminLanguageNames,
+} from '../lib/admin-locales';
 
 /** Language picker for the sign-in screen (inside the app it lives in the account menu). */
 export function LanguageSelect() {
-  const { locale, setLocale, t } = useAdmin();
+  const { uiLocale, setLocale, t } = useAdmin();
   return (
     <label className="language-select">
       <span className="sr-only">{t('language')}</span>
       <select
-        value={locale}
-        onChange={(event) => setLocale(event.target.value as Locale)}
+        value={uiLocale}
+        data-guide="interface-language"
+        onChange={(event) => setLocale(adminLocale(event.target.value))}
       >
-        {locales.map((value) => (
+        {adminLocales.map((value) => (
           <option key={value} value={value}>
-            {names[value]}
+            {adminLanguageNames[value]}
           </option>
         ))}
       </select>

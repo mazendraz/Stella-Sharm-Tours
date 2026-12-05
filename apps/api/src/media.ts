@@ -470,7 +470,9 @@ async function renderMedia(
     const key = createHash('sha256')
       .update(
         JSON.stringify({
-          version: 2,
+          // Videos moved to version 3 with the capped-bitrate encode; images
+          // keep version 2 so their URLs do not change.
+          version: m.kind === 'video' ? 3 : 2,
           encoder,
           hash: m.sha256,
           enhance: m.autoEnhance,
@@ -629,10 +631,18 @@ async function renderMedia(
           'libx264',
           '-pix_fmt',
           'yuv420p',
+          '-profile:v',
+          'high',
+          // Capped bitrate keeps a 20s hero clip near 1-2 MB on a phone
+          // connection; CRF alone let busy footage reach 7 MB.
           '-crf',
-          '26',
+          '28',
+          '-maxrate',
+          '1500k',
+          '-bufsize',
+          '3000k',
           '-preset',
-          'veryfast',
+          'slow',
           '-threads',
           '2',
           '-movflags',
@@ -718,6 +728,12 @@ export function createMediaImporter(
     'hero6-desert-v.mp4',
     // Elite VIP Cruise boat video sent by the owner (2026-11-29), end card cut.
     'elite-vip-cruise-v.mp4',
+    // Assal VIP boat photos and video supplied by the owner (2026-11-30).
+    'assal-vip-boat.mp4',
+    'assal-vip-deck.jpg',
+    'assal-vip-lounge.jpg',
+    'assal-vip-sea-view.jpg',
+    'assal-vip-twin.jpg',
   ]);
   return async (path: string, alt: Localized) => {
     const journey = /^assets\/journeys\/[a-z0-9-]+\.(?:mp4|jpg)$/.test(path)
@@ -751,12 +767,11 @@ export function createMediaImporter(
     }
     const image = path.endsWith('.jpg'),
       stock = path.includes('/stock/') || path.includes('/video-stock/'),
-      rightsStatus =
-        stock || journey
+      rightsStatus = permission.has(path.split('/').at(-1)!)
+        ? 'permission'
+        : stock || journey
           ? 'licensed'
-          : permission.has(path.split('/').at(-1)!)
-            ? 'permission'
-            : 'unknown';
+          : 'unknown';
     const target = inside(cfg.ORIGINALS_ROOT, 'originals', sha256);
     await mkdir(resolve(target, '..'), { recursive: true });
     await copyFile(source, target);

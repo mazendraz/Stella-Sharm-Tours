@@ -90,6 +90,7 @@ function moveItems(
   length: number,
   move: (to: number) => void,
   onRemove?: () => void,
+  removeGuide?: string,
 ): MenuItem[] {
   return [
     {
@@ -106,7 +107,12 @@ function moveItems(
     ...(onRemove
       ? ([
           'separator',
-          { label: t('remove'), tone: 'danger', onSelect: onRemove },
+          {
+            label: t('remove'),
+            tone: 'danger',
+            onSelect: onRemove,
+            ...(removeGuide ? { guide: removeGuide } : {}),
+          },
         ] as MenuItem[])
       : []),
   ];
@@ -123,6 +129,9 @@ export function SortableList<T>({
   disabled = false,
   extraMenu,
   grid = false,
+  guide,
+  menuGuide,
+  removeGuide,
 }: {
   items: T[];
   getKey: (item: T, index: number) => string;
@@ -132,6 +141,9 @@ export function SortableList<T>({
   itemName: (item: T, index: number) => string;
   disabled?: boolean;
   grid?: boolean;
+  guide?: string;
+  menuGuide?: string;
+  removeGuide?: string;
   extraMenu?: (item: T, index: number) => MenuItem[];
 }) {
   const { t } = useAdmin(),
@@ -163,7 +175,10 @@ export function SortableList<T>({
         items={ids}
         strategy={grid ? rectSortingStrategy : verticalListSortingStrategy}
       >
-        <ul className={grid ? 'sortable-list sortable-grid' : 'sortable-list'}>
+        <ul
+          className={grid ? 'sortable-list sortable-grid' : 'sortable-list'}
+          data-guide={guide}
+        >
           {items.map((item, index) => (
             <SortableItem
               key={ids[index]}
@@ -181,10 +196,12 @@ export function SortableList<T>({
                         items.length,
                         (to) => move(index, to),
                         onRemove ? () => onRemove(index) : undefined,
+                        removeGuide,
                       ),
                     ]
               }
               menuLabel={t('actionsFor', { name: itemName(item, index) })}
+              menuGuide={menuGuide}
             >
               {render(item, index)}
             </SortableItem>
@@ -202,6 +219,7 @@ function SortableItem({
   handleLabel,
   menu,
   menuLabel,
+  menuGuide,
 }: {
   id: string;
   disabled: boolean;
@@ -209,6 +227,7 @@ function SortableItem({
   handleLabel: string;
   menu: MenuItem[] | null;
   menuLabel: string;
+  menuGuide?: string | undefined;
 }) {
   const {
     attributes,
@@ -236,7 +255,7 @@ function SortableItem({
         />
       )}
       <div className="sortable-content">{children}</div>
-      {menu && <Menu items={menu} label={menuLabel} />}
+      {menu && <Menu items={menu} label={menuLabel} guide={menuGuide} />}
     </li>
   );
 }

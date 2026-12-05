@@ -137,14 +137,16 @@ export function TripStoryEditor({
               <option value="video">{t('video')}</option>
             </select>
           </label>
-          <MediaSlot
-            kind={mediaKind}
-            label={t('media')}
-            mediaId={scene.mediaId}
-            onChange={(mediaId) => {
-              update({ mediaId, credit: '' });
-            }}
-          />
+          <div data-guide="trip-story-media">
+            <MediaSlot
+              kind={mediaKind}
+              label={t('media')}
+              mediaId={scene.mediaId}
+              onChange={(mediaId) => {
+                update({ mediaId, credit: '' });
+              }}
+            />
+          </div>
           <label>
             {t('storyCredit')}
             <input

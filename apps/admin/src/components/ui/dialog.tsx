@@ -68,6 +68,7 @@ export type ConfirmOptions = {
   tone?: 'default' | 'danger' | undefined;
   details?: ReactNode[] | undefined;
   requireText?: string | undefined;
+  guide?: string | undefined;
 };
 type Pending = ConfirmOptions & { resolve: (ok: boolean) => void };
 const ConfirmContext = createContext<(o: ConfirmOptions) => Promise<boolean>>(
@@ -106,6 +107,7 @@ function ConfirmDialog({
   tone = 'default',
   details,
   requireText,
+  guide,
   onDone,
 }: ConfirmOptions & { onDone: (ok: boolean) => void }) {
   const { t } = useAdmin(),
@@ -173,6 +175,7 @@ function ConfirmDialog({
                 type={danger ? 'button' : 'submit'}
                 className={'btn ' + (danger ? 'btn-danger' : 'btn-primary')}
                 disabled={blocked}
+                data-guide={guide}
                 onClick={danger ? () => !blocked && onDone(true) : undefined}
               >
                 {confirmLabel}

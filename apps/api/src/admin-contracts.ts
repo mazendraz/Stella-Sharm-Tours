@@ -15,6 +15,7 @@ import {
   scheduleSchema,
   seoSchema,
   pricesSchema,
+  priceRowSchema,
   itinerarySchema,
   itemsSchema,
   reorderSchema,
@@ -47,6 +48,14 @@ const empty = z.strictObject({}),
   page = z.coerce.number().int().min(1).max(10000).default(1),
   q = z.string().max(80).optional(),
   archived = z.enum(['0', '1']).optional();
+export const bulkPricePreviewSchema = z.strictObject({
+  collectionId: z.uuid().optional(),
+  tripIds: z.array(z.uuid()).min(1).max(200).optional(),
+  units: z.array(priceRowSchema.shape.unit).min(1).max(8).optional(),
+  mode: z.enum(['percent', 'amount']),
+  value: z.number().min(-10000).max(10000),
+  round: z.union([z.literal(0), z.literal(1), z.literal(5)]).optional(),
+});
 // Request list filters (admin inbox).
 const requestFilters = {
   q,
@@ -74,10 +83,11 @@ const mediaRows = z.strictObject({
     )
     .max(30),
 });
-const packageInput = z.strictObject({
+export const packageInput = z.strictObject({
   title: localizedSchema.optional(),
   summary: localizedSchema.nullable().optional(),
   slug: slugSchema.optional(),
+  daysCount: z.number().int().min(1).max(120).optional(),
   parts: z
     .array(
       z.strictObject({
@@ -342,6 +352,7 @@ export const adminContracts: AdminContract[] = [
       status: requestStatus,
     }),
   },
+  { method: 'get', path: '/requests/overview', permission: 'requests' },
   { method: 'get', path: '/requests/:id', permission: 'requests' },
   {
     method: 'patch',
@@ -417,13 +428,7 @@ export const adminContracts: AdminContract[] = [
     method: 'post',
     path: '/prices/bulk/preview',
     permission: 'prices',
-    body: z.strictObject({
-      collectionId: z.uuid().optional(),
-      tripIds: z.array(z.uuid()).min(1).max(200).optional(),
-      mode: z.enum(['percent', 'amount']),
-      value: z.number().min(-10000).max(10000),
-      round: z.union([z.literal(0), z.literal(1), z.literal(5)]).optional(),
-    }),
+    body: bulkPricePreviewSchema,
   },
   {
     method: 'post',

@@ -1,4 +1,4 @@
-const CACHE = 'stella-admin-shell-v2';
+const CACHE = 'stella-admin-shell-v4';
 // Dev server chunk names are not content-hashed: never cache them locally.
 const DEV = ['localhost', '127.0.0.1', '[::1]'].includes(
   self.location.hostname,

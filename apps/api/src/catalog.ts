@@ -250,7 +250,10 @@ export async function loadCatalog(
   ) => {
     const row = byTranslation.get(JSON.stringify([entity, id, field]));
     const result = resolveText(value, locale, row ? [row] : []);
-    return result ? { text: result.text, lang: result.lang } : null;
+    // A blank value is missing content: render nothing, never an empty English fallback.
+    return result?.text.trim()
+      ? { text: result.text, lang: result.lang }
+      : null;
   };
   const url = (path: unknown) =>
     typeof path === 'string'

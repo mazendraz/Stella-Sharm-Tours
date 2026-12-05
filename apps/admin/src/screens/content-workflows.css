@@ -1,0 +1,153 @@
+.handoff-inline-actions,
+.handoff-day-heading,
+.handoff-translation-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.handoff-inline-actions .btn,
+.handoff-inline-actions .icon-btn,
+.handoff-media-usage .btn,
+.handoff-translation-toolbar .filter-bar select,
+.translations-table .cell-approve .btn {
+  min-block-size: 44px;
+}
+
+.handoff-day-heading,
+.handoff-media-usage li {
+  justify-content: space-between;
+}
+
+.day-card .handoff-day-heading h3,
+.handoff-media-usage p,
+.handoff-package-pricing dd {
+  margin: 0;
+}
+
+.handoff-day-heading + * {
+  margin-block-start: 8px;
+}
+
+.handoff-activity {
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.handoff-activity .gallery-row {
+  flex-wrap: wrap;
+}
+
+.handoff-activity .gallery-row .truncate {
+  flex: 1 1 6rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.handoff-package-pricing {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 8px;
+  margin-block: 0 16px;
+}
+
+.handoff-package-pricing > div,
+.handoff-translation-source {
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.handoff-package-pricing dt {
+  color: var(--muted);
+}
+
+.handoff-package-pricing dd {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.handoff-media-usage li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.handoff-media-usage li > div {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.handoff-upload-review {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.handoff-upload-review li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 10px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.handoff-upload-review .field-error {
+  grid-column: 2;
+}
+
+.handoff-upload-thumbnail {
+  display: grid;
+  inline-size: 56px;
+  block-size: 48px;
+  place-items: center;
+  overflow: hidden;
+  color: var(--muted);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.handoff-upload-thumbnail img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.handoff-translation-source {
+  inline-size: fit-content;
+  margin-block-end: 12px;
+}
+
+.handoff-translation-toolbar .filter-bar select {
+  max-inline-size: 100%;
+  text-overflow: ellipsis;
+}
+
+.translations-table .cell-approve .btn {
+  white-space: normal;
+}
+
+@media (max-width: 767.98px) {
+  .translations-table tbody tr.handoff-translation-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'check where'
+      'check state'
+      'src src'
+      'tr tr'
+      'approve approve';
+  }
+
+  .translations-table .cell-approve .btn {
+    inline-size: 100%;
+  }
+}

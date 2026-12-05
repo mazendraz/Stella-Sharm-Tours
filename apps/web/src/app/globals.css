@@ -3251,7 +3251,7 @@ body:has(.panel-with-footer) .trip-navigation-page {
   }
 }
 
-/* Stella logo (Nov 2026) */
+/* Stella compass logo v2 (Dec 2026) */
 .wordmark .brand-mark,
 .wordmark .brand-word {
   display: block;
@@ -3267,12 +3267,12 @@ body:has(.panel-with-footer) .trip-navigation-page {
 }
 .wordmark .brand-mark {
   block-size: 42px;
-  aspect-ratio: 117 / 112;
+  aspect-ratio: 171 / 168;
   background-image: url('/brand/mark.webp');
 }
 .wordmark .brand-word {
-  block-size: 30px;
-  aspect-ratio: 283 / 96;
+  block-size: 22px;
+  aspect-ratio: 123 / 20;
   background-image: url('/brand/wordmark.webp');
 }
 .nav.over-hero:not(.scrolled) .wordmark .brand-mark {
@@ -3291,7 +3291,7 @@ body:has(.panel-with-footer) .trip-navigation-page {
     block-size: 52px;
   }
   .wordmark .brand-word {
-    block-size: 38px;
+    block-size: 28px;
   }
   .footer-brand img {
     block-size: 120px;

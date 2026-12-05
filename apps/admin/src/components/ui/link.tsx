@@ -1,6 +1,7 @@
 'use client';
 import type { AnchorHTMLAttributes, MouseEvent } from 'react';
 import { useGuard } from '../../lib/guard';
+import { guideNavigationEvent } from '../../lib/guidance';
 
 /** In-app link that respects the unsaved-changes guard. */
 export function AppLink({
@@ -26,7 +27,12 @@ export function AppLink({
         )
           return;
         event.preventDefault();
-        void navigate(href);
+        void navigate(href).then((allowed) => {
+          if (allowed)
+            window.dispatchEvent(
+              new CustomEvent(guideNavigationEvent, { detail: href }),
+            );
+        });
       }}
     />
   );

@@ -117,7 +117,7 @@ Bright, warm and optimistic. All client video is colour-graded (brighter, warmer
 - Swipeable gallery (images + optional video, scroll-snap) with dots and "n / N" counter; back button; on desktop it is a right-hand drawer (620px) over the page.
 - Collection kicker, title, one-line summary.
 - Facts grid: Duration · Days it runs · Pickup time · Format (group/private) · Good for (ages).
-- **Price block**: every price row from DB, e.g. "Single €15 / person", "Double €20 / quad"; "On request" when amount is null. Small print "Children: ask us" until child rules exist.
+- **Price block**: shows the DB rates and any configured child prices. Blank child rates inherit the selected adult rate on per-person bookings. Other blank rates show "On request".
 - **Your day / The plan** — vertical timeline (line draws in on open; dots in collection colour).
 - Packages: "The days inside" — tappable rows that open each trip.
 - [x] Present Included, Not included, Optional extras and What to bring in responsive cards with distinct icons and accessible lists.

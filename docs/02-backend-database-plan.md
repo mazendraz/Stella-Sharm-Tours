@@ -265,7 +265,7 @@ Body (zod): `{ mode, items:[{ trip_slug, price_id?, hours?, day_index? }], start
 
 ### Price calculator (`packages/shared/price.ts`, shared by web & API, unit-tested)
 
-- unit `person`: `adults × amount + children × childAmount` where `childAmount` = the `child` price row if it exists, else `amount` (until the client gives child rules).
+- unit `person`: `adults × amount + children × childAmount`. A dated quote uses the first eligible dated child rate with an amount, then the undated child rate with an amount, then the selected per-person amount. A zero child rate is free.
 - unit `quad|buggy|car|boat|group`: `amount × ceil(people / capacity)` when `max_qty` is set, else `amount × 1`.
 - unit `hour`: `amount × hours` (default 1).
 - `format = private` on a group trip: `× (1 + private_surcharge_pct/100)` only if the surcharge is set; otherwise "on request".
@@ -281,8 +281,8 @@ Body (zod): `{ mode, items:[{ trip_slug, price_id?, hours?, day_index? }], start
 - Validate by **magic bytes** (file-type), not extension. Allowed: JPEG, PNG, WebP, HEIC/HEIF (phones), AVIF; MP4/MOV (H.264/HEVC). No SVG, GIF, PDF.
 - Images (sharp): auto-rotate, strip EXIF/GPS, convert to sRGB, generate widths 480/768/1200/1920 in AVIF + WebP + JPEG (q≈72), keep the original in a private dir.
 - **Colour grade** (brand look = bright & warm): images `sharp.modulate({ brightness: 1.06, saturation: 1.18 })` + slight warm tint, toggle "Auto-enhance" (default on) per upload; videos get the ffmpeg grade from `assets/ASSETS.md` and are slowed to 0.85×.
-- Video (ffmpeg in a worker): strip audio by default, make `mp4_v` 720×1280 and `mp4_h` 1280×720 (crop around the focal point), H.264 CRF 26 preset veryfast, `+faststart`, max 20s for hero use (trim in admin), poster JPG/AVIF.
-- Files are content-addressed at `/srv/stella/media/<sha256[0:2]>/<sha256>/<variant>.<ext>`. Caddy checks the rendition registry and current media rights before serving with `Cache-Control: public, no-cache, must-revalidate`. File delivery still supports conditional requests, AVIF/WebP negotiation and video ranges.
+- Video (ffmpeg in a worker): strip audio by default, make `mp4_v` 720×1280 and `mp4_h` 1280×720 (crop around the focal point), H.264 high profile, CRF 28 capped at 1.5 Mbps (`-maxrate 1500k -bufsize 3000k`), preset slow, `+faststart`, max 20s for hero use (trim in admin), poster JPG/AVIF.
+- Files are content-addressed at `/srv/stella/media/<sha256[0:2]>/<sha256>/<variant>.<ext>`. Caddy checks the rendition registry and current media rights before serving with `Cache-Control: public, max-age=3600` (browsers reuse a file for up to one hour; owner, 2026-12-05). File delivery still supports conditional requests, AVIF/WebP negotiation and video ranges.
 - Delete = soft (hide); a weekly job removes files not referenced for 30 days.
 
 ---
