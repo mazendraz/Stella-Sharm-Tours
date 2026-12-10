@@ -153,14 +153,13 @@ export function EditorLayout({
             {back.label}
           </AppLink>
           <div className="editor-title-row">
-            {thumbnail ? (
-              <div className="editor-title-media">
-                {thumbnail}
+            <div className="editor-title-media">
+              {thumbnail}
+              <div className="editor-title-text">
                 <h1 className="editor-title">{title}</h1>
+                {!loading && <EditorSaveState editor={editor} />}
               </div>
-            ) : (
-              <h1 className="editor-title">{title}</h1>
-            )}
+            </div>
             <div className="editor-actions">
               {actions}
               {status}
@@ -169,9 +168,7 @@ export function EditorLayout({
               )}
             </div>
           </div>
-          {workflow && !loading && <EditorSaveState editor={editor} />}
         </header>
-        {!workflow && !loading && <EditorSaveState editor={editor} />}
         {!workflow && languageBar}
         {loading ? (
           <Skeleton variant="editor" rows={4} />

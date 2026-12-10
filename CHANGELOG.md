@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New booking requests now email every active owner, manager and sales admin together with the staff inbox, in one high-priority message.
+
+- Admin editors show "All changes saved" directly under the page title. Sticky editor headers no longer cover content on desktop, and long section names wrap inside the side navigation.
+
 - Faster photos and videos. Public media is now cached by browsers for one hour (`Cache-Control: public, max-age=3600`) instead of being re-checked on every view; a rights withdrawal reaches visitors who already hold a copy within that hour. Videos are encoded with a capped bitrate (H.264 high, CRF 28, max 1.5 Mbps, preset slow), cutting a 20-second hero clip from 3–7 MB to about 1–2 MB. The homepage hero preloads the next slide's video while the current one plays. Run `pnpm media:reprocess-videos` once to re-encode existing videos.
 
 - New Stella compass logo (v2) everywhere: website header (light and over-hero versions), footer, admin sidebar and sign-in, favicons, app icons, maskable icon and the social share image. Source SVGs are in `assets/brand/source-v2/`; the previous logo files are kept in `assets/_backup-v1/logo-v1/`.
