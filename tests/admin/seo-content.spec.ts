@@ -78,6 +78,7 @@ async function removeStaff(pool: Pool, users: Staff[], slugs: string[]) {
     await pool.query(sql, [ids]);
 }
 
+const usedStep = new Map<string, number>();
 async function login(page: Page, user: Staff) {
   await page.context().clearCookies();
   await page.goto('/');
@@ -85,6 +86,12 @@ async function login(page: Page, user: Staff) {
   await page.getByLabel(en.password, { exact: true }).fill(user.password);
   await page.getByRole('button', { name: en.login, exact: true }).click();
   if (user.secret) {
+    // A code is accepted once (replay protection): a second login by the same
+    // person in the same 30 s window waits for the next code.
+    const step = () => Math.floor(Date.now() / 30_000);
+    while (usedStep.get(user.secret) === step())
+      await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 250);
+    usedStep.set(user.secret, step());
     await page
       .getByLabel(en.code)
       .fill(otp.generateSync({ secret: user.secret }));
