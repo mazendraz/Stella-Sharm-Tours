@@ -2,12 +2,24 @@
 set -euo pipefail
 # shellcheck source=infra/lib.sh
 source "$(dirname -- "$0")/../lib.sh"
-load_environment "${1:?Choose production or staging}"
+load_environment "${1:?Usage: production}"
 if [[ -f "$STATE_DIR/current" && -z "${RELEASE:-}" ]]; then export RELEASE; RELEASE=$(read_release "$STATE_DIR/current"); fi
 for service in api worker web admin caddy postgres; do
   container=$(compose ps -q "$service")
   [[ -n "$container" && $(docker inspect --format '{{.State.Health.Status}}' "$container") == healthy ]] || { echo "Unhealthy service: $service" >&2; exit 1; }
 done
+# Staff must hear about every booking request (audit 2026-12 OPS-02).
+# During a deploy this only warns, so a mail outage cannot block a release.
+mail=$(compose exec -T worker cat /tmp/worker-mail-status 2>/dev/null | tr -d '\r\n' || true)
+failed_notify=$(compose exec -T postgres psql -U stella_migrate -d "$POSTGRES_DB" -tAc \
+  "select count(*) from pgboss.job where name like 'notify.%' and state = 'failed' and completed_on > now() - interval '24 hours'" 2>/dev/null | tr -d '[:space:]' || true)
+mail_problem=''
+[[ "$mail" == ok ]] || mail_problem="Staff e-mail transport not usable (${mail:-no status})"
+[[ "${failed_notify:-0}" == 0 ]] || mail_problem="${mail_problem:+$mail_problem; }$failed_notify notification job(s) failed in the last 24 h"
+if [[ -n "$mail_problem" ]]; then
+  if [[ "${STELLA_CHECK_CONTEXT:-monitor}" == deploy ]]; then echo "WARNING: $mail_problem" >&2
+  else echo "$mail_problem" >&2; exit 1; fi
+fi
 # The website must show what the API serves: prices and withdrawn trips
 # (audit 2026-11-24 BUG-06). Exit 1 = stale beyond the cache window.
 consistency=0
@@ -30,6 +42,15 @@ if [[ "$ENVIRONMENT" == production ]]; then
     echo 'WARNING: off-site backup not configured yet (OFFSITE_BACKUP=pending); local dumps only.' >&2
   else
     [[ -f "$DATA_DIR/backups/last-offsite-success" && $(find "$DATA_DIR/backups/last-offsite-success" -mmin -1560 -print) ]] || { echo 'Encrypted off-site backup overdue/unconfigured (set OFFSITE_BACKUP=pending in compose.env to defer)' >&2; exit 1; }
+  fi
+  # £/$ prices use the last ECB rate for up to 10 days, then fall back to
+  # euros. ECB skips weekends and holidays (at most 4 days), so a rate older
+  # than 6 days means fx.refresh is failing: alert before the fallback.
+  fx_age=$(compose exec -T postgres psql -U stella_migrate -d "$POSTGRES_DB" -tAc "SELECT coalesce((SELECT current_date - (value->>'date')::date FROM settings WHERE key = 'exchange_rates'), -1)" | tr -d '[:space:]')
+  if [[ "$fx_age" == -1 ]]; then
+    echo 'WARNING: no exchange rate stored yet; £/$ visitors see euros.' >&2
+  elif [[ "$fx_age" =~ ^[0-9]+$ && "$fx_age" -gt 6 ]]; then
+    echo "Exchange rate is $fx_age days old (fx.refresh failing; euros shown after 10 days)" >&2; exit 1
   fi
   # Failures must reach a person, not only the local journal (audit INF-01).
   # The file is root-only (0600); its directory must stay traversable (0711).

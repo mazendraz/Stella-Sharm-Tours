@@ -2,11 +2,13 @@ import 'server-only';
 import { isIP } from 'node:net';
 import { rateLimitAddress } from '@stella/shared/ip';
 import { createWindowLimiter } from '@stella/shared/window-limiter';
+import { visitorLimits } from '@stella/shared/rate-limits';
 
 // Per-caller limit for the public /api/* proxy routes. Caddy overwrites
 // X-Forwarded-For with the connecting address (infra/Caddyfile), and the web
 // container is reachable only through Caddy in staging and production.
-const PER_MINUTE = 60;
+// Sized for many tourists behind one hotel or carrier address.
+const PER_MINUTE = visitorLimits.webProxyPerMinute;
 const limiter = createWindowLimiter();
 
 export function callerAddress(request: Request) {

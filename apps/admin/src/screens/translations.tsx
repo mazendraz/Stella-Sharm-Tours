@@ -8,6 +8,8 @@ import { locales } from '@stella/shared';
 import { useAdmin, useData } from '../lib/admin-context';
 import { content, obj, type Row } from '../lib/content';
 import { languageName } from '../lib/format';
+import { useDirtySource, useGuard } from '../lib/guard';
+import { translationQueueSummary } from '../lib/translation-queue';
 import { PageHeader } from '../components/ui/page-header';
 import { Pagination, SearchBox } from '../components/ui/data-table';
 import { FilterBar } from '../components/ui/filter-bar';
@@ -15,6 +17,7 @@ import { AutoTextarea, Toggle } from '../components/ui/field';
 import { useConfirm } from '../components/ui/dialog';
 import { EmptyState, LoadError, Skeleton } from '../components/ui/states';
 import { AppLink } from '../components/ui/link';
+import './content-workflows.css';
 
 const groups: Record<string, string[]> = {
   trips: ['trip', 'trip_item', 'itinerary', 'trip_price'],
@@ -47,9 +50,11 @@ function fieldLabel(
 }
 
 export function Translations() {
-  const { t, tp, locale, me, request, write, notify, report } = useAdmin(),
+  const { t, tp, locale, uiLocale, me, request, write, notify, report } =
+      useAdmin(),
     client = useQueryClient(),
     confirm = useConfirm(),
+    { confirmLeave } = useGuard(),
     settings = useData<Row>(
       '/v1/admin/i18n/settings',
       can(me!.role, 'languages'),
@@ -87,7 +92,6 @@ export function Translations() {
     [drafts, setDrafts] = useState<Record<string, string>>({}),
     [selected, setSelected] = useState<Set<string>>(new Set()),
     [busy, setBusy] = useState<string | null>(null),
-    [done, setDone] = useState<Set<string>>(new Set()),
     table = useRef<HTMLTableSectionElement>(null);
   const queues = useQueries({
     queries: choices.map((code) => ({
@@ -96,19 +100,17 @@ export function Translations() {
       staleTime: 60000,
     })),
   });
-  const counts = Object.fromEntries(
-    choices.map((code, i) => [
-      code,
-      queues[i]?.data?.filter((row) => row.state !== 'repository').length,
-    ]),
+  const summaries = queues.map((queue) =>
+    queue.data ? translationQueueSummary(queue.data) : undefined,
+  );
+  const counts = summaries.map((summary) =>
+    summary ? summary.review + summary.missing : 0,
   );
   // Default: last used, else the language with the most pending items.
   useEffect(() => {
     if (lang && choices.includes(lang)) return;
     if (queues.some((q) => q.isPending)) return;
-    const best = [...choices].sort(
-      (a, b) => (counts[b] ?? 0) - (counts[a] ?? 0),
-    )[0];
+    const best = choices[counts.indexOf(Math.max(...counts))];
     if (best) setLang(best);
   }, [queues.map((q) => q.dataUpdatedAt).join(), choices.join()]);
   useEffect(() => {
@@ -120,21 +122,27 @@ export function Translations() {
     setPage(1);
     setSelected(new Set());
     setDrafts({});
-    setDone(new Set());
   }, [lang]);
-  useEffect(() => setPage(1), [group, state, showTrivial, q]);
+  useEffect(() => {
+    setPage(1);
+    setSelected(new Set());
+  }, [group, state, showTrivial, q]);
   const index = choices.indexOf(lang),
     query = queues[index];
+  const hasEdits = Object.keys(drafts).length > 0;
+  useDirtySource('translation-queue', hasEdits ? [t('translations')] : []);
+  const changeLanguage = async (next: string) => {
+    if (!hasEdits || (await confirmLeave())) setLang(next);
+  };
   const needle = q.trim().toLocaleLowerCase(locale);
   const list = useMemo(
     () =>
       (query?.data ?? []).filter(
         (row) =>
-          !done.has(key(row)) &&
           (row.state !== 'repository' ||
             group === 'ui' ||
             state === 'repository') &&
-          (!group || groups[group]!.includes(String(row.entity))) &&
+          (!group || groups[group]?.includes(String(row.entity))) &&
           (!state ||
             (state === 'missing'
               ? row.state === 'empty'
@@ -150,9 +158,20 @@ export function Translations() {
               .toLocaleLowerCase(locale)
               .includes(needle)),
       ),
-    [query?.data, group, state, showTrivial, needle, locale, done],
+    [query?.data, group, state, showTrivial, needle, locale],
   );
   const pageRows = list.slice((page - 1) * 50, page * 50);
+  useEffect(
+    () =>
+      setPage((current) =>
+        Math.min(current, Math.max(1, Math.ceil(list.length / 50))),
+      ),
+    [list.length],
+  );
+  const saveForReview = me?.role === 'editor';
+  const reviewLabel = t(
+    saveForReview ? 'handoffTranslationSaveReview' : 'approve',
+  );
   const href = (row: Row) => {
     const parent = String(row.parentId ?? '');
     switch (row.parentKind) {
@@ -229,7 +248,27 @@ export function Translations() {
           text,
         },
       );
-      setDone((s) => new Set(s).add(k));
+      client.setQueryData<Row[]>(
+        ['/v1/admin/i18n/queue?locale=' + lang],
+        (rows) =>
+          rows?.flatMap((item) =>
+            key(item) !== k
+              ? [item]
+              : value.draft
+                ? [{ ...item, state: 'draft', value: text }]
+                : [],
+          ),
+      );
+      setDrafts((current) => {
+        const updated = { ...current };
+        delete updated[k];
+        return updated;
+      });
+      setSelected((current) => {
+        const updated = new Set(current);
+        updated.delete(k);
+        return updated;
+      });
       notify(value.draft ? t('savedForReview') : t('translationApproved'));
       if (next) {
         const nodes =
@@ -250,9 +289,15 @@ export function Translations() {
     if (!rowsToApprove.length) return;
     if (
       !(await confirm({
-        title: tp('approveNTitle', rowsToApprove.length),
-        body: t('approveNBody', { lang: languageName(lang, locale) }),
-        confirmLabel: tp('approveN', rowsToApprove.length),
+        title: saveForReview
+          ? reviewLabel
+          : tp('approveNTitle', rowsToApprove.length),
+        body: saveForReview
+          ? t('handoffTranslationSaveReviewBody')
+          : t('approveNBody', { lang: languageName(lang, uiLocale) }),
+        confirmLabel: saveForReview
+          ? reviewLabel
+          : tp('approveN', rowsToApprove.length),
       }))
     )
       return;
@@ -271,16 +316,28 @@ export function Translations() {
         title={t('translations')}
         description={t('translationsDesc')}
       />
-      <div className="table-toolbar">
+      <div className="handoff-translation-source">
+        <strong>{languageName('en', uiLocale)}</strong>
+        <span className="loc-state">{t('handoffTranslationMain')}</span>
+      </div>
+      <div className="table-toolbar handoff-translation-toolbar">
         <FilterBar
+          guide="translation-filter-open"
           search={
             <label className="inline-label">
               <span className="sr-only">{t('language')}</span>
               <select
                 value={lang}
-                onChange={(e) => setLang(e.target.value)}
+                onChange={(e) => void changeLanguage(e.target.value)}
                 aria-label={t('language')}
+                data-guide="translation-language"
+                disabled={busy !== null}
               >
+                {!lang && (
+                  <option value="" disabled>
+                    {t('loading')}
+                  </option>
+                )}
                 {(
                   [
                     [t('coreLanguages'), core],
@@ -290,14 +347,21 @@ export function Translations() {
                   .filter(([, list]) => list.length)
                   .map(([label, list]) => (
                     <optgroup key={label} label={label}>
-                      {list.map((code) => (
-                        <option key={code} value={code}>
-                          {languageName(code, locale)}
-                          {counts[code] !== undefined
-                            ? ' · ' + tp('toReview', counts[code]!)
-                            : ''}
-                        </option>
-                      ))}
+                      {list.map((code) => {
+                        const i = choices.indexOf(code);
+                        const summary = summaries[i];
+                        const status =
+                          summary?.status ??
+                          (queues[i]?.isError
+                            ? 'handoffTranslationUnavailable'
+                            : 'loading');
+                        return (
+                          <option key={code} value={code}>
+                            {languageName(code, uiLocale)} · {t(status)}
+                            {!!counts[i] && ' · ' + tp('toReview', counts[i]!)}
+                          </option>
+                        );
+                      })}
                     </optgroup>
                   ))}
               </select>
@@ -319,13 +383,16 @@ export function Translations() {
           </select>
           <select
             aria-label={t('state')}
+            data-guide="translation-filter"
             value={state}
             onChange={(e) => setState(e.target.value)}
           >
             <option value="">{t('allStates')}</option>
             <option value="machine">{t('stateMachine')}</option>
-            <option value="missing">{t('stateMissing')}</option>
-            <option value="stale">{t('stateStale')}</option>
+            <option value="missing">{t('handoffTranslationMissing')}</option>
+            <option value="stale">
+              {t('handoffTranslationSourceChanged')}
+            </option>
             <option value="draft">{t('stateDraft')}</option>
             <option value="repository">{t('repositoryManaged')}</option>
           </select>
@@ -342,207 +409,236 @@ export function Translations() {
           </span>
         )}
       </div>
-      {selected.size > 0 && (
-        <div className="bulk-bar" role="region" aria-label={t('selection')}>
-          <span>{tp('nSelected', selected.size)}</span>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={() => void approveSelected()}
-          >
-            {tp('approveN', selected.size)}
-          </button>
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={() => setSelected(new Set())}
-          >
-            {t('clearSelection')}
-          </button>
-        </div>
-      )}
-      {!query || query.isPending ? (
-        <Skeleton rows={6} />
-      ) : query.isError ? (
-        <LoadError retry={() => void query.refetch()} />
-      ) : !list.length ? (
-        (query.data ?? []).length && (group || state || needle) ? (
-          <EmptyState
-            variant="filtered"
-            title={t('nothingMatches')}
-            action={
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setFilters({ group: '', state: '', q: '' })}
-              >
-                {t('clearFilters')}
-              </button>
-            }
-          />
-        ) : (
-          <EmptyState
-            title={t('allTranslated', { lang: languageName(lang, locale) })}
-            body={t('allTranslatedBody')}
-          />
-        )
-      ) : (
-        <>
-          <p className="muted small keyboard-tip">{t('approveShortcut')}</p>
-          <div className="table-scroll">
-            <table className="data-table translations-table">
-              <thead>
-                <tr>
-                  <th className="col-check">
-                    <input
-                      id="select-page"
-                      type="checkbox"
-                      aria-label={t('selectPage')}
-                      checked={allOnPage}
-                      disabled={!reviewable.length}
-                      onChange={() =>
-                        setSelected((s) => {
-                          const next = new Set(s);
-                          reviewable.forEach((r) =>
-                            allOnPage ? next.delete(key(r)) : next.add(key(r)),
-                          );
-                          return next;
-                        })
-                      }
-                    />
-                    {/* Phones: the header row becomes a "select all" bar. */}
-                    <label htmlFor="select-page" className="select-page-label">
-                      {t('selectPage')}
-                    </label>
-                  </th>
-                  <th scope="col">{t('where')}</th>
-                  <th scope="col">{t('english')}</th>
-                  <th scope="col">{languageName(lang, locale)}</th>
-                  <th scope="col">{t('state')}</th>
-                  <th scope="col">
-                    <span className="sr-only">{t('approve')}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody ref={table}>
-                {pageRows.map((row) => {
-                  const k = key(row),
-                    link = href(row),
-                    label = where(row),
-                    readOnly = row.state === 'repository';
-                  return (
-                    <tr key={k}>
-                      <td className="col-check">
-                        <input
-                          type="checkbox"
-                          aria-label={t('selectItem', { name: label })}
-                          checked={selected.has(k)}
-                          disabled={readOnly}
-                          onChange={() =>
-                            setSelected((s) => {
-                              const next = new Set(s);
-                              if (next.has(k)) next.delete(k);
-                              else next.add(k);
-                              return next;
-                            })
-                          }
-                        />
-                      </td>
-                      <td className="cell-where">
-                        {link ? (
-                          <AppLink href={link} className="text-link">
-                            {label}
-                          </AppLink>
-                        ) : (
-                          label
-                        )}
-                      </td>
-                      <td
-                        lang="en"
-                        className="cell-source"
-                        data-label={t('english')}
-                      >
-                        {String(row.source)}
-                      </td>
-                      <td
-                        className="cell-translation"
-                        data-label={languageName(lang, locale)}
-                      >
-                        <AutoTextarea
-                          lang={lang}
-                          minRows={2}
-                          aria-label={t('translationOf', { name: label })}
-                          value={drafts[k] ?? String(row.value ?? '')}
-                          readOnly={readOnly}
-                          onChange={(e) =>
-                            setDrafts((d) => ({ ...d, [k]: e.target.value }))
-                          }
-                          onKeyDown={(e) => {
-                            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                              if (!readOnly) {
-                                e.preventDefault();
-                                void approve(row, true);
-                              }
-                            }
-                          }}
-                        />
-                      </td>
-                      <td className="cell-state">
-                        <span
-                          className={
-                            'loc-state ' +
-                            (row.state === 'empty'
-                              ? 'missing'
-                              : String(row.state) === 'stale'
-                                ? 'stale'
-                                : 'machine')
-                          }
-                        >
-                          {t(
-                            readOnly
-                              ? 'repositoryManaged'
-                              : row.state === 'empty'
-                                ? 'stateMissing'
-                                : row.state === 'stale'
-                                  ? 'stateStale'
-                                  : row.state === 'draft'
-                                    ? 'stateDraft'
-                                    : 'stateMachine',
-                          )}
-                        </span>
-                      </td>
-                      <td className="cell-approve">
-                        <button
-                          type="button"
-                          className="icon-btn approve"
-                          aria-label={t('approveItem', { name: label })}
-                          title={t('approve')}
-                          disabled={readOnly || busy === k}
-                          onClick={() => void approve(row)}
-                        >
-                          {busy === k ? (
-                            <span className="spinner" aria-hidden />
-                          ) : (
-                            <Check size={18} aria-hidden />
-                          )}
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+      <div data-guide="translation-results">
+        {selected.size > 0 && (
+          <div className="bulk-bar" role="region" aria-label={t('selection')}>
+            <span>{tp('nSelected', selected.size)}</span>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              disabled={busy !== null}
+              onClick={() => void approveSelected()}
+            >
+              {saveForReview ? reviewLabel : tp('approveN', selected.size)}
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => setSelected(new Set())}
+            >
+              {t('clearSelection')}
+            </button>
           </div>
-          <Pagination
-            page={page}
-            pageSize={50}
-            shown={pageRows.length}
-            total={list.length}
-            hasNext={page * 50 < list.length}
-            onPage={setPage}
-          />
-        </>
-      )}
+        )}
+        {!query || query.isPending ? (
+          <Skeleton rows={6} />
+        ) : query.isError ? (
+          <LoadError retry={() => void query.refetch()} />
+        ) : !list.length ? (
+          (query.data ?? []).length && (group || state || needle) ? (
+            <EmptyState
+              variant="filtered"
+              title={t('nothingMatches')}
+              action={
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setFilters({ group: '', state: '', q: '' })}
+                >
+                  {t('clearFilters')}
+                </button>
+              }
+            />
+          ) : (
+            <EmptyState
+              title={t('allTranslated', { lang: languageName(lang, uiLocale) })}
+              body={t('allTranslatedBody')}
+            />
+          )
+        ) : (
+          <>
+            {!saveForReview && (
+              <p className="muted small keyboard-tip">{t('approveShortcut')}</p>
+            )}
+            <div className="table-scroll">
+              <table className="data-table translations-table">
+                <thead>
+                  <tr>
+                    <th className="col-check">
+                      <input
+                        id="select-page"
+                        type="checkbox"
+                        aria-label={t('selectPage')}
+                        checked={allOnPage}
+                        disabled={!reviewable.length}
+                        onChange={() =>
+                          setSelected((s) => {
+                            const next = new Set(s);
+                            reviewable.forEach((r) =>
+                              allOnPage
+                                ? next.delete(key(r))
+                                : next.add(key(r)),
+                            );
+                            return next;
+                          })
+                        }
+                      />
+                      {/* Phones: the header row becomes a "select all" bar. */}
+                      <label
+                        htmlFor="select-page"
+                        className="select-page-label"
+                      >
+                        {t('selectPage')}
+                      </label>
+                    </th>
+                    <th scope="col">{t('where')}</th>
+                    <th scope="col">{t('english')}</th>
+                    <th scope="col">{languageName(lang, uiLocale)}</th>
+                    <th scope="col">{t('state')}</th>
+                    <th scope="col">
+                      <span className="sr-only">{reviewLabel}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody ref={table}>
+                  {pageRows.map((row) => {
+                    const k = key(row),
+                      link = href(row),
+                      label = where(row),
+                      readOnly = row.state === 'repository';
+                    return (
+                      <tr key={k} className="handoff-translation-row">
+                        <td className="col-check">
+                          <input
+                            type="checkbox"
+                            aria-label={t('selectItem', { name: label })}
+                            checked={selected.has(k)}
+                            disabled={readOnly}
+                            onChange={() =>
+                              setSelected((s) => {
+                                const next = new Set(s);
+                                if (next.has(k)) next.delete(k);
+                                else next.add(k);
+                                return next;
+                              })
+                            }
+                          />
+                        </td>
+                        <td className="cell-where">
+                          {link ? (
+                            <AppLink href={link} className="text-link">
+                              {label}
+                            </AppLink>
+                          ) : (
+                            label
+                          )}
+                        </td>
+                        <td className="cell-source" data-label={t('english')}>
+                          <span lang="en" dir="ltr">
+                            {String(row.source)}
+                          </span>
+                        </td>
+                        <td
+                          className="cell-translation"
+                          data-label={languageName(lang, uiLocale)}
+                        >
+                          <AutoTextarea
+                            lang={lang}
+                            dir="auto"
+                            data-guide={
+                              readOnly ? undefined : 'translation-text'
+                            }
+                            minRows={2}
+                            aria-label={t('translationOf', { name: label })}
+                            value={drafts[k] ?? String(row.value ?? '')}
+                            readOnly={readOnly || busy !== null}
+                            onChange={(e) => {
+                              const text = e.currentTarget.value;
+                              setDrafts((current) => {
+                                const updated = { ...current };
+                                if (text === String(row.value ?? ''))
+                                  delete updated[k];
+                                else updated[k] = text;
+                                return updated;
+                              });
+                            }}
+                            onKeyDown={(e) => {
+                              if (
+                                (e.ctrlKey || e.metaKey) &&
+                                e.key === 'Enter'
+                              ) {
+                                if (!readOnly && !busy) {
+                                  e.preventDefault();
+                                  void approve(row, true);
+                                }
+                              }
+                            }}
+                          />
+                        </td>
+                        <td className="cell-state">
+                          <span
+                            className={
+                              'loc-state ' +
+                              (row.state === 'empty'
+                                ? 'missing'
+                                : String(row.state) === 'stale'
+                                  ? 'stale'
+                                  : 'machine')
+                            }
+                          >
+                            {t(
+                              readOnly
+                                ? 'repositoryManaged'
+                                : row.state === 'empty'
+                                  ? 'handoffTranslationMissing'
+                                  : row.state === 'stale'
+                                    ? 'handoffTranslationSourceChanged'
+                                    : row.state === 'draft'
+                                      ? 'stateDraft'
+                                      : 'stateMachine',
+                            )}
+                          </span>
+                        </td>
+                        <td className="cell-approve">
+                          <button
+                            type="button"
+                            className="btn approve"
+                            data-guide={
+                              readOnly ? undefined : 'translation-review'
+                            }
+                            aria-label={
+                              saveForReview
+                                ? reviewLabel + ' · ' + label
+                                : t('approveItem', { name: label })
+                            }
+                            disabled={readOnly || busy !== null}
+                            onClick={() => void approve(row)}
+                          >
+                            {busy === k ? (
+                              <span className="spinner" aria-hidden />
+                            ) : (
+                              <Check size={18} aria-hidden />
+                            )}
+                            {reviewLabel}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <Pagination
+              page={page}
+              pageSize={50}
+              shown={pageRows.length}
+              total={list.length}
+              hasNext={page * 50 < list.length}
+              onPage={setPage}
+            />
+          </>
+        )}
+      </div>
     </div>
   );
 }

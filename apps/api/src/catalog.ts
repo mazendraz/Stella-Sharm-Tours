@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { usableExchangeRates } from '@stella/shared/display-currency';
 import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { Database } from '@stella/db';
 import * as s from '@stella/db/schema';
@@ -250,7 +251,10 @@ export async function loadCatalog(
   ) => {
     const row = byTranslation.get(JSON.stringify([entity, id, field]));
     const result = resolveText(value, locale, row ? [row] : []);
-    return result ? { text: result.text, lang: result.lang } : null;
+    // A blank value is missing content: render nothing, never an empty English fallback.
+    return result?.text.trim()
+      ? { text: result.text, lang: result.lang }
+      : null;
   };
   const url = (path: unknown) =>
     typeof path === 'string'
@@ -627,6 +631,7 @@ export async function loadCatalog(
     map_image: media(
       typeof settings.map_image === 'string' ? settings.map_image : null,
     ),
+    exchange_rates: usableExchangeRates(settings.exchange_rates) ?? undefined,
   });
   return {
     site,

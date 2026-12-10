@@ -70,6 +70,7 @@ export async function calculateBookingQuote(db: Reader, input: QuoteInput) {
             'request_rules',
             'pickup_areas',
             'contacts',
+            'exchange_rates',
           ]),
         )
     ).map((row) => [row.key, row.value]),
@@ -209,6 +210,8 @@ export async function calculateBookingQuote(db: Reader, input: QuoteInput) {
     const resolved = resolveText(value, input.locale, row ? [row] : []);
     return resolved ? { text: resolved.text, lang: resolved.lang } : null;
   }
+  const isDatedChild = (row: (typeof prices)[number]) =>
+    row.unit === 'child' && !!(row.validFrom || row.validTo);
   const pricesFor = (id: string, date: string): Price[] =>
     prices
       .filter(
@@ -217,6 +220,7 @@ export async function calculateBookingQuote(db: Reader, input: QuoteInput) {
           (!row.validFrom || row.validFrom <= date) &&
           (!row.validTo || row.validTo >= date),
       )
+      .sort((a, b) => Number(isDatedChild(b)) - Number(isDatedChild(a)))
       .map((row) => ({
         id: row.id,
         label: localized('trip_price', row.id, row.label),

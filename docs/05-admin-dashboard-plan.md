@@ -53,6 +53,7 @@ The sidebar and mobile tab bar show Overview, Requests (with the new-request bad
   1. Basics — title, summary (language tabs), collection, **format (Group / Private only / Group + private on request)**, private surcharge % (empty = "on request"), family-friendly, featured order, "show in Private section" toggle.
   2. Schedule — run days (weekday chips), departure/return labels, duration, overnight/flight switches.
   3. Prices — rows (label, amount, unit, primary), add/remove row, "On request" switch.
+     - [x] Show an optional child price field for every trip in the editor and in Trips & prices. Staff can set it to zero for free or clear it to use the adult rate on per-person bookings.
   4. Day plan — itinerary rows (time + text), reorder by drag.
   5. Included / Not included / Optional / Bring — chip lists, tap to add.
   6. Photos & video — pick from Media or upload from camera; set cover; reorder gallery; set focal point by tapping the photo.
@@ -110,7 +111,7 @@ WhatsApp numbers (primary for requests), phone, email, office address, hours, ma
 
 ### 3.8 Users & Activity
 
-- Invite by email (link valid 48 h), set role, disable user, see sessions and sign them out.
+- Invite by email (link valid 48 h), set role, force 2FA, disable user, see sessions and sign them out.
 - Activity log: filter by user/entity/date; each line readable ("Ahmed changed price of Tiran Island from €35 to €40").
 
 ### 3.9 Languages & translation queue
@@ -121,13 +122,13 @@ WhatsApp numbers (primary for requests), phone, email, office address, hours, ma
 
 ### 3.10 My account
 
-Change password, active sessions, request notifications, language (EN/IT/ES/FR/DE/RU/TR).
+Change password, 2FA setup (QR + recovery codes), active sessions, request notifications, language (EN/IT/ES/FR/DE/RU/TR).
 
 ## 4. Admin API (all under `/v1/admin`, cookie + CSRF + RBAC)
 
 ```
-POST   /auth/login            POST /auth/logout
-POST   /auth/password/reset-request|reset
+POST   /auth/login            POST /auth/2fa/verify      POST /auth/logout
+POST   /auth/2fa/setup        POST /auth/2fa/enable      POST /auth/password/reset-request|reset
 GET    /me                    GET  /me/sessions          DELETE /me/sessions/:id
 
 GET    /requests?status=&q=&page=        GET /requests/:id
@@ -165,7 +166,7 @@ POST   /preview-link {path}
 
 ## 6. Tasks
 
-- [x] M5.1 auth screens (login, setup link, reset) + session handling (2FA removed 2026-11-25)
+- [x] M5.1 auth screens (login, 2FA, setup link, reset) + session handling
 - [x] M5.2 shell: tab bar/sidebar, PWA manifest, offline banner, i18n
 - [x] M5.3 Requests list/detail/actions + WhatsApp reply template + push implementation (real delivery remains external acceptance)
 - [x] M5.4 Trips list + editor sections + preview link

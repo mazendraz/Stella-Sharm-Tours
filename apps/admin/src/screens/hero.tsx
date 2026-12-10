@@ -205,6 +205,7 @@ export function HeroList() {
         <EmptyState title={t('noSlidesYet')} body={t('noSlidesYetBody')} />
       ) : (
         <SortableList
+          guide="hero-order"
           grid
           items={cards}
           getKey={(card) => card[0]!.id}

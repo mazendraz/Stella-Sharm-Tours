@@ -45,7 +45,7 @@ export const pushSubscriptionSchema = z.strictObject({
       .regex(/^[A-Za-z0-9_-]+$/)
       .refine((value) => Buffer.from(value, 'base64url').length === 16),
   }),
-  locale: z.enum(locales).default('en'),
+  locale: z.enum([...locales, 'ar']).default('en'),
 });
 export function registerPush(
   app: Hono<ApiEnv>,

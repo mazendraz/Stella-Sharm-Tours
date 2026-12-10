@@ -236,7 +236,7 @@ export default function RequestSheet({
       email: String(data.get('email') ?? ''),
       notes: String(data.get('notes') ?? ''),
       locale,
-      currency,
+      currency: currency.currency,
       hp: String(data.get('website') ?? ''),
       t: opened.current,
     });
@@ -749,7 +749,6 @@ export default function RequestSheet({
                   {t('quoteChanged')}
                 </p>
               )}
-              <p className="small-text">{t('childrenAsk')}</p>
               {failure && (
                 <p role="alert" className="field-error">
                   {t(failure)}

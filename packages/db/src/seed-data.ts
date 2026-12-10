@@ -144,21 +144,55 @@ export async function seedSearchKeywords(
       .set({ searchKeywords })
       .where(and(eq(s.trips.slug, slug), isNull(s.trips.searchKeywords)));
 }
+const mediaAltFile = z.object({
+  media: z.record(
+    z.string(),
+    z
+      .object({ sha256: z.string(), en: z.string().min(1) })
+      .catchall(z.string()),
+  ),
+});
+/**
+ * data/media-alt.json: alt text per media file that describes the picture
+ * itself (audit 2026-12). A photo reused by several trips must not carry the
+ * title of whichever trip imported it first.
+ */
+export async function loadMediaAlt(file: URL) {
+  const data = mediaAltFile.parse(JSON.parse(await readFile(file, 'utf8')));
+  return new Map(
+    Object.entries(data.media).map(([path, { sha256: _hash, ...alt }]) => [
+      path,
+      alt as s.Localized,
+    ]),
+  );
+}
 export async function seedCatalog(db: Database, options: Options) {
   const catalog = catalogSchema.parse(
     JSON.parse(await readFile(options.catalogPath, 'utf8')),
   );
+  const mediaAlt = await loadMediaAlt(
+    new URL('media-alt.json', options.catalogPath),
+  ).catch((error: unknown) => {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT')
+      return new Map<string, s.Localized>();
+    throw error;
+  });
+  const altFor = (path: string, fallback: s.Localized) =>
+    mediaAlt.get(path) ?? fallback;
   return db.transaction(async (db) => {
     const cids = new Map<string, string>(),
       tids = new Map<string, string>();
     for (const c of catalog.collections) {
       const cover =
         c.cover && options.importMedia
-          ? await options.importMedia(c.cover, c.name)
+          ? await options.importMedia(c.cover, altFor(c.cover, c.name))
           : null;
       const video =
         c.hero_video && options.importMedia
-          ? await options.importMedia(c.hero_video, c.name)
+          ? await options.importMedia(
+              c.hero_video,
+              altFor(c.hero_video, c.name),
+            )
           : null;
       await db
         .insert(s.collections)
@@ -225,7 +259,10 @@ export async function seedCatalog(db: Database, options: Options) {
           : [];
         const mobileId =
           c.hero_video_mobile && options.importMedia
-            ? await options.importMedia(c.hero_video_mobile, c.name)
+            ? await options.importMedia(
+                c.hero_video_mobile,
+                altFor(c.hero_video_mobile, c.name),
+              )
             : null;
         const [mobile] = mobileId
           ? await db.select().from(s.media).where(eq(s.media.id, mobileId))
@@ -313,17 +350,23 @@ export async function seedCatalog(db: Database, options: Options) {
           .where(and(eq(s.trips.id, row.id), isNull(s.trips.returnLabel)));
       if (inserted.length)
         await db.transaction(async (tx) => {
-          if (t.prices.length)
-            await tx.insert(s.tripPrices).values(
-              t.prices.map((p, i) => ({
-                tripId: row.id,
-                label: p.label ? { en: p.label } : null,
-                amountEur: p.amount_eur === null ? null : String(p.amount_eur),
-                unit: p.unit,
-                isPrimary: i === 0,
-                sort: i,
-              })),
-            );
+          const prices = t.prices.some((p) => p.unit === 'child')
+            ? t.prices
+            : [
+                ...t.prices,
+                { label: null, amount_eur: null, unit: 'child' as const },
+              ];
+          const primaryIndex = prices.findIndex((p) => p.unit !== 'child');
+          await tx.insert(s.tripPrices).values(
+            prices.map((p, i) => ({
+              tripId: row.id,
+              label: p.label ? { en: p.label } : null,
+              amountEur: p.amount_eur === null ? null : String(p.amount_eur),
+              unit: p.unit,
+              isPrimary: i === primaryIndex,
+              sort: i,
+            })),
+          );
           if (t.itinerary.length)
             await tx.insert(s.tripItinerary).values(
               t.itinerary.map(([time, en], i) => ({
@@ -360,9 +403,13 @@ export async function seedCatalog(db: Database, options: Options) {
         ] as const) {
           for (const [i, path] of paths.entries()) {
             if (!path) continue;
-            const mediaId = await options.importMedia(path, {
-              en: t.media.alt?.[path] ?? t.title,
-            });
+            // A trip-specific alt in the catalog wins; otherwise describe the
+            // picture (data/media-alt.json), never another trip's title.
+            const explicit = t.media.alt?.[path];
+            const mediaId = await options.importMedia(
+              path,
+              explicit ? { en: explicit } : altFor(path, { en: t.title }),
+            );
             if (mediaId)
               await db
                 .insert(s.tripMedia)

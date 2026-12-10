@@ -1,63 +1,226 @@
 name: Checks
+# One full suite per commit, split into parallel jobs. Pull requests run it on
+# the PR merge result; release.yml calls it once for the exact main commit it
+# deploys, with `publish: true` so the suites test the published images that
+# production will run. `verify` is the single required status check.
 on:
-  workflow_call:
   pull_request:
-  push:
-    branches: [main, develop]
+  workflow_call:
+    inputs:
+      publish:
+        description: Build and push the immutable SHA images, then test them.
+        type: boolean
+        default: false
+    outputs:
+      code:
+        description: "'false' when the change touches only documentation Markdown."
+        value: ${{ jobs.changes.outputs.code }}
 permissions: { contents: read }
 concurrency:
-  # Include the workflow name: release.yml calls this workflow for the same
-  # ref, and a shared group let one run cancel the other (audit CI-01).
-  group: checks-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded PR pushes are cancelled; release calls are serialized by release.yml.
+  group: checks-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  TURBO_TELEMETRY_DISABLED: '1'
+  API_INTERNAL_URL: http://127.0.0.1:4100
+  NEXT_PUBLIC_API_URL: http://127.0.0.1:4100
+  NEXT_PUBLIC_SITE_URL: http://localhost:3000
+  FFMPEG_PATH: ${{ github.workspace }}/infra/ci-ffmpeg.sh
+  FFPROBE_PATH: ${{ github.workspace }}/infra/ci-ffprobe.sh
 jobs:
-  verify:
+  changes:
+    # Only Markdown in docs/, audit/, reports/, research_notes/ or the repository
+    # root may skip the test suites; format and security scans always run. Any
+    # other file (including docs/seo data read by tests) runs everything.
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
-    env:
-      NEXT_TELEMETRY_DISABLED: '1'
-      TURBO_TELEMETRY_DISABLED: '1'
-      API_INTERNAL_URL: http://127.0.0.1:4100
-      NEXT_PUBLIC_API_URL: http://127.0.0.1:4100
-      NEXT_PUBLIC_SITE_URL: http://localhost:3000
-      FFMPEG_PATH: ${{ github.workspace }}/infra/ci-ffmpeg.sh
-      FFPROBE_PATH: ${{ github.workspace }}/infra/ci-ffprobe.sh
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { fetch-depth: 0, persist-credentials: false }
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with: { node-version: '22' }
-      - run: corepack enable && corepack prepare pnpm@10.34.9 --activate
-      - id: store
-        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ${{ steps.store.outputs.path }}
-          key: ${{ runner.os }}-pnpm-node22-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: ${{ runner.os }}-pnpm-node22-
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - id: diff
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          range=''
+          if [[ "$EVENT" == pull_request ]]; then
+            range="$PR_BASE...$PR_HEAD"
+          elif [[ "$EVENT" == push && "$PUSH_BEFORE" =~ ^[a-f0-9]{40}$ && "$PUSH_BEFORE" != 0000000000000000000000000000000000000000 ]] \
+            && git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
+            range="$PUSH_BEFORE..$GITHUB_SHA"
+          fi
+          code=true
+          if [[ -n "$range" ]]; then
+            mapfile -t files < <(git diff --name-only "$range")
+            if (( ${#files[@]} > 0 )); then
+              code=false
+              for file in "${files[@]}"; do
+                if [[ "$file" == *.md && ( "$file" != */* || "$file" == docs/* || "$file" == audit/* || "$file" == reports/* || "$file" == research_notes/* ) ]]; then
+                  continue
+                fi
+                code=true
+                break
+              done
+            fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Test suites required: $code (range: ${range:-full})" >> "$GITHUB_STEP_SUMMARY"
+
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
       - run: pnpm format:check
-      - run: sudo apt-get update && sudo apt-get install -y shellcheck
-      - run: docker build -f infra/Dockerfile --target api -t stella-ci-media . && chmod +x infra/ci-*.sh
-      - run: pnpm test:prepare && pnpm security:setup
-      - run: pnpm typecheck && pnpm lint && pnpm test
-      - run: shellcheck scripts/check-schema-drift.sh && bash scripts/check-schema-drift.sh
-      - run: pnpm test:integration
-      - run: pnpm build
+      - run: pnpm lint
+      - run: command -v shellcheck >/dev/null || { sudo apt-get update && sudo apt-get install -y shellcheck; }
+      - run: >-
+          shellcheck infra/*.sh infra/backup/*.sh infra/monitoring/*.sh
+          infra/tests/operations.sh infra/tests/withdrawn-content-restart.sh scripts/check-schema-drift.sh
+      - run: bash scripts/check-schema-drift.sh
+
+  security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: ./.github/actions/setup
       - run: pnpm security:scan:source && pnpm security:scan:history
-      - run: shellcheck infra/*.sh infra/backup/*.sh infra/monitoring/*.sh
-      - run: bash infra/tests/operations.sh
+      - name: Production dependency audit
+        if: ${{ !cancelled() }}
+        run: pnpm audit --prod --audit-level moderate
+
+  typecheck:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - run: pnpm typecheck
+      - run: pnpm build
+
+  unit:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - run: pnpm test:prepare && pnpm security:setup
+      - run: pnpm test
+      - name: Deploy, rollback and backup safety scenarios
+        run: bash infra/tests/operations.sh
       - run: >-
           docker run --rm --network none --entrypoint sh
           -v "$PWD/infra/tests/restic.sh:/verify.sh:ro"
           -v "$PWD/assets/images/stock/yacht.jpg:/fixtures/poster.jpg:ro"
           -v "$PWD/assets/video-stock/hero6-private-h.mp4:/fixtures/clip.mp4:ro"
           restic/restic:0.19.1 /verify.sh
-      - run: pnpm exec playwright install --with-deps chromium
-      - name: Isolated frontend browser suite
-        env:
-          PLAYWRIGHT_CHANNEL: chromium
-          MEDIA_PUBLIC_URL: http://127.0.0.1:4100
+      - name: Tests leave tracked files unchanged
+        run: git diff --exit-code --stat
+
+  images:
+    # Release only: build each production image once and push it under the
+    # commit SHA. A re-run reuses the image that already exists for the SHA.
+    needs: changes
+    if: inputs.publish && needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions: { contents: read, packages: write }
+    strategy:
+      matrix: { service: [web, admin, api] }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        shell: bash
+        env: { SERVICE: '${{ matrix.service }}' }
+        run: |
+          set -euo pipefail
+          ref="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/stella-$SERVICE:$GITHUB_SHA"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          if docker buildx imagetools inspect "$ref" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.image.outputs.exists != 'true'
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: infra/Dockerfile
+          target: ${{ matrix.service }}
+          push: true
+          tags: ${{ steps.image.outputs.ref }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+      - name: Record the image digest
+        shell: bash
+        env: { REF: '${{ steps.image.outputs.ref }}' }
+        run: |
+          set -euo pipefail
+          digest=$(docker buildx imagetools inspect "$REF" --format '{{json .Manifest}}' | jq -r .digest)
+          echo "\`$REF\` → \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
+
+  integration:
+    needs: [changes, images]
+    if: ${{ !failure() && !cancelled() && needs.changes.outputs.code == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions: { contents: read, packages: read }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/app-images
+        with: { release: "${{ inputs.publish && github.sha || '' }}" }
+      - run: pnpm test:prepare && pnpm security:setup
+      - run: pnpm test:integration
+      - name: Tests leave tracked files unchanged
+        run: git diff --exit-code --stat
+
+  browser:
+    # The isolated fixture suite, one viewport per runner (390 / 768 / 1440).
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: { project: [mobile, tablet, desktop] }
+    env:
+      PLAYWRIGHT_CHANNEL: chromium
+      MEDIA_PUBLIC_URL: http://127.0.0.1:4100
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/playwright
+      - run: pnpm exec turbo run build --filter=@stella/web
+      - name: Isolated frontend browser suite (${{ matrix.project }})
+        env: { PROJECT: '${{ matrix.project }}' }
         run: |
           pnpm preview:fixture > "$RUNNER_TEMP/fixture.log" 2>&1 & fixture_pid=$!
           pnpm --filter @stella/web start > "$RUNNER_TEMP/web.log" 2>&1 & web_pid=$!
@@ -67,11 +230,49 @@ jobs:
             if (( attempt == 45 )); then echo 'Fixture/web readiness failed'; exit 1; fi
             sleep 1
           done
-          pnpm exec playwright test
+          # Each viewport gets fresh servers. The fixture encodes every photo to AVIF
+          # on first request (10-26 s for a page on a 2-CPU runner), which the timed
+          # no-JS check would otherwise pay; the old serial run paid it once.
+          for path in /en /en/c/sea /en/t/quad-bike-safari /it/faq; do
+            curl -fsS --max-time 120 "http://127.0.0.1:3000$path"
+          done | grep -oE 'http://127\.0\.0\.1:4100/media/[^"\ ,]+' | sed 's/&amp;/\&/g' | sort -u > "$RUNNER_TEMP/media-urls"
+          echo "Warming $(wc -l < "$RUNNER_TEMP/media-urls") fixture images"
+          # Best effort: a warm-up miss only makes the run slower, never different.
+          xargs -r -P 4 -I{} curl -fsS -o /dev/null --max-time 120 \
+            -H 'Accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8' {} < "$RUNNER_TEMP/media-urls" \
+            || echo '::warning::Some fixture images could not be pre-encoded'
+          pnpm exec playwright test --project "$PROJECT"
+      - name: Tests leave tracked files unchanged
+        run: git diff --exit-code --stat
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: failure()
+        with:
+          name: test-failure-browser-${{ matrix.project }}
+          path: test-results
+          retention-days: 3
+
+  e2e:
+    # Full stack from the production compose file: seeded website, booking,
+    # languages, admin dashboard and SEO content, then the restart regression.
+    needs: [changes, images]
+    if: ${{ !failure() && !cancelled() && needs.changes.outputs.code == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions: { contents: read, packages: read }
+    env:
+      PLAYWRIGHT_CHANNEL: chromium
+      STELLA_INTEGRATION_VERIFY: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/app-images
+        with:
+          release: "${{ inputs.publish && github.sha || '' }}"
+          apps: 'true'
+      - uses: ./.github/actions/playwright
+      - run: pnpm security:setup
       - name: Seeded website and admin browser checks
-        env:
-          PLAYWRIGHT_CHANNEL: chromium
-          STELLA_INTEGRATION_VERIFY: '1'
         run: |
           set -euo pipefail
           pnpm infra:verify:setup
@@ -81,9 +282,6 @@ jobs:
           sudo chown 1000:1000 "$base/media" "$base/originals" "$base/caddy/data" "$base/caddy/config" "$base/setup"
           sudo chmod a+rx "$base/security"
           sudo chmod a+r "$base/security/common-passwords-100k.txt"
-          docker tag stella-ci-media stella-local/stella-api:integration
-          docker build -f infra/Dockerfile --target web -t stella-local/stella-web:integration .
-          docker build -f infra/Dockerfile --target admin -t stella-local/stella-admin:integration .
           "${compose[@]}" up --detach --wait postgres mailpit
           "${compose[@]}" run --rm --no-deps migrate
           "${compose[@]}" run --rm --no-deps \
@@ -94,17 +292,54 @@ jobs:
           pnpm test:e2e:integration languages.spec.ts private-booking.spec.ts admin.spec.ts --project mobile
           pnpm test:e2e:admin dashboard.spec.ts seo-content.spec.ts --project mobile
           # Withdrawn content must stay withdrawn across a web restart (BUG-05).
-          shellcheck infra/tests/withdrawn-content-restart.sh
           bash infra/tests/withdrawn-content-restart.sh
-      - name: Production dependency audit
-        if: ${{ !cancelled() }}
-        run: pnpm audit --prod --audit-level moderate
       - name: Tests leave tracked files unchanged
         # Screenshots belong in test-results/ unless UPDATE_SCREENS=1 (BUG-02).
         run: git diff --exit-code --stat
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:
-          name: test-failure
+          name: test-failure-e2e
           path: test-results
           retention-days: 3
+
+  verify:
+    # The required status check. Fails unless every job passed, or was skipped
+    # only because the change is documentation Markdown.
+    if: always()
+    needs:
+      [
+        changes,
+        lint,
+        security,
+        typecheck,
+        unit,
+        images,
+        integration,
+        browser,
+        e2e,
+      ]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - shell: bash
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          PUBLISH: ${{ inputs.publish && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+          code=$(jq -r '.changes.outputs.code // ""' <<<"$NEEDS")
+          [[ $(jq -r .changes.result <<<"$NEEDS") == success && ( "$code" == true || "$code" == false ) ]] \
+            || { echo 'Change detection failed'; exit 1; }
+          required=(lint security)
+          if [[ "$code" == true ]]; then
+            required+=(typecheck unit integration browser e2e)
+            if [[ "$PUBLISH" == true ]]; then required+=(images); fi
+          fi
+          status=0
+          for job in "${required[@]}"; do
+            result=$(jq -r --arg job "$job" '.[$job].result' <<<"$NEEDS")
+            echo "$job: $result"
+            [[ "$result" == success ]] || status=1
+          done
+          exit "$status"

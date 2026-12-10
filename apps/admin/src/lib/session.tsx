@@ -9,9 +9,15 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { Toaster, toast } from 'sonner';
 import * as Dialog from '@radix-ui/react-dialog';
-import { locales, type Locale } from '@stella/shared';
+import {
+  adminDirection,
+  editingContentLocale,
+  type AdminLocale,
+} from './admin-locales';
 import { PasswordInput } from '../components/password-input';
 import { interpolate } from './format';
+import { observeGuideWrite } from './guidance';
+import { restorePendingRevisions } from './revision-undo';
 import {
   Context,
   ApiError,
@@ -27,6 +33,7 @@ const errorKeys: Record<string, string> = {
   RATE_LIMITED: 'rate',
   FORBIDDEN: 'forbidden',
   DRAFT_ONLY: 'forbidden',
+  INVALID_CODE: 'codeIncorrect',
   INVALID_CREDENTIALS: 'invalidLogin',
   CONFLICT: 'errConflict',
   TRIP_NOT_PUBLISHED: 'errTripNotPublished',
@@ -68,11 +75,11 @@ export function Session({
   children: ReactNode;
   apiOrigin: string;
   webOrigin: string;
-  initialLocale: Locale;
+  initialLocale: AdminLocale;
 }) {
   const client = useQueryClient(),
     csrf = useRef(''),
-    [locale, setLanguage] = useState(initialLocale),
+    [uiLocale, setLanguage] = useState(initialLocale),
     [me, setMe] = useState<Me | null>(null),
     [loading, setLoading] = useState(true),
     [online, setOnline] = useState(true),
@@ -84,26 +91,26 @@ export function Session({
   const t = useCallback(
     (key: string, vars?: Record<string, string | number>) =>
       interpolate(
-        dictionaries[locale][key] ?? dictionaries.en[key] ?? key,
+        dictionaries[uiLocale][key] ?? dictionaries.en[key] ?? key,
         vars,
       ),
-    [locale],
+    [uiLocale],
   );
   const tp = useCallback(
     (key: string, n: number, vars?: Record<string, string | number>) => {
-      const form = new Intl.PluralRules(locale).select(n),
-        dict = dictionaries[locale];
+      const form = new Intl.PluralRules(uiLocale).select(n),
+        dict = dictionaries[uiLocale];
       const text =
         dict[key + '.' + form] ??
         dict[key + '.other'] ??
         dictionaries.en[key + '.' + (n === 1 ? 'one' : 'other')] ??
         key;
       return interpolate(text, {
-        n: new Intl.NumberFormat(locale).format(n),
+        n: new Intl.NumberFormat(uiLocale).format(n),
         ...vars,
       });
     },
-    [locale],
+    [uiLocale],
   );
   const clear = useCallback(() => {
     csrf.current = '';
@@ -170,15 +177,26 @@ export function Session({
   const call = useCallback(
     async <T,>(path: string, method = 'GET', data?: unknown) => {
       try {
-        return await base<T>(path, method, data);
+        const result = await base<T>(path, method, data);
+        observeGuideWrite(path, method, data, true);
+        return result;
       } catch (error) {
         // 403 on a protected action → ask for the password, then retry once.
         if (
           error instanceof ApiError &&
           error.code === 'REAUTH_REQUIRED' &&
           (await confirmIdentity())
-        )
-          return base<T>(path, method, data);
+        ) {
+          try {
+            const result = await base<T>(path, method, data);
+            observeGuideWrite(path, method, data, true);
+            return result;
+          } catch (retryError) {
+            observeGuideWrite(path, method, data, false);
+            throw retryError;
+          }
+        }
+        observeGuideWrite(path, method, data, false);
         throw error;
       }
     },
@@ -241,17 +259,32 @@ export function Session({
   );
   const undoRevisions = useCallback(
     async (ids: string[], after?: UndoAfter) => {
-      try {
-        for (const id of [...ids].reverse())
+      const { pending, error } = await restorePendingRevisions(
+        [...ids].reverse(),
+        async (id) => {
           await request('/v1/admin/revisions/' + id + '/restore', 'POST', {});
+          return true;
+        },
+      );
+      if (pending.length) {
+        await client.invalidateQueries();
+        // Offer Undo again for the remaining revisions only (original order).
+        notify(errorText(error), {
+          tone: 'error',
+          undo: [...pending].reverse(),
+          ...(after ? { afterUndo: after } : {}),
+        });
+        return;
+      }
+      try {
         await after?.run?.();
         await client.invalidateQueries();
         notify(after?.message ?? t('undone'));
-      } catch (error) {
-        report(error);
+      } catch (failure) {
+        report(failure);
       }
     },
-    [request, client, notify, report, t],
+    [request, client, notify, report, errorText, t],
   );
   undoRef.current = undoRevisions;
   const write = useCallback(
@@ -308,10 +341,10 @@ export function Session({
       media.removeEventListener('change', size);
     };
   }, [refresh]);
-  const setLocale = (value: Locale) => {
-    if (!locales.includes(value)) return;
+  const setLocale = (value: AdminLocale) => {
     setLanguage(value);
     document.documentElement.lang = value;
+    document.documentElement.dir = adminDirection(value);
     document.cookie = `stella_admin_locale=${value}; Path=/; SameSite=Strict; Max-Age=31536000${location.protocol === 'https:' ? '; Secure' : ''}`;
   };
   const closeReauth = () => {
@@ -322,7 +355,8 @@ export function Session({
   return (
     <Context.Provider
       value={{
-        locale,
+        uiLocale,
+        locale: editingContentLocale(uiLocale),
         setLocale,
         t,
         tp,
@@ -349,7 +383,14 @@ export function Session({
       )}
       {children}
       <Toaster
-        position={narrow ? 'bottom-center' : 'bottom-right'}
+        position={
+          narrow
+            ? 'bottom-center'
+            : uiLocale === 'ar'
+              ? 'bottom-left'
+              : 'bottom-right'
+        }
+        dir={adminDirection(uiLocale)}
         visibleToasts={1}
         offset={24}
         mobileOffset={{ bottom: 88 }}
@@ -381,14 +422,18 @@ export function Session({
                 event.preventDefault();
                 if (busy) return;
                 const fields = new FormData(event.currentTarget),
-                  password = String(fields.get('password') ?? '');
+                  password = String(fields.get('password') ?? ''),
+                  code = String(fields.get('code') ?? '').replace(/\s/g, '');
                 if (!password) {
                   setReauthError(t('passwordRequired'));
                   return;
                 }
                 setBusy(true);
                 try {
-                  await base('/v1/admin/auth/reauth', 'POST', { password });
+                  await base('/v1/admin/auth/reauth', 'POST', {
+                    password,
+                    ...(me?.totp_enabled && code ? { code } : {}),
+                  });
                   setReauth(false);
                   resolver.current?.(true);
                   resolver.current = null;
@@ -396,7 +441,11 @@ export function Session({
                   setReauthError(
                     error instanceof ApiError && error.code === 'RATE_LIMITED'
                       ? t('rate')
-                      : t('wrongPassword'),
+                      : t(
+                          me?.totp_enabled
+                            ? 'wrongPasswordOrCode'
+                            : 'wrongPassword',
+                        ),
                   );
                 } finally {
                   setBusy(false);
@@ -412,6 +461,18 @@ export function Session({
                   autoFocus
                 />
               </div>
+              {me?.totp_enabled && (
+                <div className="field">
+                  <label htmlFor="reauth-code">{t('code6')}</label>
+                  <input
+                    id="reauth-code"
+                    name="code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={64}
+                  />
+                </div>
+              )}
               {reauthError && (
                 <p className="field-error" role="alert">
                   {reauthError}

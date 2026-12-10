@@ -39,16 +39,42 @@ const reasons = [
 
 const LICENCE_PDF = '/trust/heroes-travel-license-1367.pdf';
 
-/** Fleet photos sent by the owner, converted to WebP at 480 and 960 px. */
+/**
+ * Fleet photos sent by the owner, converted to WebP at 480 and 960 px. The two
+ * coach photos (exterior and seats) showed another company's branding under
+ * "Our fleet" and were removed (audit 2026-12); see the client list.
+ */
 const fleet = [
-  { file: 'hiace-front', w: 1088, h: 1445 },
-  { file: 'chery-tiggo-pyramids', w: 963, h: 1280 },
-  { file: 'land-cruisers-desert', w: 1600, h: 1022 },
-  { file: 'hiace-interior', w: 1088, h: 1446 },
-  { file: 'chery-tiggo-sinai', w: 900, h: 1600 },
-  { file: 'hiace-side', w: 900, h: 1600 },
-  { file: 'coach-interior', w: 1280, h: 960 },
-  { file: 'hiace-highway', w: 1200, h: 1600 },
+  { file: 'hiace-front', w: 1088, h: 1445, alt: 'whyFleetAltHiaceFront' },
+  {
+    file: 'chery-tiggo-pyramids',
+    w: 963,
+    h: 1280,
+    alt: 'whyFleetAltTiggoPyramids',
+  },
+  {
+    file: 'land-cruisers-desert',
+    w: 1600,
+    h: 1022,
+    alt: 'whyFleetAltLandCruisers',
+  },
+  { file: 'hiace-interior', w: 1088, h: 1446, alt: 'whyFleetAltHiaceInterior' },
+  { file: 'chery-tiggo-sinai', w: 900, h: 1600, alt: 'whyFleetAltTiggoSinai' },
+  { file: 'hiace-side', w: 900, h: 1600, alt: 'whyFleetAltHiaceSide' },
+  { file: 'hiace-highway', w: 1200, h: 1600, alt: 'whyFleetAltHiaceRoad' },
+  {
+    file: 'toyota-suv-mountains',
+    w: 900,
+    h: 1600,
+    alt: 'whyFleetAltToyotaMountains',
+  },
+  {
+    file: 'stella-minibus-desert',
+    w: 1600,
+    h: 1067,
+    alt: 'whyFleetAltStellaMinibus',
+  },
+  { file: 'hiace-sunset', w: 1288, h: 1599, alt: 'whyFleetAltHiaceSunset' },
 ] as const;
 
 /** First letter of the reviewer's Google name, for the avatar circle. */
@@ -83,7 +109,7 @@ export async function WhyUs({
     full: `/fleet/${f.file}-960.webp`,
     width: f.w,
     height: f.h,
-    alt: t(`whyFleetAlt.${f.file}`),
+    alt: t(f.alt),
   }));
   const licenceItems: GalleryItem[] = (['en', 'ar'] as const).map((p) => ({
     thumb: `/trust/license-1367-${p}-480.webp`,

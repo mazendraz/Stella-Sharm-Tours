@@ -3,15 +3,16 @@ import AxeBuilder from '@axe-core/playwright';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import { passwordHash } from '../../apps/api/src/auth';
+import { passwordHash, seal } from '../../apps/api/src/auth';
 import { localDatabase } from '../real-api/setup';
 import { locales } from '../../packages/shared/src/index';
 import en from '../../apps/admin/messages/en.json' with { type: 'json' };
 const require = createRequire(resolve('apps/api/package.json')),
+  otp =
+    require('otplib') as typeof import('../../apps/api/node_modules/otplib'),
   sharp =
     require('sharp') as typeof import('../../apps/api/node_modules/sharp');
-// TODO(admin-rebuild): rewrite against the new full-page editors (see REBUILD_NOTES.md).
-test.fixme('phone upload resizes a real image, processes privately, saves seven alt texts and restores rights', async ({
+test('reviews a phone upload, processes it privately, saves seven alt texts and restores rights', async ({
   page,
 }, info) => {
   test.skip(
@@ -19,25 +20,37 @@ test.fixme('phone upload resizes a real image, processes privately, saves seven 
     'Actual pipeline is shared across widths.',
   );
   test.setTimeout(180000);
-  const { pool } = await localDatabase(
+  const { pool, env } = await localDatabase(
     process.env.STELLA_INTEGRATION_VERIFY === '1'
       ? 'verification'
       : 'development',
   );
   const id = randomUUID(),
     email = id + '@example.test',
-    password = 'QA-' + randomBytes(24).toString('base64url');
+    password = 'QA-' + randomBytes(24).toString('base64url'),
+    secret = otp.generateSecret();
   let mediaId = '';
   try {
     await pool.query(
-      'insert into admin_users(id,email,name,role,password_hash) values($1,$2,$3,$4,$5)',
-      [id, email, 'Media UI QA', 'owner', await passwordHash(password)],
+      'insert into admin_users(id,email,name,role,password_hash,totp_enabled,totp_secret_enc) values($1,$2,$3,$4,$5,true,$6)',
+      [
+        id,
+        email,
+        'Media UI QA',
+        'owner',
+        await passwordHash(password),
+        seal(secret, env.TOTP_ENC_KEY!, id),
+      ],
     );
     await page.goto('/');
     await page.getByLabel(en.email, { exact: true }).fill(email);
     await page.getByLabel(en.password, { exact: true }).fill(password);
     await page.getByRole('button', { name: en.login, exact: true }).click();
-    await expect(page.locator('main h1')).toHaveText(en.requests);
+    await page.getByLabel(en.code).fill(otp.generateSync({ secret }));
+    await page.getByRole('button', { name: en.verify, exact: true }).click();
+    await expect(page.locator('main h1')).toHaveText(
+      new RegExp([en.goodMorning, en.goodAfternoon, en.goodEvening].join('|')),
+    );
     await page.goto('/media');
     const buffer = await sharp({
       create: {
@@ -53,16 +66,27 @@ test.fixme('phone upload resizes a real image, processes privately, saves seven 
     })
       .jpeg()
       .toBuffer();
+    await page.locator('input[type="file"]').setInputFiles([
+      { name: 'qa-' + id + '.jpg', mimeType: 'image/jpeg', buffer },
+      {
+        name: 'qa-' + id + '.txt',
+        mimeType: 'text/plain',
+        buffer: Buffer.from('Unsupported upload fixture'),
+      },
+    ]);
+    const review = page.getByRole('dialog', { name: en.handoffReviewUploads });
+    await expect(review.locator('img')).toBeVisible();
+    await expect(review.getByText(en.handoffUploadTypeError)).toBeVisible();
     const pending = page.waitForResponse(
       (response) =>
         response.url().endsWith('/v1/admin/media') &&
         response.request().method() === 'POST',
     );
-    await page.locator('input[type="file"]').setInputFiles({
-      name: 'qa-' + id + '.jpg',
-      mimeType: 'image/jpeg',
-      buffer,
-    });
+    await review
+      .getByRole('button', {
+        name: en['handoffUploadFiles.one'].replace('{n}', '1'),
+      })
+      .click();
     const response = await pending;
     mediaId = (await response.json()).id;
     expect(response.status()).toBe(202);
@@ -82,11 +106,10 @@ test.fixme('phone upload resizes a real image, processes privately, saves seven 
     );
     expect(Math.max(row.width, row.height)).toBeLessThanOrEqual(2560);
     expect(row.rights_status).toBe('unknown');
-    await page
-      .locator('button.card')
-      .filter({ has: page.locator('img[src*="' + mediaId + '"]') })
-      .click();
-    const dialog = page.getByRole('dialog');
+    await page.locator('a[href="/media/' + mediaId + '"]').click();
+    const editor = page.getByRole('main');
+    const focal = editor.getByRole('slider', { name: en.focalPoint });
+    await expect(focal).toBeVisible();
     expect(
       (
         await new AxeBuilder({ page })
@@ -94,13 +117,9 @@ test.fixme('phone upload resizes a real image, processes privately, saves seven 
           .analyze()
       ).violations,
     ).toEqual([]);
-    const image = dialog.locator('.focal-image img');
-    await image.scrollIntoViewIfNeeded();
-    const imageBox = await image.boundingBox();
-    await page.mouse.click(
-      imageBox!.x + imageBox!.width * 0.25,
-      imageBox!.y + imageBox!.height * 0.75,
-    );
+    await focal.press('Shift+ArrowLeft');
+    await focal.press('Shift+ArrowDown');
+    await editor.getByRole('button', { name: en.editSaveChanges }).click();
     await expect
       .poll(async () =>
         Number(
@@ -108,14 +127,8 @@ test.fixme('phone upload resizes a real image, processes privately, saves seven 
             .rows[0].focal_x,
         ),
       )
-      .toBeCloseTo(0.25, 1);
-    const dot = await dialog.locator('.focal-dot').boundingBox();
-    expect(
-      Math.abs(
-        dot!.x + dot!.width / 2 - (imageBox!.x + imageBox!.width * 0.25),
-      ),
-    ).toBeLessThan(3);
-    await dialog.getByRole('button', { name: en.undo, exact: true }).click();
+      .toBeCloseTo(0.4, 2);
+    await page.getByRole('button', { name: en.undo, exact: true }).click();
     await expect
       .poll(async () =>
         Number(
@@ -124,20 +137,19 @@ test.fixme('phone upload resizes a real image, processes privately, saves seven 
         ),
       )
       .toBe(0.5);
-    const form = dialog
-      .locator('form')
-      .filter({ has: page.locator('[name^="alt."]') });
+    const languages = editor.getByRole('group', { name: en.editingLanguage });
     for (const locale of locales) {
-      await form
-        .getByRole('button', { name: locale.toUpperCase(), exact: true })
+      await languages
+        .getByRole('button', {
+          name: new RegExp('^' + locale.toUpperCase() + '\\b'),
+        })
         .click();
-      await form
-        .locator('[name="alt.' + locale + '"]')
+      await editor
+        .getByRole('textbox', { name: new RegExp('^' + en.imageDescription) })
         .fill('QA ' + locale + ' ' + id);
     }
-    await form.locator('[name="rightsStatus"]').selectOption('owned');
-    await form.locator('.review-check input').check();
-    await form.getByRole('button', { name: en.save, exact: true }).click();
+    await editor.getByLabel(en.rights, { exact: true }).selectOption('owned');
+    await editor.getByRole('button', { name: en.editSaveChanges }).click();
     await expect
       .poll(
         async () =>
@@ -149,7 +161,7 @@ test.fixme('phone upload resizes a real image, processes privately, saves seven 
           locales.map((locale) => [locale, 'QA ' + locale + ' ' + id]),
         ),
       );
-    await dialog.getByRole('button', { name: en.undo, exact: true }).click();
+    await page.getByRole('button', { name: en.undo, exact: true }).click();
     await expect
       .poll(
         async () =>

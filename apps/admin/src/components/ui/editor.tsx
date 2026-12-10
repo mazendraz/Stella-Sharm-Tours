@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, CheckCheck } from 'lucide-react';
+import { ArrowLeft, CheckCheck, ChevronRight } from 'lucide-react';
 import { locales, type Locale } from '@stella/shared';
 import { useAdmin } from '../../lib/admin-context';
 import { useGuard } from '../../lib/guard';
@@ -18,6 +18,18 @@ export type EditorSection = {
   content: ReactNode;
   hidden?: boolean;
   description?: ReactNode;
+};
+type EditorTask = {
+  id: string;
+  label: string;
+  sections: readonly string[];
+  description?: string;
+};
+type EditorWorkflow = {
+  tasks: readonly EditorTask[];
+  active: string | null;
+  choose: (task: string | null) => void;
+  wizard?: boolean;
 };
 type EditorLike = {
   dirty: string[];
@@ -48,6 +60,7 @@ export function EditorLayout({
   status,
   actions,
   menu,
+  menuGuide,
   editor,
   sections,
   i18n = true,
@@ -56,12 +69,15 @@ export function EditorLayout({
   banner,
   saveActions,
   loading,
+  thumbnail,
+  workflow,
 }: {
   back: { href: string; label: string };
   title: string;
   status?: ReactNode;
   actions?: ReactNode;
   menu?: MenuItem[];
+  menuGuide?: string;
   editor: EditorLike;
   sections: EditorSection[];
   i18n?: boolean;
@@ -70,13 +86,19 @@ export function EditorLayout({
   banner?: ReactNode;
   saveActions?: ReactNode;
   loading?: boolean;
+  thumbnail?: ReactNode;
+  workflow?: EditorWorkflow;
 }) {
   const { t } = useAdmin(),
     { dirty, errors, labels } = editor,
     confirm = useConfirm(),
     [lang, setLang] = useState<Locale>('en'),
     [active, setActive] = useState(sections[0]?.id ?? ''),
-    visible = sections.filter((section) => !section.hidden),
+    chosen = workflow?.tasks.find((task) => task.id === workflow.active),
+    visible = sections.filter(
+      (section) =>
+        !section.hidden && (!workflow || chosen?.sections.includes(section.id)),
+    ),
     saveRef = useRef(editor.save);
   saveRef.current = editor.save;
   usePageTitle(title);
@@ -93,7 +115,7 @@ export function EditorLayout({
   }, []);
   // Scroll-spy for the section nav.
   useEffect(() => {
-    if (loading) return;
+    if (loading || workflow) return;
     const nodes = visible
       .map((section) => document.getElementById('section-' + section.id))
       .filter(Boolean) as HTMLElement[];
@@ -110,88 +132,108 @@ export function EditorLayout({
     );
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
-  }, [loading, visible.map((s) => s.id).join()]);
+  }, [loading, Boolean(workflow), visible.map((s) => s.id).join()]);
   const summary = i18n ? localeSummary(editor.values) : null;
   const dirtyLabels = dirty.map((key) => labels[key] ?? key);
+  const languageBar = summary && (
+    <LanguageBar
+      lang={lang}
+      setLang={setLang}
+      summary={summary}
+      compact={compactLanguage}
+      onMarkReviewed={onMarkReviewed}
+    />
+  );
   return (
     <LangContext.Provider value={lang}>
-      <div className="editor">
+      <div className={'editor' + (workflow ? ' trip-task-editor' : '')}>
         <header className="editor-head">
           <AppLink href={back.href} className="back-link">
             <ArrowLeft size={18} aria-hidden />
             {back.label}
           </AppLink>
           <div className="editor-title-row">
-            <h1 className="editor-title">{title}</h1>
+            <div className="editor-title-media">
+              {thumbnail}
+              <div className="editor-title-text">
+                <h1 className="editor-title">{title}</h1>
+                {!loading && <EditorSaveState editor={editor} />}
+              </div>
+            </div>
             <div className="editor-actions">
               {actions}
               {status}
-              {menu && menu.length > 0 && <Menu items={menu} />}
+              {menu && menu.length > 0 && (
+                <Menu items={menu} guide={menuGuide} />
+              )}
             </div>
           </div>
         </header>
-        {summary && (
-          <LanguageBar
-            lang={lang}
-            setLang={setLang}
-            summary={summary}
-            compact={compactLanguage}
-            onMarkReviewed={onMarkReviewed}
-          />
-        )}
+        {!workflow && languageBar}
         {loading ? (
           <Skeleton variant="editor" rows={4} />
         ) : (
-          <div className="editor-body">
-            <nav className="section-nav" aria-label={t('sections')}>
-              <ul>
-                {visible.map((section) => {
-                  const isDirty = dirty.includes(section.id),
-                    hasError = !!errors[section.id];
-                  return (
-                    <li key={section.id}>
-                      <a
-                        href={'#section-' + section.id}
-                        aria-current={
-                          active === section.id ? 'true' : undefined
-                        }
-                        onClick={(event) => {
-                          event.preventDefault();
-                          document
-                            .getElementById('section-' + section.id)
-                            ?.scrollIntoView({
-                              behavior: 'smooth',
-                              block: 'start',
-                            });
-                          setActive(section.id);
-                        }}
-                      >
-                        {section.label}
-                        {hasError ? (
-                          <span
-                            className="nav-dot error"
-                            aria-label={t('hasErrors')}
-                          />
-                        ) : isDirty ? (
-                          <span
-                            className="nav-dot"
-                            aria-label={t('unsavedShort')}
-                          />
-                        ) : null}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
+          <div className={workflow ? 'trip-task-body' : 'editor-body'}>
+            {workflow ? (
+              <EditorTasks workflow={workflow} dirty={dirty} errors={errors} />
+            ) : (
+              <nav className="section-nav" aria-label={t('sections')}>
+                <ul>
+                  {visible.map((section) => {
+                    const isDirty = dirty.includes(section.id),
+                      hasError = !!errors[section.id];
+                    return (
+                      <li key={section.id}>
+                        <a
+                          href={'#section-' + section.id}
+                          aria-current={
+                            active === section.id ? 'true' : undefined
+                          }
+                          onClick={(event) => {
+                            event.preventDefault();
+                            document
+                              .getElementById('section-' + section.id)
+                              ?.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'start',
+                              });
+                            setActive(section.id);
+                          }}
+                        >
+                          {section.label}
+                          {hasError ? (
+                            <span
+                              className="nav-dot error"
+                              aria-label={t('hasErrors')}
+                            />
+                          ) : isDirty ? (
+                            <span
+                              className="nav-dot"
+                              aria-label={t('unsavedShort')}
+                            />
+                          ) : null}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            )}
             <div className="editor-content">
               {banner}
+              {workflow &&
+                (workflow.wizard
+                  ? workflow.active === 'review'
+                  : workflow.active === 'translations') &&
+                languageBar}
               {visible.map((section) => (
                 <section
                   key={section.id}
                   id={'section-' + section.id}
                   className="editor-section"
                   aria-labelledby={'heading-' + section.id}
+                  data-guide={'editor-' + section.id}
+                  tabIndex={workflow ? -1 : undefined}
                 >
                   <h2 id={'heading-' + section.id}>{section.label}</h2>
                   {section.description && (
@@ -242,11 +284,12 @@ export function EditorLayout({
                 <button
                   type="button"
                   className="btn btn-primary"
+                  data-guide="editor-save"
                   disabled={editor.saving || !dirty.length}
                   onClick={() => void editor.save()}
                 >
                   {editor.saving && <span className="spinner" aria-hidden />}
-                  {t('save')}
+                  {t('editSaveChanges')}
                 </button>
               )}
             </div>
@@ -254,6 +297,98 @@ export function EditorLayout({
         )}
       </div>
     </LangContext.Provider>
+  );
+}
+
+function EditorSaveState({ editor }: { editor: EditorLike }) {
+  const { t } = useAdmin();
+  return (
+    <p className="editor-save-state muted small" role="status">
+      {t(
+        editor.saving
+          ? 'editSaving'
+          : Object.keys(editor.errors).length
+            ? 'someNotSaved'
+            : editor.dirty.length
+              ? 'unsavedShort'
+              : 'editSaved',
+      )}
+    </p>
+  );
+}
+
+function EditorTasks({
+  workflow,
+  dirty,
+  errors,
+}: {
+  workflow: EditorWorkflow;
+  dirty: string[];
+  errors: EditorLike['errors'];
+}) {
+  const { t, locale } = useAdmin();
+  const number = new Intl.NumberFormat(locale);
+  if (workflow.wizard)
+    return (
+      <nav
+        aria-label={t('tripWizardProgress')}
+        className="trip-wizard-progress"
+      >
+        <ol role="list">
+          {workflow.tasks.map((task, index) => (
+            <li
+              key={task.id}
+              aria-current={task.id === workflow.active ? 'step' : undefined}
+            >
+              <span aria-hidden="true">{number.format(index + 1)}</span>
+              {task.label}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    );
+  if (workflow.active)
+    return (
+      <button
+        type="button"
+        className="btn trip-task-return"
+        onClick={() => workflow.choose(null)}
+      >
+        {t('tripAllTasks')}
+      </button>
+    );
+  return (
+    <nav
+      id="trip-task-navigation"
+      tabIndex={-1}
+      className="trip-task-navigation"
+      aria-label={t('sections')}
+    >
+      <ul role="list">
+        {workflow.tasks.map((task) => (
+          <li key={task.id}>
+            <button
+              type="button"
+              data-guide={'trip-task-' + task.id}
+              onClick={() => workflow.choose(task.id)}
+            >
+              <span>
+                <strong>{task.label}</strong>
+                {task.description && <small>{task.description}</small>}
+                {task.sections.some((id) => errors[id]) ? (
+                  <small>{t('hasErrors')}</small>
+                ) : (
+                  task.sections.some((id) => dirty.includes(id)) && (
+                    <small>{t('unsavedShort')}</small>
+                  )
+                )}
+              </span>
+              <ChevronRight aria-hidden size={19} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 

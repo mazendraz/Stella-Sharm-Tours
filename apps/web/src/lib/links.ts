@@ -1,6 +1,7 @@
 import {
+  euroDisplay,
   formatPrice,
-  type DisplayCurrency,
+  type PriceDisplay,
 } from '@stella/shared/display-currency';
 export function internalHref(href: string, locale: string): string {
   if (href.startsWith('/') && !href.startsWith('//') && !href.includes('\\'))
@@ -37,11 +38,11 @@ export function displayPhone(number: string) {
   const egypt = /^\+20(\d{3})(\d{3})(\d{4})$/.exec(number.replace(/\s/g, ''));
   return egypt ? `+20 ${egypt[1]} ${egypt[2]} ${egypt[3]}` : number;
 }
-/** The amount never changes; only the sign does (€25 → £25 / $25). */
+/** A euro amount in the page's currency: €35, or $38 at a rate of 1.08. */
 export function money(
   amount: number,
   locale: string,
-  currency: DisplayCurrency = 'EUR',
+  currency: PriceDisplay = euroDisplay,
 ) {
   return formatPrice(amount, locale, currency);
 }

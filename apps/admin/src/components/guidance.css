@@ -1,0 +1,189 @@
+.guide-launch {
+  position: fixed;
+  z-index: 39;
+  inset-inline-end: 18px;
+  inset-block-end: calc(var(--bottom-nav) + env(safe-area-inset-bottom) + 12px);
+  min-block-size: 44px;
+  border-radius: 999px;
+  gap: 8px;
+  background: var(--surface);
+  box-shadow: 0 4px 18px #173d3a18;
+}
+.guide-launch[hidden] {
+  display: none;
+}
+.shell:has(.save-bar) .guide-launch {
+  inset-block-end: calc(
+    var(--bottom-nav) + env(safe-area-inset-bottom) + 106px
+  );
+}
+/* Room for the floating Help button: the end of every page (e.g. "Save page")
+   can scroll clear of it. Phones: nav + 12px offset + 44px button + 16px. */
+.shell:has(.guide-launch) main#main {
+  padding-block-end: calc(
+    var(--bottom-nav) + 72px + env(safe-area-inset-bottom)
+  );
+}
+@media (min-width: 768px) {
+  .shell:has(.guide-launch) main#main {
+    padding-block-end: 80px;
+  }
+}
+/* Phones: a page's primary action floats in the same corner (globals.css,
+   .page-primary: 16px above the nav, 52px tall). Stack Help above it so it
+   never covers e.g. "New trip". */
+@media (max-width: 639px) {
+  .shell:has(main .page-primary):not(:has(.editor)):not(:has(.save-bar))
+    .guide-launch {
+    inset-block-end: calc(
+      var(--bottom-nav) + env(safe-area-inset-bottom) + 80px
+    );
+  }
+  .shell:has(.guide-launch) main#main:has(.page-primary) {
+    padding-block-end: calc(
+      var(--bottom-nav) + 160px + env(safe-area-inset-bottom)
+    );
+  }
+}
+.guide-library {
+  display: grid;
+  gap: 16px;
+}
+.guide-library input {
+  inline-size: 100%;
+}
+.guide-library h3 {
+  font-size: 1rem;
+  margin-block-end: 8px;
+}
+.guide-tasks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 216px), 1fr));
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.guide-tasks .btn {
+  inline-size: 100%;
+  min-block-size: 44px;
+  white-space: normal;
+  text-align: start;
+  justify-content: start;
+}
+.guide-spotlight {
+  position: fixed;
+  z-index: 84;
+  pointer-events: none;
+  border-radius: 12px;
+  border: 2px solid #f7cc73;
+  box-shadow: 0 0 0 180vmax #0f292e65;
+  animation: guide-outline 1.7s ease-out 1;
+}
+.guide-target:focus-visible {
+  outline-offset: 4px;
+}
+.guide-prompt {
+  position: fixed;
+  z-index: 85;
+  inline-size: min(346px, calc(100% - 24px));
+  max-block-size: calc(100dvh - 24px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 8px 26px #173d3a24;
+}
+.guide-prompt[data-side]::before {
+  content: '';
+  position: absolute;
+  inline-size: 10px;
+  block-size: 10px;
+  inset-inline-start: calc(50% - 5px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.guide-prompt[data-side='below']::before {
+  inset-block-start: -5px;
+}
+.guide-prompt[data-side='above']::before {
+  inset-block-end: -5px;
+}
+.guide-prompt-fallback,
+.guide-prompt:not([data-side]):not(.guide-in-dialog) {
+  inset-inline-end: 12px;
+  inset-block-end: calc(var(--bottom-nav) + env(safe-area-inset-bottom) + 12px);
+}
+.guide-prompt-head,
+.guide-prompt-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.guide-prompt-head h2 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+.guide-prompt-head p {
+  margin-block-end: 4px;
+}
+.guide-prompt-head .icon-btn {
+  flex: none;
+}
+.guide-instruction {
+  margin-block: 10px;
+}
+.guide-prompt-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.guide-prompt-actions:empty {
+  display: none;
+}
+.guide-prompt-actions .btn {
+  min-block-size: 44px;
+}
+.guide-in-dialog {
+  position: sticky;
+  inset-block-end: 0;
+  inline-size: 100%;
+  margin-block-start: 12px;
+}
+@media (max-height: 420px) {
+  .guide-prompt {
+    overflow-y: auto;
+  }
+}
+.dialog:has(.guide-in-dialog) .guide-target {
+  outline: 2px solid #9c5e10;
+  outline-offset: 3px;
+}
+@keyframes guide-outline {
+  from {
+    border-color: #c28b35;
+  }
+  to {
+    border-color: #f7cc73;
+  }
+}
+@media (min-width: 768px) {
+  .guide-launch {
+    inset-block-end: 18px;
+  }
+  .shell:has(.save-bar) .guide-launch {
+    inset-block-end: 100px;
+  }
+  .guide-prompt-fallback,
+  .guide-prompt:not([data-side]):not(.guide-in-dialog) {
+    inset-block-end: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-spotlight {
+    animation: none;
+  }
+}

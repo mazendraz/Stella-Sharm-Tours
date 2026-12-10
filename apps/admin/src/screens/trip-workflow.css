@@ -1,0 +1,174 @@
+.trip-task-editor {
+  max-inline-size: 1120px;
+  margin-inline: auto;
+}
+
+.trip-task-editor .editor-head {
+  position: sticky;
+  inset-block-start: var(--topbar);
+  z-index: 16;
+  padding-block: 8px 14px;
+  border-block-end: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.trip-task-body {
+  display: grid;
+  gap: 12px;
+}
+
+.trip-task-editor .editor-section,
+.trip-task-navigation {
+  scroll-margin-block-start: calc(var(--topbar) + 150px);
+}
+
+.trip-task-navigation ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.trip-task-navigation button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 90px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: start;
+}
+
+.trip-task-navigation button:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+
+.trip-task-navigation button span {
+  display: grid;
+  gap: 3px;
+}
+
+.trip-task-navigation button small {
+  color: var(--muted);
+}
+
+.trip-task-navigation button svg {
+  flex: none;
+}
+
+[dir='rtl'] .trip-task-editor .back-link svg,
+[dir='rtl'] .trip-task-navigation button svg {
+  transform: scaleX(-1);
+}
+
+.trip-task-return {
+  justify-self: start;
+}
+
+.trip-task-editor .language-bar {
+  position: static;
+}
+
+.trip-task-editor .save-bar-actions,
+.trip-related-tasks,
+.trip-wizard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trip-wizard-progress ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trip-wizard-progress li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+.trip-wizard-progress li[aria-current='step'] {
+  font-weight: 700;
+  border-color: var(--ink-2);
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.trip-wizard-progress li > span {
+  display: grid;
+  place-items: center;
+  min-inline-size: 20px;
+  min-block-size: 20px;
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.trip-wizard-advanced summary {
+  display: list-item;
+  min-block-size: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.trip-review-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px 20px;
+  margin-block: 0 16px;
+}
+
+.trip-review-facts dt,
+.trip-review-languages span {
+  color: var(--muted);
+}
+
+.trip-review-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.trip-review-languages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr));
+  gap: 8px;
+  padding: 0;
+  margin-block: 9px 16px;
+  list-style: none;
+}
+
+.trip-review-languages li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.trip-review-problems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+}

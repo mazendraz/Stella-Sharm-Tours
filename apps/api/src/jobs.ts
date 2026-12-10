@@ -1,4 +1,9 @@
-import { isDisplayCurrency } from '@stella/shared/display-currency';
+import {
+  isDisplayCurrency,
+  parseEcbRates,
+  usableExchangeRates,
+} from '@stella/shared/display-currency';
+import { notifyCatalogChange } from './catalog-cache';
 import { PgBoss } from 'pg-boss';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
@@ -49,6 +54,7 @@ export const queueNames = [
   'notify.translation.budget',
   'notify.prices.weekly',
   'notify.operations.weekly',
+  'fx.refresh',
 ] as const;
 export async function bootstrapQueues(boss: PgBoss) {
   for (const name of queueNames)
@@ -143,6 +149,7 @@ export type Mailer = {
     subject: string;
     text: string;
     messageId?: string;
+    priority?: 'high' | 'normal' | 'low';
   }) => Promise<unknown>;
 };
 export async function notifyNewDevice(
@@ -308,6 +315,7 @@ export async function notifyRequest(
       hotel: string | null;
       estimate_eur: string | null;
       currency: string;
+      display_rate: string | null;
       notes: string | null;
     }>(
       sql`select * from public.worker_request_notification(${requestId}::uuid)`,
@@ -321,9 +329,28 @@ export async function notifyRequest(
       .orderBy(s.bookingRequestItems.dayIndex);
     const locale = cfg.OWNER_REPORT_LOCALE;
     const copy = staffBookingCopy(locale);
+    // Every new booking goes to all active admins who handle bookings,
+    // plus the staff inbox, in one high-priority email.
+    const admins = await tx
+      .select({ email: s.adminUsers.email })
+      .from(s.adminUsers)
+      .where(
+        and(
+          inArray(s.adminUsers.role, ['owner', 'manager', 'sales']),
+          isNull(s.adminUsers.disabledAt),
+        ),
+      );
+    const recipients = [
+      ...new Set(
+        [cfg.STAFF_NOTIFY_EMAIL, ...admins.map((a) => a.email)].map((e) =>
+          e.trim().toLowerCase(),
+        ),
+      ),
+    ];
     await mailer.sendMail({
       from: cfg.SMTP_FROM,
-      to: cfg.STAFF_NOTIFY_EMAIL,
+      to: recipients.join(', '),
+      priority: 'high',
       messageId: `<${r.id}@stella.local>`,
       subject: `${copy.subject} ${r.ref}`,
       text: [
@@ -340,6 +367,7 @@ export async function notifyRequest(
           0,
           locale,
           isDisplayCurrency(r.currency) ? r.currency : 'EUR',
+          r.display_rate === null ? 1 : Number(r.display_rate),
         ),
         ...items.map(
           (i) =>
@@ -357,6 +385,9 @@ export async function revalidateWeb(
   tags: string[],
   send: typeof fetch = fetch,
 ) {
+  // API processes cache the built catalog; clear it before the website
+  // refetches, so the refreshed page never gets the old data back.
+  await notifyCatalogChange(db);
   const values = new Set(tags);
   const tripSlugs = tags
     .filter((tag) => tag.startsWith('trip:'))
@@ -410,6 +441,40 @@ export async function revalidateWeb(
     });
     if (!response.ok) throw new Error('Web revalidation failed');
   }
+}
+export const ecbDailyRatesUrl =
+  'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml';
+/**
+ * Stores the ECB euro reference rates for USD and GBP (published on working
+ * days around 16:00 CET) and refreshes the website. A failed fetch keeps the
+ * last rates; pages fall back to euros once they are too old.
+ */
+export async function refreshExchangeRates(
+  db: Database,
+  cfg: WorkerConfig,
+  send: typeof fetch = fetch,
+) {
+  const response = await send(ecbDailyRatesUrl, {
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error('ECB rates unavailable');
+  const rates = parseEcbRates(await response.text());
+  const [current] = await db
+    .select({ value: s.settings.value })
+    .from(s.settings)
+    .where(eq(s.settings.key, 'exchange_rates'));
+  const previous = usableExchangeRates(current?.value);
+  if (
+    previous &&
+    previous.date === rates.date &&
+    previous.USD === rates.USD &&
+    previous.GBP === rates.GBP
+  )
+    return;
+  await db.execute(
+    sql`select public.worker_set_translation_status('exchange_rates', ${JSON.stringify({ ...rates, fetched_at: new Date().toISOString() })}::jsonb)`,
+  );
+  await revalidateWeb(db, cfg, ['site', 'catalog']);
 }
 export async function purgeRequests(db: Database) {
   const { rows } = await db.execute<{ affected: number }>(
@@ -496,6 +561,12 @@ export async function startWorker(
   }
   const providers = configuredProviders(cfg);
   await refreshCoverage(db, cfg, providers);
+  // Fetch rates on start so a new deployment shows converted prices at once.
+  await boss.send(
+    'fx.refresh',
+    {},
+    { singletonKey: 'startup-fx', singletonSeconds: 3600 },
+  );
   if (providers.length)
     await boss.send(
       'i18n.refresh_stale',
@@ -611,6 +682,7 @@ export async function startWorker(
         );
       else if (name === 'i18n.refresh_stale')
         await translatePublic(db, cfg, {}, providers);
+      else if (name === 'fx.refresh') await refreshExchangeRates(db, cfg);
       else if (name === 'notify.operations.weekly')
         await notifyWeeklyOperations(db, cfg, mailer);
       else if (name === 'notify.prices.weekly')
@@ -631,6 +703,8 @@ export async function startWorker(
     ['i18n.refresh_stale', '0 4 * * *'],
     ['notify.prices.weekly', '0 9 * * 1'],
     ['notify.operations.weekly', '5 9 * * 1'],
+    // ECB publishes around 16:00 CET; twice for a late publication.
+    ['fx.refresh', '20 17,20 * * 1-5'],
   ] as const)
     await boss.schedule(name, cron, {}, { tz: 'Africa/Cairo' });
   let running = false;

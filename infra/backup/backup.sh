@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 # shellcheck source=infra/lib.sh
 source "$(dirname -- "$0")/../lib.sh"
-load_environment "${1:?Choose production or staging}"
+load_environment "${1:?Usage: production}"
 lock_environment
 exec 8>"$DATA_DIR/backup.lock"
 flock -n 8 || { echo 'Backup already running' >&2; exit 1; }

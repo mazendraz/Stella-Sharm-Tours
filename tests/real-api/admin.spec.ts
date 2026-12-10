@@ -1,7 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { passwordHash } from '../../apps/api/src/auth';
+import { passwordHash, seal } from '../../apps/api/src/auth';
 import { localDatabase } from './setup';
+const otp = createRequire(resolve('apps/api/package.json'))(
+  'otplib',
+) as typeof import('../../apps/api/node_modules/otplib');
 const verification = process.env.STELLA_INTEGRATION_VERIFY === '1';
 const apiOrigin = verification
   ? 'http://localhost:4984'
@@ -9,6 +14,10 @@ const apiOrigin = verification
 const adminOrigin = verification
   ? 'http://localhost:4986'
   : 'http://localhost:3001';
+// This test is about cache invalidation, so prices are read in euros: a US or
+// UK browser sees the converted $/£ amount (live exchange rates). The whole
+// browser is Irish English, so its header and navigator.languages agree.
+test.use({ locale: 'en-IE' });
 test('authenticated API price and hero edits invalidate web caches, and Undo restores both', async ({
   page,
 }, info) => {
@@ -17,11 +26,12 @@ test('authenticated API price and hero edits invalidate web caches, and Undo res
     'Revalidation is shared by all viewport sizes.',
   );
   test.setTimeout(120000);
-  const { pool } = await localDatabase(
+  const { pool, env } = await localDatabase(
       verification ? 'verification' : 'development',
     ),
     id = randomUUID(),
     password = randomBytes(24).toString('base64url'),
+    secret = otp.generateSecret(),
     email = id + '@example.test',
     cookies = new Map<string, string>();
   const call = async (path: string, method = 'GET', body?: unknown) => {
@@ -69,17 +79,25 @@ test('authenticated API price and hero edits invalidate web caches, and Undo res
   });
   try {
     await pool.query(
-      'insert into admin_users(id,email,name,role,password_hash) values($1,$2,$3,$4,$5)',
+      'insert into admin_users(id,email,name,role,password_hash,totp_enabled,totp_secret_enc) values($1,$2,$3,$4,$5,true,$6)',
       [
         id,
         email,
         'Local revalidation QA',
         'manager',
         await passwordHash(password),
+        seal(secret, env.TOTP_ENC_KEY!, id),
       ],
     );
     expect(
       (await call('/auth/login', 'POST', { email, password })).status,
+    ).toBe(200);
+    expect(
+      (
+        await call('/auth/2fa/verify', 'POST', {
+          code: otp.generateSync({ secret }),
+        })
+      ).status,
     ).toBe(200);
     await page.goto('/en/t/tiran-island-boat');
     await expect(page.locator('.price-row').first()).toContainText('35');
@@ -115,6 +133,9 @@ test('authenticated API price and hero edits invalidate web caches, and Undo res
         { timeout: 60000 },
       )
       .toContain('35');
+    // The owner-set first slide, restored by Undo below.
+    const original = (await (await fetch(apiOrigin + '/v1/public/site')).json())
+      .hero_slides[0].title.text as string;
     const ids = slides.map((s) => s.id),
       moved = [ids[2], ...ids.filter((v) => v !== ids[2])];
     expect(
@@ -149,7 +170,7 @@ test('authenticated API price and hero edits invalidate web caches, and Undo res
         },
         { timeout: 60000 },
       )
-      .toBe('Your trip, your way.');
+      .toBe(original);
   } finally {
     for (const price of prices)
       await pool.query('update trip_prices set amount_eur=$1 where id=$2', [

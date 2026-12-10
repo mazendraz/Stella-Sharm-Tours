@@ -1,28 +1,45 @@
-import type { Locale } from '@stella/shared';
-import { isDisplayCurrency } from '@stella/shared/display-currency';
+import {
+  convertFromEur,
+  isDisplayCurrency,
+  type DisplayCurrency,
+} from '@stella/shared/display-currency';
 
 /** The business runs in Egypt: every date/time shown to staff is Cairo time. */
 export const TZ = 'Africa/Cairo';
 
 /**
  * €1,234 when there are no cents, €1,234.50 when there are. Booking requests
- * pass the currency the customer saw (£/$/€); the amount is never converted.
+ * pass the currency and euro rate the customer saw: "$38 (€35)". Requests from
+ * before conversion have no rate and only changed the sign ("$35").
  */
 export function money(
   amount: number | string | null | undefined,
-  locale: Locale,
+  locale: string,
   currency: string = 'EUR',
+  rate?: number | string | null,
 ): string | null {
   if (amount === null || amount === undefined || amount === '') return null;
   const value = Number(amount);
   if (!Number.isFinite(value)) return null;
-  const cents = Math.round(value * 100) % 100 !== 0;
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency: isDisplayCurrency(currency) ? currency : 'EUR',
-    minimumFractionDigits: cents ? 2 : 0,
-    maximumFractionDigits: cents ? 2 : 0,
-  }).format(value);
+  const code = isDisplayCurrency(currency) ? currency : 'EUR';
+  const format = (shown: DisplayCurrency, n: number) => {
+    const cents = Math.round(n * 100) % 100 !== 0;
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: shown,
+      minimumFractionDigits: cents ? 2 : 0,
+      maximumFractionDigits: cents ? 2 : 0,
+    }).format(n);
+  };
+  const factor = rate === null || rate === undefined ? NaN : Number(rate);
+  if (code === 'EUR' || !Number.isFinite(factor) || factor === 1)
+    return format(code, value);
+  return (
+    format(code, convertFromEur(value, { currency: code, rate: factor })) +
+    ' (' +
+    format('EUR', value) +
+    ')'
+  );
 }
 
 /** API amounts are 2-decimal strings ("260.00"). */
@@ -33,7 +50,7 @@ const toDate = (value: string | Date) =>
   value instanceof Date ? value : new Date(value);
 
 /** "Sun 16 Nov" for a calendar date (YYYY-MM-DD) — no timezone shift. */
-export function dayLabel(isoDate: string, locale: Locale) {
+export function dayLabel(isoDate: string, locale: string) {
   const [y, m, d] = isoDate.slice(0, 10).split('-').map(Number);
   return new Intl.DateTimeFormat(locale, {
     weekday: 'short',
@@ -50,7 +67,7 @@ export function addDays(isoDate: string, days: number) {
     .slice(0, 10);
 }
 
-export function dateTime(value: string | Date, locale: Locale) {
+export function dateTime(value: string | Date, locale: string) {
   return new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -58,7 +75,7 @@ export function dateTime(value: string | Date, locale: Locale) {
   }).format(toDate(value));
 }
 
-export function dateOnly(value: string | Date, locale: Locale) {
+export function dateOnly(value: string | Date, locale: string) {
   return new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',
@@ -67,7 +84,7 @@ export function dateOnly(value: string | Date, locale: Locale) {
   }).format(toDate(value));
 }
 
-export function timeOnly(value: string | Date, locale: Locale) {
+export function timeOnly(value: string | Date, locale: string) {
   return new Intl.DateTimeFormat(locale, {
     timeStyle: 'short',
     timeZone: TZ,
@@ -75,7 +92,7 @@ export function timeOnly(value: string | Date, locale: Locale) {
 }
 
 /** "2 hours ago", "yesterday", "in 3 days". */
-export function relative(value: string | Date, locale: Locale) {
+export function relative(value: string | Date, locale: string) {
   const diff = (toDate(value).getTime() - Date.now()) / 1000,
     abs = Math.abs(diff),
     format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });

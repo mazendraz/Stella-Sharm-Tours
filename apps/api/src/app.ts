@@ -1,4 +1,5 @@
 import { publicStorySchema } from '@stella/shared/story';
+import { visitorLimits } from '@stella/shared/rate-limits';
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { cors } from 'hono/cors';
 import { bodyLimit } from 'hono/body-limit';
@@ -29,6 +30,8 @@ import {
 } from '@stella/shared/booking';
 import type { Config } from './config';
 import type { ApiEnv } from './types';
+import { cairoDate } from '@stella/shared/booking';
+import { notifyCatalogChange, type CatalogCache } from './catalog-cache';
 import { loadCatalog, loadLiveLocales } from './catalog';
 import {
   createRequest,
@@ -85,7 +88,13 @@ export function createApp(
   db: Database,
   cfg: Config,
   onUnexpected: (error: unknown, route: string) => void = () => {},
+  options: {
+    catalogCache?: CatalogCache;
+    /** Re-links published media files (public-media-links.ts). */
+    syncPublicMedia?: () => Promise<unknown>;
+  } = {},
 ) {
+  const { catalogCache, syncPublicMedia } = options;
   const app = new OpenAPIHono<ApiEnv>(),
     auth = authService(db, cfg);
   app.use('*', async (c, next) =>
@@ -175,11 +184,25 @@ export function createApp(
   // Any admin write can change what media is public (rights, archive, undo).
   // Admin writes are rare, so drop every cached media decision after one.
   app.use('/v1/admin/*', async (c, next) => {
+    const write = !['GET', 'HEAD', 'OPTIONS'].includes(c.req.method);
     try {
       await next();
     } finally {
-      if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method))
-        mediaAccess.clear();
+      if (write) mediaAccess.clear();
+    }
+    // Prices, trips, texts or media may have changed: drop the cached catalog
+    // here and in every other API process. Refused requests change nothing.
+    if (write && c.res.status < 400) {
+      // Withdrawn or archived media stop being served before this answer.
+      await syncPublicMedia?.().catch((error: unknown) =>
+        onUnexpected(error, 'public-media-sync'),
+      );
+      if (catalogCache) {
+        catalogCache.clear();
+        await notifyCatalogChange(db).catch((error: unknown) =>
+          onUnexpected(error, 'catalog-notify'),
+        );
+      }
     }
   });
   // The web server reads with one of two HMAC identities, each with its own
@@ -307,17 +330,20 @@ export function createApp(
       return c.json({ status: 'unavailable' }, 503);
     }
   });
+  // Public reads share one built catalog per locale and Cairo day.
+  const cachedCatalog = (locale: string) =>
+    catalogCache
+      ? catalogCache.get(locale + '|' + cairoDate(), () =>
+          loadCatalog(db, locale, cfg.MEDIA_PUBLIC_URL),
+        )
+      : loadCatalog(db, locale, cfg.MEDIA_PUBLIC_URL);
   const catalog = async (c: import('hono').Context<ApiEnv>) => {
     const params = new URL(c.req.url).searchParams;
     if ([...params.keys()].some((k) => params.getAll(k).length > 1))
       fail(422, 'INVALID_QUERY');
     const parsed = query.safeParse(c.req.query());
     if (!parsed.success) fail(422, 'INVALID_QUERY');
-    const result = await loadCatalog(
-      db,
-      parsed.data.locale,
-      cfg.MEDIA_PUBLIC_URL,
-    );
+    const result = await cachedCatalog(parsed.data.locale);
     if (!result.site.locales.some((l) => l.code === parsed.data.locale))
       fail(404, 'LOCALE_NOT_FOUND');
     return result;
@@ -337,9 +363,13 @@ export function createApp(
     if (!parsed.success) fail(422, 'INVALID_QUERY');
     const { locale, slugs } = parsed.data;
     const requestedTrips = [...new Set(slugs.split(','))];
-    const result = await loadCatalog(db, locale, cfg.MEDIA_PUBLIC_URL, {
-      requestedTrips,
-    });
+    // The full cached catalog holds every published trip, so a lookup in it
+    // gives the same answer as loading only the requested ones.
+    const result = catalogCache?.active
+      ? await cachedCatalog(locale)
+      : await loadCatalog(db, locale, cfg.MEDIA_PUBLIC_URL, {
+          requestedTrips,
+        });
     if (!result.site.locales.some(({ code }) => code === locale))
       fail(404, 'LOCALE_NOT_FOUND');
     const trips = new Map(result.trips.map((trip) => [trip.slug, trip]));
@@ -483,7 +513,14 @@ export function createApp(
   });
   app.post('/v1/requests/quote', async (c) => {
     const ipHash = hashPrivate(clientIp(c, cfg), cfg.IP_HASH_SALT);
-    if (!(await consume(db, 'quote-ip:' + ipHash, 40, 60)))
+    if (
+      !(await consume(
+        db,
+        'quote-ip:' + ipHash,
+        visitorLimits.quotePerMinute,
+        60,
+      ))
+    )
       fail(429, 'RATE_LIMITED');
     const body: unknown = await c.req
       .json()
@@ -520,7 +557,7 @@ export function createApp(
       await next();
     };
     if (contract.anonymous) return validate();
-    return auth.guard(contract.permission)(c, validate);
+    return auth.guard(contract.permission, contract.pending)(c, validate);
   });
   auth.register(app);
   registerAdmin(app, db, cfg, auth);
@@ -638,6 +675,11 @@ export function createApp(
   app.onError((error, c) => {
     if (error instanceof HTTPException) {
       const status = error.status;
+      // Every 429 tells the client when to retry (audit 2026-12). In-memory
+      // limiters set the exact value; PostgreSQL-backed ones get the shortest
+      // window they use, so an early retry is simply refused again.
+      if (status === 429 && !c.res.headers.get('Retry-After'))
+        c.header('Retry-After', '60');
       return c.json(
         {
           error: {

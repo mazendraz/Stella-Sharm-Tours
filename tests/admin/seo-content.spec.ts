@@ -2,10 +2,16 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { mkdir, readFile } from 'node:fs/promises';
-import { passwordHash } from '../../apps/api/src/auth';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { passwordHash, seal } from '../../apps/api/src/auth';
 import { localDatabase } from '../real-api/setup';
 import { locales } from '../../packages/shared/src/index';
 import en from '../../apps/admin/messages/en.json' with { type: 'json' };
+
+const otp = createRequire(resolve('apps/api/package.json'))(
+  'otplib',
+) as typeof import('../../apps/api/node_modules/otplib');
 
 /**
  * Admin browser checks for the phase-3 screens: Travel guides (CMS),
@@ -25,15 +31,28 @@ const evidence = process.env.STELLA_QA_EVIDENCE;
 type Role = 'owner' | 'manager' | 'editor' | 'sales' | 'developer';
 type Pool = Awaited<ReturnType<typeof localDatabase>>['pool'];
 
+// Set from localDatabase() in each test; seals staff TOTP secrets.
+let totpKey = '';
+// Owner, manager and developer must use two-step verification (2026-12-10).
+const mfaRoles: Role[] = ['owner', 'manager', 'developer'];
 async function staff(pool: Pool, role: Role) {
   const id = randomUUID(),
     email = id + '@example.test',
-    password = 'QA-' + randomBytes(24).toString('base64url');
+    password = 'QA-' + randomBytes(24).toString('base64url'),
+    secret = mfaRoles.includes(role) ? otp.generateSecret() : null;
   await pool.query(
-    'insert into admin_users(id,email,name,role,password_hash) values($1,$2,$3,$4,$5)',
-    [id, email, 'SEO content QA ' + role, role, await passwordHash(password)],
+    'insert into admin_users(id,email,name,role,password_hash,totp_enabled,totp_secret_enc) values($1,$2,$3,$4,$5,$6,$7)',
+    [
+      id,
+      email,
+      'SEO content QA ' + role,
+      role,
+      await passwordHash(password),
+      !!secret,
+      secret ? seal(secret, totpKey, id) : null,
+    ],
   );
-  return { id, email, password, role };
+  return { id, email, password, role, secret };
 }
 type Staff = Awaited<ReturnType<typeof staff>>;
 
@@ -59,12 +78,25 @@ async function removeStaff(pool: Pool, users: Staff[], slugs: string[]) {
     await pool.query(sql, [ids]);
 }
 
+const usedStep = new Map<string, number>();
 async function login(page: Page, user: Staff) {
   await page.context().clearCookies();
   await page.goto('/');
   await page.getByLabel(en.email, { exact: true }).fill(user.email);
   await page.getByLabel(en.password, { exact: true }).fill(user.password);
   await page.getByRole('button', { name: en.login, exact: true }).click();
+  if (user.secret) {
+    // A code is accepted once (replay protection): a second login by the same
+    // person in the same 30 s window waits for the next code.
+    const step = () => Math.floor(Date.now() / 30_000);
+    while (usedStep.get(user.secret) === step())
+      await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 250);
+    usedStep.set(user.secret, step());
+    await page
+      .getByLabel(en.code)
+      .fill(otp.generateSync({ secret: user.secret }));
+    await page.getByRole('button', { name: en.verify, exact: true }).click();
+  }
   await expect(page.locator('.overview-page h1')).toBeVisible();
 }
 
@@ -128,9 +160,10 @@ test.describe('SEO content admin', () => {
     page,
   }, info) => {
     test.setTimeout(180000);
-    const { pool } = await localDatabase(
+    const { pool, env } = await localDatabase(
       verify ? 'verification' : 'development',
     );
+    totpKey = env.TOTP_ENC_KEY!;
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     const users: Staff[] = [];
@@ -197,9 +230,10 @@ test.describe('SEO content admin', () => {
       'Mutates shared catalogue state; the workflow runs once (390 px).',
     );
     test.setTimeout(420000);
-    const { pool } = await localDatabase(
+    const { pool, env } = await localDatabase(
       verify ? 'verification' : 'development',
     );
+    totpKey = env.TOTP_ENC_KEY!;
     const slug = 'qa-guide-' + randomBytes(4).toString('hex'),
       users: Staff[] = [];
     const {
@@ -486,9 +520,10 @@ test.describe('SEO content admin', () => {
     page,
   }, info) => {
     test.setTimeout(240000);
-    const { pool } = await localDatabase(
+    const { pool, env } = await localDatabase(
       verify ? 'verification' : 'development',
     );
+    totpKey = env.TOTP_ENC_KEY!;
     const users: Staff[] = [];
     try {
       const owner = await staff(pool, 'developer'),
@@ -600,9 +635,10 @@ test.describe('SEO content admin', () => {
       'Writes measurement rows; the workflow runs once (390 px).',
     );
     test.setTimeout(240000);
-    const { pool } = await localDatabase(
+    const { pool, env } = await localDatabase(
       verify ? 'verification' : 'development',
     );
+    totpKey = env.TOTP_ENC_KEY!;
     const users: Staff[] = [];
     try {
       const owner = await staff(pool, 'developer'),
@@ -732,9 +768,10 @@ test.describe('SEO content admin', () => {
       'Changes a published trip; the workflow runs once (390 px).',
     );
     test.setTimeout(300000);
-    const { pool } = await localDatabase(
+    const { pool, env } = await localDatabase(
       verify ? 'verification' : 'development',
     );
+    totpKey = env.TOTP_ENC_KEY!;
     const users: Staff[] = [];
     const {
       rows: [trip],

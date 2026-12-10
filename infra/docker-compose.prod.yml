@@ -41,7 +41,7 @@ services:
     mem_limit: 768m
     cap_drop: [ALL]
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:?Set distinct production/staging DB}
+      POSTGRES_DB: ${POSTGRES_DB:?Set the production DB name}
       POSTGRES_USER: stella_migrate
     env_file:
       - path: ${ENV_DIR}/postgres.env
@@ -82,7 +82,7 @@ services:
       BREACHED_PASSWORDS_FILE: /run/security/common-passwords-100k.txt
       WORKER_HEARTBEAT_FILE: /tmp/worker-heartbeat
       MALLOC_ARENA_MAX: 2
-    command: [node, --import, tsx, apps/api/src/worker-main.ts]
+    command: [node, --enable-source-maps, apps/api/dist/worker.mjs]
     depends_on: { api: { condition: service_healthy } }
     healthcheck:
       test: [CMD, node, /app/infra/healthcheck.mjs, worker]
@@ -175,7 +175,6 @@ services:
       - ${DATA_DIR}/caddy/config:/config
     networks:
       edge: { ipv4_address: '${CADDY_IP}' }
-      gateway: { ipv4_address: 172.30.19.2 }
     healthcheck:
       test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:2019/config/']
       interval: 20s
@@ -190,6 +189,3 @@ networks:
       config:
         - subnet: '${EDGE_SUBNET:?Set a unique private subnet}'
           ip_range: '${EDGE_DYNAMIC_RANGE:?Reserve low addresses for trusted proxies}'
-  gateway:
-    name: stella_gateway
-    external: true

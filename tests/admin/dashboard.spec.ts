@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { randomUUID, randomBytes } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
 import { mkdir } from 'node:fs/promises';
-import { passwordHash } from '../../apps/api/src/auth';
+import { passwordHash, seal } from '../../apps/api/src/auth';
 import { localDatabase } from '../real-api/setup';
 import { locales } from '../../packages/shared/src/index';
 import en from '../../apps/admin/messages/en.json' with { type: 'json' };
@@ -12,17 +14,21 @@ import fr from '../../apps/admin/messages/fr.json' with { type: 'json' };
 import de from '../../apps/admin/messages/de.json' with { type: 'json' };
 import ru from '../../apps/admin/messages/ru.json' with { type: 'json' };
 import tr from '../../apps/admin/messages/tr.json' with { type: 'json' };
+import ar from '../../apps/admin/messages/ar.json' with { type: 'json' };
 import { screenPath } from '../screens';
 const messages = { en, it, es, fr, de, ru, tr };
 const greeting = new RegExp(
   [en.goodMorning, en.goodAfternoon, en.goodEvening].join('|'),
 );
+const otp = createRequire(resolve('apps/api/package.json'))(
+  'otplib',
+) as typeof import('../../apps/api/node_modules/otplib');
 test('seven-language login and authenticated navigation, accessibility and private offline shell', async ({
   page,
   context,
 }, info) => {
   test.setTimeout(300000);
-  const { pool } = await localDatabase(
+  const { pool, env } = await localDatabase(
     process.env.STELLA_INTEGRATION_VERIFY === '1'
       ? 'verification'
       : 'development',
@@ -31,7 +37,8 @@ test('seven-language login and authenticated navigation, accessibility and priva
     tripId = randomUUID(),
     tripTitle = 'Price edit browser fixture ' + tripId.slice(0, 8),
     email = id + '@example.test',
-    password = 'QA-' + randomBytes(24).toString('base64url');
+    password = 'QA-' + randomBytes(24).toString('base64url'),
+    secret = otp.generateSecret();
   const errors: string[] = [];
   let checkingOffline = false;
   page.on('pageerror', (error) => errors.push(error.message));
@@ -45,8 +52,15 @@ test('seven-language login and authenticated navigation, accessibility and priva
   });
   try {
     await pool.query(
-      'insert into admin_users(id,email,name,role,password_hash) values($1,$2,$3,$4,$5)',
-      [id, email, 'Admin browser QA', 'owner', await passwordHash(password)],
+      'insert into admin_users(id,email,name,role,password_hash,totp_enabled,totp_secret_enc) values($1,$2,$3,$4,$5,true,$6)',
+      [
+        id,
+        email,
+        'Admin browser QA',
+        'owner',
+        await passwordHash(password),
+        seal(secret, env.TOTP_ENC_KEY!, id),
+      ],
     );
     await page.goto('/');
     const handoffDirectory = screenPath('current', 'admin', info.project.name);
@@ -85,6 +99,8 @@ test('seven-language login and authenticated navigation, accessibility and priva
     await page.getByLabel(en.email, { exact: true }).fill(email);
     await page.getByLabel(en.password, { exact: true }).fill(password);
     await page.getByRole('button', { name: en.login, exact: true }).click();
+    await page.getByLabel(en.code).fill(otp.generateSync({ secret }));
+    await page.getByRole('button', { name: en.verify, exact: true }).click();
     await expect(page.locator('main h1')).toHaveText(greeting);
     for (const [old, target] of [
       ['/prices', '/trips'],
@@ -114,22 +130,89 @@ test('seven-language login and authenticated navigation, accessibility and priva
         ).rows[0].amount_eur,
       );
     await page.goto('/trips?q=' + encodeURIComponent(tripTitle));
-    const priceButton = page.locator('.inline-edit:visible');
+    const priceButton = page.getByRole('button', {
+      name: en.editPriceFor.replace('{name}', tripTitle),
+    });
     await expect(priceButton).toHaveCount(1);
     await priceButton.click();
-    const input = page.getByRole('spinbutton');
+    const dialog = page.getByRole('dialog', {
+      name: en.editPriceFor.replace('{name}', tripTitle),
+    });
+    const input = dialog.getByRole('spinbutton', {
+      name: 'New price for Person (EUR)',
+    });
+    const childInput = dialog.getByRole('spinbutton', {
+      name: 'New price for Child (EUR)',
+    });
+    const saveReviewedPrice = async () => {
+      await dialog
+        .getByRole('button', { name: 'Review price changes' })
+        .click();
+      expect(await savedAmount()).toBe(55);
+      await expect(
+        dialog.getByText('Difference', { exact: true }),
+      ).toBeVisible();
+      await dialog.getByRole('button', { name: en.savePrices }).click();
+    };
     await expect(input).toHaveValue('55');
     await input.fill('-1');
     await input.press('Enter');
     await expect(page.getByText(en.pricesInvalidAmount)).toBeVisible();
     await input.press('Escape');
+    // Closing with an unsaved edit asks first; discarding keeps the old price.
+    await page
+      .getByRole('alertdialog', { name: en.discardTitle })
+      .getByRole('button', { name: en.discard, exact: true })
+      .click();
     await expect(input).toHaveCount(0);
     expect(await savedAmount()).toBe(55);
     await priceButton.click();
     await input.fill('56');
-    await input.press('Enter');
+    await saveReviewedPrice();
     await expect(page.getByText(en.priceUpdated).first()).toBeVisible();
     await expect.poll(savedAmount).toBe(56);
+
+    const childPrice = page
+      .locator('.catalog-row-price:visible')
+      .filter({ hasText: en.childPrice });
+    const saveChild = async (value: string) => {
+      await priceButton.click();
+      await childInput.fill(value);
+      await dialog
+        .getByRole('button', { name: 'Review price changes' })
+        .click();
+      await dialog.getByRole('button', { name: en.savePrices }).click();
+    };
+    await expect(childPrice).toContainText(en.sameAsAdult);
+    await saveChild('0');
+    await expect(childPrice).toContainText('€0');
+    await saveChild('');
+    await expect(childPrice).toContainText(en.sameAsAdult);
+    expect(await savedAmount()).toBe(56);
+
+    await page.getByRole('button', { name: en.bulkTogether }).click();
+    const bulk = page.getByRole('dialog', { name: en.bulk, exact: true });
+    await bulk.getByRole('searchbox').fill(tripTitle);
+    await bulk.getByRole('checkbox', { name: tripTitle, exact: true }).check();
+    await bulk
+      .getByRole('checkbox', { name: en.unitName_person, exact: true })
+      .check();
+    await bulk.getByRole('spinbutton').fill('5');
+    await bulk.getByRole('button', { name: en.previewChanges }).click();
+    await expect(bulk.getByText('€59', { exact: true })).toBeVisible();
+    expect(await savedAmount()).toBe(56);
+    await bulk
+      .getByRole('button', {
+        name: en['updateNPrices.one'].replace('{n}', '1'),
+      })
+      .click();
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', {
+        name: en['updateNPrices.one'].replace('{n}', '1'),
+      })
+      .click();
+    await expect.poll(savedAmount).toBe(59);
 
     await page.goto('/requests');
     const chips = page.getByRole('group', {
@@ -138,22 +221,45 @@ test('seven-language login and authenticated navigation, accessibility and priva
     });
     await expect(chips.getByRole('button')).toHaveCount(7);
     expect(
-      await chips
-        .getByRole('button')
-        .evaluateAll((buttons) =>
-          buttons.every(
-            (button) =>
-              button.getBoundingClientRect().height >= 44 &&
-              button.getBoundingClientRect().top ===
-                buttons[0]?.getBoundingClientRect().top,
-          ),
-        ),
+      await chips.getByRole('button').evaluateAll((buttons) => {
+        const group = buttons[0]?.parentElement?.getBoundingClientRect();
+        return (
+          !!group &&
+          buttons.every((button) => {
+            const { height, left, right } = button.getBoundingClientRect();
+            return height >= 44 && left >= group.left && right <= group.right;
+          })
+        );
+      }),
     ).toBe(true);
     await chips.getByRole('button', { name: en.req_completed }).click();
     await expect(page).toHaveURL(/status=completed/);
 
+    await page.goto('/');
+    await page.getByRole('button', { name: en.guideHelp }).click();
+    const help = page.getByRole('dialog', { name: en.guideHelp });
+    await help.getByRole('searchbox').fill(en.guideViewNewRequests);
+    await help.getByRole('button', { name: en.guideViewNewRequests }).click();
+    await expect(page).toHaveURL(/\/requests\?status=all/);
+    await expect(page.locator('[data-guide="request-filter-new"]')).toHaveClass(
+      /guide-target/,
+    );
+    await page.locator('[data-guide="request-filter-new"]').click();
+    await expect(page).toHaveURL(/status=new/);
+    const walkthrough = page.getByRole('region', {
+      name: en.guideViewNewRequests,
+    });
+    await walkthrough
+      .getByRole('button', { name: en.next, exact: true })
+      .click();
+    await expect(walkthrough.getByText(en.guideDone)).toBeVisible();
+    await walkthrough.getByRole('button', { name: en.guideFinish }).click();
+    await expect(page.locator('.guide-spotlight')).toHaveCount(0);
+    await expect(walkthrough).toHaveCount(0);
+
     const native = {
       en: 'English',
+      ar: 'العربية',
       it: 'Italiano',
       es: 'Español',
       fr: 'Français',
@@ -170,6 +276,10 @@ test('seven-language login and authenticated navigation, accessibility and priva
         .getByRole('menuitemradio', { name: native[locale], exact: true })
         .click();
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.locator('html')).toHaveAttribute(
+        'dir',
+        locale === 'ar' ? 'rtl' : 'ltr',
+      );
     };
     for (const locale of locales) {
       await switchTo(locale);
@@ -209,20 +319,33 @@ test('seven-language login and authenticated navigation, accessibility and priva
         ),
       ).toBe(true);
     }
+    await switchTo('ar');
+    await page.goto('/requests');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('main h1').first()).toHaveText(ar.requests);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.goto('/trips/' + tripId + '#section-basics');
+    await expect(page.locator('[lang="en"][dir="ltr"]').first()).toBeVisible();
+    // Phone editors hide the app bar (and its account menu); switch from Home.
+    await page.goto('/');
     await switchTo('en');
     for (const [path, heading] of [
       ['', 'overview'],
       ['requests', 'requests'],
       ['trips', 'navTripsPrices'],
       ['packages', 'packages'],
-      ['collections', 'collections'],
+      ['collections', 'navTripCategories'],
       ['trips?tab=prices', 'prices'],
       ['homepage', 'homepage'],
       ['hero', 'websiteSlides'],
       ['media', 'media'],
       ['pages', 'websitePages'],
       ['pages/faq', 'faq'],
-      ['translations', 'noAccessTitle'],
+      ['translations', 'translations'],
       ['settings/languages', 'noAccessTitle'],
       ['settings', 'settings'],
       ['team', 'team'],

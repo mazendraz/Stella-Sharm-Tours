@@ -1,6 +1,7 @@
 # ADR 0001 — Self-hosted runtime and release boundaries
 
-Status: accepted for local implementation, 2026-11-12.
+Status: accepted for local implementation, 2026-11-12. Staging promotion and
+acceptance superseded by [ADR 0002](0002-direct-production-release.md) (2026-12-02).
 
 Use Hono + PostgreSQL 16 + pg-boss in the existing pnpm workspace. No hosted BaaS,
 Redis or payment provider is needed. Migration, API and worker DB roles are

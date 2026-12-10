@@ -18,7 +18,12 @@ export const priceUnits = [
 ] as const;
 
 export const primaryPrice = (prices: unknown) =>
-  rows(prices).find((price) => price.isPrimary) ?? null;
+  rows(prices).find((price) => price.isPrimary && price.unit !== 'child') ??
+  rows(prices).find((price) => price.unit !== 'child') ??
+  null;
+
+export const isDefaultChildPrice = (price: Record<string, unknown>) =>
+  price.unit === 'child' && !price.validFrom && !price.validTo;
 
 /** "€55 / person" or "On request". Prices always come from the database. */
 export function usePriceText() {

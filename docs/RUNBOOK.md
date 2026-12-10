@@ -1,41 +1,61 @@
 # Operations runbook
 
-Runtime preparation: [VPS setup](../infra/server-setup.md). This repository has
-not been deployed remotely. Use separate `production` and `staging` environments.
-The staff dashboard is implemented; local verification and remaining acceptance
-gates are in [admin verification](admin-verification.md).
+Runtime preparation: [VPS setup](../infra/server-setup.md). Releases go from
+`main` straight to `production` ([ADR 0002](adr/0002-direct-production-release.md)).
+There is no staging on the VPS (retired 2026-12); test on a local copy. The staff
+dashboard is implemented; local verification and remaining acceptance gates
+are in [admin verification](admin-verification.md).
 
-## Deploy, diagnose, rollback
+## Release
 
-Run as `deploy` from `/srv/stella/repo`:
+1. Branch from `main`, open a pull request into `main`.
+2. The required **Checks / verify** passes (lint, security, typecheck + build,
+   unit, integration, browser ×3 viewports, full-stack E2E — in parallel).
+3. Merge. **Release to production** runs on that exact commit: builds and pushes
+   the SHA images once, reruns the suite against those images, deploys them,
+   then runs `infra/smoke-test.sh` against the public site.
+
+Expected time from merge to live: about 25 minutes. A documentation-only merge
+(Markdown in `docs/`, `audit/`, `reports/`, `research_notes/` or the root) runs
+lint and security only and deploys nothing. A `vX.Y.Z` tag is optional: it must
+name a released `main` commit and only lists its image digests — it never
+rebuilds or deploys.
+
+The deploy script snapshots each release's proxy configuration, backs up first,
+runs migrations once before the new API, waits for all readiness/heartbeat
+probes and the website/API consistency check, and restores the previous
+images/proxy snapshot on failure. It never automatically reverses database
+migrations; migrations must remain compatible with the previous release. A
+first-deploy failure stops applications and keeps the DB. Previous/current
+release records update only after successful health.
+
+Production refuses a SHA that is not on `origin/main` (the entry point fetches
+first) and images whose `org.opencontainers.image.revision` label is not that
+SHA. Rollback is exempt from both.
+
+## Diagnose and roll back
+
+- **Automatic.** A failed health gate restores the previous images inside
+  `deploy.sh`; a failed external smoke test rolls back from the workflow.
+- **One click.** GitHub → Actions → **Release to production** → Run workflow →
+  `rollback` returns to the previous release (running again rolls forward).
+  `redeploy` + a SHA returns to any earlier commit that was released
+  successfully from `main` (not to images built before 2026-12-02 — use
+  `rollback` for those).
+- **On the server**, as `deploy` from `/srv/stella/repo`:
 
 ```bash
-bash infra/deploy-release.sh staging 0123456789abcdef0123456789abcdef01234567
-bash infra/monitoring/check.sh staging
-bash infra/deploy.sh staging --rollback
+bash infra/monitoring/check.sh production
+bash infra/deploy-release.sh production --rollback
+bash infra/deploy-release.sh production 0123456789abcdef0123456789abcdef01234567
+bash infra/smoke-test.sh stellasharmtours.com
 ```
 
-Use an actual tested commit SHA, never the sample. Production uses the same SHA
-images already accepted in staging; a `vX.Y.Z` tag must point at that exact
-commit present in both main and develop. No production rebuild. The deploy
-script snapshots each release's proxy configuration, backs up first, runs migrations once before the new API, waits for all
-readiness/heartbeat probes and restores previous images/proxy snapshot on failure. It never
-automatically reverses database migrations; migrations must remain compatible
-with the previous release. A first-deploy failure stops applications and keeps
-the DB. Previous/current release records update only after successful health.
-
-**Staging acceptance is enforced.** After checking a release in staging, record
-the acceptance; production refuses any SHA without it (rollback to the previous
-production release is exempt):
-
-```bash
-bash infra/accept-staging.sh 0123456789abcdef0123456789abcdef01234567
-```
-
-The script requires staging to run exactly that SHA and pass
-`check.sh staging`, then writes `staging/releases/accepted/<SHA>` with the time
-and the operator's user name. For a second safeguard, also add required
-reviewers to the `production` environment in the GitHub repository settings.
+Use an actual released SHA, never the sample. If a rollback itself fails health,
+`deploy.sh` prints "manual incident response required": keep the database,
+check `docker compose ps` / logs for the failing service, and restore from the
+pre-deploy dump in `production/backups/` only if data is damaged (see backups
+below — restore and verify in a local copy first).
 
 **Website cache.** The web container keeps its Next data cache in memory
 (`tmpfs`), so a restart or deploy starts it empty and withdrawn trips/pages can
@@ -103,7 +123,7 @@ To inspect an environment safely without printing secrets:
 
 ```bash
 source infra/lib.sh
-load_environment staging
+load_environment production
 compose ps
 compose logs --tail 100 api worker
 ```
@@ -122,32 +142,20 @@ bash infra/backup/backup.sh production
 # Load owner-only backup.env in a private shell, then:
 restic snapshots --tag stella-production
 bash infra/backup/restore-snapshot.sh SNAPSHOT_ID /srv/stella/recovery-YYYYMMDD
-bash infra/backup/restore-to-staging.sh /absolute/restored/path/database.dump
 ```
 
 `restore-snapshot.sh` requires an explicit snapshot ID and a **new** directory,
-runs `restic check` and verifies restored files. `restore-to-staging.sh` refuses
-production project/path/DB settings, holds a deploy lock and stops the gateway
-and apps. It restores **only stella_staging**, deletes requests, sessions,
-staff identities, auth tokens, outbox, audit/revisions/drafts, reviews and the
-job schema, then reapplies reviewed migrations/role grants. Staging stays
-**stopped even on success**, until the operator imports approved public media
-and provisions a separate staging owner. On failure it stays offline.
+runs `restic check` and verifies restored files.
 
-Never copy production originals/auth keys/env files into staging. Selectively
-copy only processed public variants referenced by published content, after
-checking rights. Restic backups contain private originals/DB dumps; recovery
-storage is owner-only and encrypted at rest/off-site. Test an actual image and
-video after restore, plus all seven core locales, totals, auth and a synthetic
-booking to isolated Mailpit. Record snapshot ID, age, restore duration and result.
-The local dump drill is not evidence of an off-site/provider restore.
-
-Optional `stella-staging-refresh.timer` runs at 02:45 Cairo, after the backup.
-Its script requires a fresh production dump, restores/scrubs only staging and
-copies only public processed media (no originals/keys), without deleting existing
-staging files. It **leaves staging stopped**. Keep this timer disabled until the
-operator has arranged separate staging account/media reprovisioning and accepts
-that nightly testing data is replaced. It is never enabled by the setup script.
+**Local copy for testing and restore drills** (never on the production server):
+restore the dump into a throwaway PostgreSQL container on another machine, apply
+`infra/backup/scrub-local-copy.sql` (deletes requests, sessions, staff
+identities, auth tokens, outbox, audit/revisions/drafts, reviews and the job
+schema), create a local test owner and copy processed public media. Mail goes to
+a local Mailpit. Never copy env files, keys or originals' private material. Test
+an actual image and video after restore, plus all seven core locales, totals,
+auth and a synthetic booking. Record snapshot ID, age, restore duration and
+result. The local dump drill is not evidence of an off-site/provider restore.
 
 Local dumps are kept for 7 days; encrypted snapshots retain 7 daily, 4 weekly and
 12 monthly. A backup without off-site credentials logs a warning; production
@@ -219,8 +227,8 @@ staff roles/keys, disk, dead content, secret rotation and restore evidence.
 File-04 security upgrade: run the additive DB migration before starting new
 API/workers. Session IDs now use HMAC-SHA-256 keyed by `SESSION_SECRET`; existing
 staff cookies need a fresh login. Rotating that secret invalidates all active
-cookies immediately. Rotating `TOTP_ENC_KEY` only voids setup/reset links that are
-still queued for email; reissue them afterwards. Device recognition is notification-only (90 days),
+cookies immediately. Never rotate `TOTP_ENC_KEY` without a planned encrypted-secret
+migration/recovery procedure. Device recognition is notification-only (90 days),
 not a trusted login factor. New-device email uses `OWNER_REPORT_LOCALE` and the
 actual account email; test delivery before launch. Dashboard routes arrive in 05.
 
@@ -252,9 +260,40 @@ The original owner link is written privately during seed. Never reseed to reset 
 password. On generated localhost development only, `pnpm admin:setup-link`
 refreshes an unfinished owner's one-use setup token; an established password is
 preserved. Use dashboard reset/invite flows and the configured mail transport for
-other accounts. Staff sign in with email + password only (no two-step
-verification, owner decision 2026-11-25). Role changes and disabling an account
-revoke its existing sessions.
+other accounts. Owners/managers always need MFA; the owner can require it for
+other roles. Role/MFA policy changes revoke existing sessions. Recovery codes
+are displayed once and must be stored privately by their owner.
+
+### Admin gate and two-step verification (audit 2026-12 SEC-01)
+
+- **Gate.** The admin host asks for a browser password (Caddy `basic_auth`)
+  before the staff sign-in, and the staff API (`/v1/admin/*`) is served only
+  through the admin host; the public API host answers 404 for it. The first
+  deploy of a release with the gate creates the password on the server and
+  writes it to `env/admin-gate.txt` (owner-only, never in Git); Caddy keeps only
+  the bcrypt hash in its private `/config` volume. Deploys and rollbacks set
+  `PUBLIC_API_URL` in `env/admin.env` to match the release. Read it with
+  `sudo cat /srv/stella/production/env/admin-gate.txt`; replace it with
+  `bash infra/admin-gate.sh production --rotate` (reloads Caddy, no restart).
+  Share it with staff in person or through a password manager.
+- **Enrolment.** Owner, manager and developer accounts must enrol an
+  authenticator app (TOTP) at their next sign-in; the admin shows a QR code and
+  the key. Save the 10 recovery codes it shows once (print them or keep them in
+  a password manager, not on the same phone).
+- **Lost phone.** Sign in with the password and one recovery code, then enrol
+  the new phone under My account. Each code works once.
+- **Lost phone and recovery codes.** On the server, with the migration
+  credential:
+  `docker compose ... run --rm --no-deps migrate node --import tsx scripts/admin-reset-2fa.ts <email>`.
+  It removes the authenticator and recovery codes, ends that account's
+  sessions and writes `mfa.reset_by_operator` to the audit log. The password is
+  unchanged; the next sign-in enrols a new authenticator. Verify the person's
+  identity out of band first.
+- **Guessing.** Wrong passwords are limited per address and per account and
+  address; after 5 failures from unknown devices an account slows down
+  progressively (30 s doubling to 15 min) regardless of address, while that
+  user's recognized devices are never slowed. Two-step codes: 5 per 15 min per
+  user.
 
 Optional push: generate a VAPID pair with the installed `web-push` library in a
 trusted terminal, store the private output outside Git, and set
@@ -283,6 +322,5 @@ downloaded CSV/JSON files remain the operator's private responsibility.
 Compromised account: disable it, revoke all sessions, review audit/revisions,
 rotate affected secrets and SSH keys, recover approved content. Site down:
 check dependency probes, disk, worker/queue, then previous images. Data loss:
-restore and verify **staging first**; production recovery is a separate deliberate
-operator action with a fresh safety backup and a maintenance window. Never use
-the staging restore command to target production.
+restore and verify on a **local copy first**; production recovery is a separate
+deliberate operator action with a fresh safety backup and a maintenance window.

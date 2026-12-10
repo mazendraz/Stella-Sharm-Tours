@@ -23,7 +23,10 @@ type GuardValue = {
   register: (id: string, source: Source) => () => void;
   dirty: () => string[];
   confirmLeave: () => Promise<boolean>;
-  navigate: (href: string, options?: { replace?: boolean }) => Promise<void>;
+  navigate: (
+    href: string,
+    options?: { replace?: boolean; savedSource?: string },
+  ) => Promise<boolean>;
   /** Re-evaluate dirty state (call after edits so the back-button trap updates). */
   ping: () => void;
 };
@@ -40,6 +43,7 @@ export function GuardProvider({ children }: { children: ReactNode }) {
     confirm = useConfirm(),
     { t } = useAdmin(),
     trapped = useRef(false),
+    releasing = useRef<Promise<void> | null>(null),
     asking = useRef(false),
     [tick, setTick] = useState(0);
   const dirty = useCallback(
@@ -56,14 +60,38 @@ export function GuardProvider({ children }: { children: ReactNode }) {
       tone: 'danger',
     });
   }, [confirm, dirty, t]);
+  const releaseTrap = useCallback(() => {
+    if (releasing.current) return releasing.current;
+    if (!trapped.current) return Promise.resolve();
+    trapped.current = false;
+    releasing.current = new Promise<void>((resolve) => {
+      window.addEventListener(
+        'popstate',
+        () => {
+          releasing.current = null;
+          setTick((value) => value + 1);
+          resolve();
+        },
+        { once: true },
+      );
+      history.back();
+    });
+    return releasing.current;
+  }, []);
   const navigate = useCallback(
-    async (href: string, options?: { replace?: boolean }) => {
-      if (!(await confirmLeave())) return;
+    async (
+      href: string,
+      options?: { replace?: boolean; savedSource?: string },
+    ) => {
+      if (options?.savedSource) sources.current.delete(options.savedSource);
+      if (!(await confirmLeave())) return false;
       sources.current.clear();
+      await releaseTrap();
       if (options?.replace) router.replace(href);
       else router.push(href);
+      return true;
     },
-    [confirmLeave, router],
+    [confirmLeave, releaseTrap, router],
   );
   const register = useCallback((id: string, source: Source) => {
     sources.current.set(id, source);
@@ -85,14 +113,17 @@ export function GuardProvider({ children }: { children: ReactNode }) {
   // Browser back: keep one duplicate history entry while something is dirty.
   useEffect(() => {
     const isDirty = dirty().length > 0;
-    if (isDirty && !trapped.current) {
-      history.pushState(history.state, '', location.href);
+    if (isDirty && !trapped.current && !releasing.current) {
+      history.pushState(
+        { ...history.state, stellaDirtyEntry: true },
+        '',
+        location.href,
+      );
       trapped.current = true;
     } else if (!isDirty && trapped.current && !asking.current) {
-      trapped.current = false;
-      history.back();
+      void releaseTrap();
     }
-  }, [tick, dirty]);
+  }, [tick, dirty, releaseTrap]);
   useEffect(() => {
     const onPop = async () => {
       if (!trapped.current || asking.current) return;
@@ -105,7 +136,11 @@ export function GuardProvider({ children }: { children: ReactNode }) {
         sources.current.clear();
         history.back();
       } else {
-        history.pushState(history.state, '', location.href);
+        history.pushState(
+          { ...history.state, stellaDirtyEntry: true },
+          '',
+          location.href,
+        );
         trapped.current = true;
       }
     };

@@ -1,0 +1,1072 @@
+{
+  "trips": [
+    {
+      "slug": "cairo-bus-old-museum",
+      "title": "Cairo by Bus — One Day (Old Egyptian Museum)",
+      "desc": [
+        "A long, rewarding day that puts the Giza Pyramids, the Great Sphinx and the treasures of the Old Egyptian Museum in Tahrir Square within reach of a Sharm holiday. The bus leaves Sharm shortly after midnight, so you sleep on the road and arrive in Cairo in the morning, ready for a full day with a licensed guide.",
+        "The Old Egyptian Museum is the classic museum of Egyptian antiquities, with rooms full of statues, sarcophagi and everyday objects from the pharaohs' time. After the museum you see the Pyramids and the Sphinx up close, stop for an Egyptian lunch and head back to Sharm in the evening. Best for travellers who want Cairo's highlights at the lowest cost and don't mind a night on the bus."
+      ],
+      "notinc": [
+        "Drinks",
+        "Optional felucca sailing on the Nile",
+        "[[Entry inside the Great Pyramid (separate ticket, sold at the site)]]",
+        "Tips for the guide and driver",
+        "Personal expenses and shopping"
+      ],
+      "bring": [
+        "[[Passport with a full Egyptian visa — the free 'Sinai only' stamp does not allow travel to Cairo; police checkpoints on the road check passports]]",
+        "Comfortable walking shoes",
+        "Hat, sunglasses and sun cream",
+        "A light jacket or blanket for the night bus (air conditioning)",
+        "Cash for drinks, extras and tips"
+      ],
+      "know": [
+        "[[The drive is about 6–8 hours each way, depending on traffic and checkpoints.]]",
+        "Suitable for children who can manage a very long day; not ideal for toddlers.",
+        "Lots of walking at the Pyramids plateau on sand and uneven ground."
+      ]
+    },
+    {
+      "slug": "cairo-bus-gem",
+      "title": "Cairo by Bus — One Day (Grand Egyptian Museum)",
+      "desc": [
+        "The same overnight bus day as our Old Museum trip, but with the new Grand Egyptian Museum near the Pyramids — the largest museum in the world devoted to one civilisation, and the new home of Tutankhamun's collection. You leave Sharm shortly after midnight and arrive in Cairo in the morning.",
+        "With a licensed guide you explore the Grand Egyptian Museum, then continue to the Giza Pyramids and the Great Sphinx, which are only minutes away. An Egyptian lunch is included before the drive back to Sharm. Choose this trip if seeing Tutankhamun's treasures in the new museum is high on your list."
+      ],
+      "notinc": [
+        "Drinks",
+        "Optional felucca sailing on the Nile",
+        "[[Entry inside the Great Pyramid (separate ticket)]]",
+        "Tips for the guide and driver",
+        "Personal expenses"
+      ],
+      "bring": [
+        "[[Passport with a full Egyptian visa (the 'Sinai only' stamp is not valid for Cairo)]]",
+        "Comfortable walking shoes",
+        "Hat, sunglasses and sun cream",
+        "A warm layer for the night bus",
+        "Cash for drinks, extras and tips"
+      ],
+      "know": [
+        "[[The drive is about 6–8 hours each way.]]",
+        "A long day with plenty of walking inside the museum and on the plateau."
+      ]
+    },
+    {
+      "slug": "cairo-plane-1-day",
+      "title": "Cairo by Plane — One Day",
+      "desc": [
+        "Cairo in a day without the long drive. An early flight from Sharm (departure from your hotel between 04:30 and 06:00) puts you in Cairo in about an hour, where a comfortable vehicle and a licensed guide are waiting.",
+        "The day covers the Grand Egyptian Museum with Tutankhamun's treasures, the Giza Pyramids and the Great Sphinx, with an Egyptian lunch in between, and you fly back to Sharm in the evening. Ideal if you want to see Cairo but would rather spend the travel hours sightseeing instead of on the road."
+      ],
+      "notinc": [
+        "Drinks",
+        "Optional felucca sailing on the Nile",
+        "[[Entry inside the Great Pyramid]]",
+        "Tips",
+        "Personal expenses"
+      ],
+      "bring": [
+        "[[Passport with a full Egyptian visa — needed for the domestic flight and for Cairo]]",
+        "Comfortable walking shoes",
+        "Hat, sunglasses, sun cream",
+        "Cash for drinks and tips"
+      ],
+      "know": [
+        "Flight times are confirmed with your booking; the pickup time depends on the flight.",
+        "[[Airline baggage and security rules apply; keep liquids and sharp objects out of your hand luggage.]]"
+      ]
+    },
+    {
+      "slug": "cairo-bus-2-days",
+      "title": "Cairo by Bus — 2 Days",
+      "desc": [
+        "Two days give Cairo the time it deserves. On the first day you visit the Grand Egyptian Museum, the Giza Pyramids and the Great Sphinx, with lunch, and you can add a felucca sail on the Nile at sunset.",
+        "After a night in a Cairo hotel with breakfast (downtown or with a view of the Pyramids), day two takes you to Coptic Cairo or Islamic Cairo and the old bazaar, or to the places you choose, before the drive back to Sharm. A relaxed way to see much more than a one-day trip allows."
+      ],
+      "notinc": [
+        "Dinner and drinks",
+        "Optional felucca sailing",
+        "[[Entry inside the Great Pyramid]]",
+        "Tips",
+        "Personal expenses"
+      ],
+      "bring": [
+        "[[Passport with a full Egyptian visa]]",
+        "Small overnight bag",
+        "Comfortable shoes",
+        "Modest clothing for mosques and churches (shoulders and knees covered; a scarf for women in mosques)",
+        "Cash for extras and tips"
+      ],
+      "know": [
+        "Single-room supplement: [[ask us — most operators charge extra for a single room]]."
+      ]
+    },
+    {
+      "slug": "cairo-alexandria-bus-2-days",
+      "title": "Cairo & Alexandria by Bus — 2 Days",
+      "desc": [
+        "Two great cities in one trip. Day one is Cairo: the Grand Egyptian Museum, the Giza Pyramids and the Great Sphinx, lunch, and an optional felucca on the Nile, then a night in a Cairo hotel with breakfast.",
+        "Day two heads north to Alexandria on the Mediterranean: Montazah Park, the modern Library of Alexandria (seen from outside), the Mosque of Morsi Abu el-Abbas and the Citadel of Qaitbay, built where the ancient Lighthouse once stood. After an Egyptian lunch you travel back to Sharm."
+      ],
+      "notinc": [
+        "Dinner and drinks",
+        "Entry inside the Library of Alexandria",
+        "Optional felucca",
+        "Tips",
+        "Personal expenses"
+      ],
+      "bring": [
+        "[[Passport with a full Egyptian visa]]",
+        "Small overnight bag",
+        "Comfortable shoes",
+        "Modest clothing for the mosque visit",
+        "A light jacket — Alexandria is cooler and windier than Sharm in winter"
+      ],
+      "know": [
+        "A long trip with many hours on the road; best for travellers who enjoy history and city sightseeing."
+      ]
+    },
+    {
+      "slug": "cairo-plane-2-days-private",
+      "title": "Cairo by Plane — 2 Days (Private)",
+      "desc": [
+        "Our most comfortable way to see Cairo: return flights, your own air-conditioned car and your own guide for two days, at your pace. Day one covers the Giza Pyramids, the Great Sphinx and the Grand Egyptian Museum, with lunch, and optionally shopping or a Nile cruise.",
+        "After a night in a Cairo hotel with breakfast, day two explores historic Cairo: the Citadel with the Mohamed Ali Mosque, Khan el-Khalili bazaar and Coptic (Christian) Cairo with its ancient churches. You then fly back to Sharm and are driven to your hotel. Perfect for couples, families and small groups."
+      ],
+      "notinc": [
+        "Dinner and drinks",
+        "Optional Nile cruise",
+        "[[Entry inside the Great Pyramid]]",
+        "Tips",
+        "Personal expenses"
+      ],
+      "bring": [
+        "[[Passport with a full Egyptian visa]]",
+        "Small overnight bag",
+        "Comfortable shoes",
+        "Modest clothing for mosques and churches"
+      ],
+      "know": [
+        "Being private, the plan can be adjusted to your interests — tell us what you would like to see."
+      ]
+    },
+    {
+      "slug": "luxor-plane-1-day",
+      "title": "Luxor by Plane — One Day",
+      "desc": [
+        "Luxor — ancient Thebes — holds more monuments than almost anywhere on earth, and a one-hour flight makes it possible from Sharm in a single day. Pickup is at 04:00 and you land in Luxor in the early morning.",
+        "With a professional guide you visit the vast Karnak Temple on the East Bank, then cross to the West Bank for the Temple of Hatshepsut and the Colossi of Memnon, with lunch at a local restaurant. You can add a Nile boat trip to Banana Island before flying back; you are in Sharm around 21:00."
+      ],
+      "notinc": [
+        "Drinks",
+        "Optional Nile boat trip / Banana Island",
+        "[[Valley of the Kings tombs if not listed (separate tickets, some tombs extra)]]",
+        "Tips",
+        "Shopping and personal expenses"
+      ],
+      "bring": [
+        "[[Passport with a full Egyptian visa]]",
+        "Comfortable shoes",
+        "Hat, sunglasses and plenty of sun cream — Luxor is much hotter than Sharm in summer",
+        "Cash for drinks and tips"
+      ],
+      "know": [
+        "A very long but unforgettable day; good for older children who can manage early starts."
+      ]
+    },
+    {
+      "slug": "mount-sinai-st-catherine",
+      "title": "Mount Sinai Sunrise & St Catherine",
+      "desc": [
+        "Watch the sun rise from the summit of Mount Sinai, the mountain where tradition says Moses received the Ten Commandments. We pick you up in the evening and drive to St Catherine; around midnight you start the climb in the dark with a local Bedouin guide and a torch.",
+        "After about three and three-quarter hours you reach the top in time for sunrise over a sea of granite peaks. The descent takes about two hours, followed by a visit to St Catherine's Monastery, one of the oldest working Christian monasteries in the world, before returning to Sharm around 13:30."
+      ],
+      "notinc": [
+        "Food and drinks",
+        "[[Camel ride for part of the way up (paid locally to the Bedouin camel owners)]]",
+        "[[Blanket or mattress rental at the summit]]",
+        "Tips for the Bedouin guide"
+      ],
+      "bring": [
+        "Comfortable sports shoes with a good grip",
+        "Warm clothes in layers — [[the summit is cold at night all year and can be near freezing in winter (December–February)]]",
+        "Hat and gloves in winter",
+        "Sunglasses",
+        "Water and snacks",
+        "[[Passport (checkpoints on the road)]]"
+      ],
+      "know": [
+        "[[The climb follows the Camel Path and ends with about 750 rocky steps to the summit (2,285 m).]]",
+        "Requires reasonable fitness; not recommended for people with heart, knee or breathing problems.",
+        "[[St Catherine's Monastery is closed to visitors on Fridays, Sundays and Orthodox holidays]] — our trip runs on Sunday, Wednesday and Friday, so on some days the monastery visit may be from outside only. (Owner: please confirm.)"
+      ]
+    },
+    {
+      "slug": "st-catherine-monastery-dahab",
+      "title": "Monastery of Saint Catherine & Dahab",
+      "desc": [
+        "A daytime trip that combines Sinai's spiritual heart with its most relaxed seaside town. You visit St Catherine's Monastery at the foot of Mount Sinai — its church, the Well of Moses and the famous Burning Bush tradition — with a licensed guide.",
+        "In the afternoon you drive to Dahab for lunch by the sea and free time to stroll and shop along the bay. A good choice if you want to see St Catherine without the night climb."
+      ],
+      "notinc": ["Drinks", "Tips", "Personal expenses and shopping"],
+      "bring": [
+        "Modest clothing for the monastery (shoulders and knees covered)",
+        "Comfortable shoes",
+        "Sun protection",
+        "[[Passport (checkpoints)]]",
+        "Cash for drinks and shopping"
+      ],
+      "know": [
+        "Runs Saturday, Monday and Tuesday — [[days when the monastery is normally open]]."
+      ]
+    },
+    {
+      "slug": "petra-bus-ferry",
+      "title": "Petra — One Day by Bus & Ferry",
+      "desc": [
+        "Visit the rose-red city of Petra in Jordan, one of the New Seven Wonders of the World, in one long day from Sharm. We pick you up at 01:00 and drive to Taba Heights, where a cruise ship crosses the Gulf of Aqaba to Jordan in about 50 minutes.",
+        "From Aqaba a two-hour drive takes you to Petra. You walk through the Siq — a narrow canyon — to the Treasury (Al-Khazneh), then on to the Royal Tombs and the Roman Theatre, with an open-buffet lunch in Petra. You return the same way and are back in Sharm around 01:00."
+      ],
+      "notinc": [
+        "[[Egypt re-entry visa if needed]]",
+        "Drinks",
+        "[[Horse, donkey or camel rides inside Petra]]",
+        "Tips",
+        "Anything not listed as included"
+      ],
+      "bring": [
+        "[[Passport valid for at least 6 months — required for the border]]",
+        "Comfortable walking shoes (lots of walking on sand and stone)",
+        "Hat, sunglasses, sun cream",
+        "A warm layer for the night and the ferry",
+        "Cash (US dollars or Jordanian dinars) for drinks and extras"
+      ],
+      "know": [
+        "Times can change with ferry schedules and border procedures.",
+        "[[Book early — passport details are needed in advance for the border and ferry.]]",
+        "(Owner: please confirm whether the Jordan visa and ferry tickets are included.)"
+      ]
+    },
+    {
+      "slug": "jerusalem-bethlehem",
+      "title": "Jerusalem & Bethlehem — Day Tour by Bus",
+      "desc": [
+        "A journey to the holy places of three faiths. You leave Sharm at 21:00 and cross into Israel at Taba overnight. The day includes the Dead Sea, the Jordan River and Bethlehem with the Church of the Nativity, with lunch at a local restaurant.",
+        "In Jerusalem you see the Mount of Olives, the Western Wall and walk the Via Dolorosa to the Church of the Holy Sepulchre before the long drive back. About 28 hours in total."
+      ],
+      "notinc": ["Drinks", "Personal shopping", "Tips"],
+      "bring": [
+        "Passport (original) — we also need your mother's and father's full names, a passport copy and your mobile number at least 24 hours before departure",
+        "Modest clothing for holy sites (shoulders and knees covered)",
+        "Comfortable shoes",
+        "Swimwear and towel for the Dead Sea"
+      ],
+      "know": [
+        "Book at least 24 hours before departure.",
+        "[[Entry to Israel is decided by the Israeli border authorities; refused entry is possible.]]",
+        "(Owner: please confirm this trip is currently running and the visa is still included.)"
+      ]
+    },
+    {
+      "slug": "ras-mohammed-bus",
+      "title": "Ras Mohammed by Bus",
+      "desc": [
+        "Discover Ras Mohammed National Park from land in a relaxed half day. The park sits at the southern tip of the Sinai, where the Gulfs of Suez and Aqaba meet, and is famous for some of the richest coral reefs in the Red Sea.",
+        "With a licensed guide you stop at the Gate of Allah, the mangrove trees, the Earthquake Crack and the Magic Lake for a swim, then snorkel straight from the shore. Back at your hotel by about 13:30 — perfect if you prefer to stay on dry land between swims."
+      ],
+      "notinc": [
+        "Snorkelling equipment if you don't have your own (Owner: confirm)",
+        "Lunch and drinks",
+        "Tips"
+      ],
+      "bring": [
+        "[[Passport with a full Egyptian visa — visitors with the 'Sinai only' stamp can visit Ras Mohammed only by boat, not by road]]",
+        "Swimwear and towel",
+        "Water shoes (the shore is rocky and coral is sharp)",
+        "Reef-safe sun cream, hat, sunglasses",
+        "Water"
+      ],
+      "know": [
+        "All national park entrance fees are included.",
+        "Easy trip, suitable for families; children must be watched closely in the water."
+      ]
+    },
+    {
+      "slug": "ras-mohammed-private-car",
+      "title": "Ras Mohammed — Private Car",
+      "desc": [
+        "Ras Mohammed by land with your own air-conditioned car (Mitsubishi Xpander or similar) and your own guide, starting when it suits you. The park's highlights are the same as on the bus trip, but you set the pace and can stay longer where you like.",
+        "You visit the Gate of Allah, the mangrove forest, the Earthquake Crack and the salty Magic Lake, and snorkel from the shore in the Gulf of Aqaba with gear and life jackets provided. Bottled water and park fees are included; lunch can be added."
+      ],
+      "notinc": ["Lunch (optional extra)", "Tips"],
+      "bring": [
+        "[[Passport with a full Egyptian visa (required to enter the park by road)]]",
+        "Swimwear and towel",
+        "Water shoes",
+        "Reef-safe sun cream, hat, sunglasses"
+      ],
+      "know": [
+        "Ideal for families with young children who need their own rhythm."
+      ]
+    },
+    {
+      "slug": "ras-mohammed-white-island-boat",
+      "title": "Ras Mohammed & White Island by Boat",
+      "desc": [
+        "Our classic sea day. A yacht takes you from the Sharm marina into Ras Mohammed National Park, where you make two snorkelling stops over coral walls full of colourful fish. Mask and life jackets are provided and professional guides are with you in the water.",
+        "Between the stops you anchor at White Island, a bright sandbank in turquoise water — perfect for swimming and sunbathing. Lunch is served on board (breaded chicken, kofta, rice, pasta, vegetables and salads) with soft drinks. Pickup at 07:45 and back around 17:30. You can add an introductory scuba dive with an instructor."
+      ],
+      "notinc": [
+        "[[Ras Mohammed national park fee, about US$5 per person aged 6+, paid in cash]] (Owner: included or not?)",
+        "[[New marine fee of US$10 per person reported by other operators since December 2025]] (Owner: does this apply?)",
+        "Fins",
+        "Intro dive and underwater photos (optional)",
+        "Tips for the crew"
+      ],
+      "bring": [
+        "[[Passport or a copy — needed to board boats at the marina]]",
+        "Swimwear, towel and a change of clothes",
+        "Reef-safe sun cream, hat, sunglasses",
+        "Cash for fees and extras",
+        "[[Seasickness tablets if you are sensitive]]"
+      ],
+      "know": [
+        "Non-swimmers can join with a life jacket and stay close to the guide, or relax on board.",
+        "[[Boat trips can be cancelled by the port authority in strong wind; we then offer another date.]]"
+      ]
+    },
+    {
+      "slug": "ras-mohammed-white-island-vip-boat",
+      "title": "Ras Mohammed & White Island — Elite VIP Cruise",
+      "desc": [
+        "The same famous route as our classic boat trip, on a VIP boat with more space and comfort and a smaller crowd. You cruise to Ras Mohammed National Park for two snorkelling stops and spend time at White Island.",
+        "Lunch and soft drinks are served on board and all required fees and tickets are included, so there is nothing to pay on the day. A great choice for couples and anyone who wants a calmer, more premium day at sea."
+      ],
+      "notinc": [
+        "Snorkelling mask if not listed (Owner: confirm)",
+        "Optional extras",
+        "Tips for the crew"
+      ],
+      "bring": [
+        "[[Passport or a copy for the marina]]",
+        "Swimwear, towel",
+        "Reef-safe sun cream, hat, sunglasses"
+      ],
+      "know": ["Pickup and return times are confirmed when you book."]
+    },
+    {
+      "slug": "ras-mohammed-white-island-assal-vip",
+      "title": "Ras Mohammed & White Island by VIP Boat",
+      "desc": [
+        "A VIP boat day to Ras Mohammed and White Island with a speedboat for the snorkelling stops, which takes you right to the best reefs. Snorkelling mask and life jackets, lunch and soft drinks and all required fees are included.",
+        "For extra comfort you can book a private cabin for two — a double cabin or a sea-view cabin — and add a scuba dive."
+      ],
+      "notinc": ["Scuba diving (optional)", "Private cabin (optional)", "Tips"],
+      "bring": [
+        "[[Passport or a copy for the marina]]",
+        "Swimwear, towel",
+        "Reef-safe sun cream, hat, sunglasses"
+      ],
+      "know": ["Departure and return times are confirmed when you book."]
+    },
+    {
+      "slug": "tiran-island-boat",
+      "title": "Tiran Island by Boat",
+      "desc": [
+        "A full day at sea in the Strait of Tiran, north-east of Sharm, home to four legendary reefs — [[Jackson, Woodhouse, Thomas and Gordon]] — with water so clear you can often see far below you. Departure at 08:00.",
+        "You make two snorkelling stops, with lunch and drinks on board and life jackets provided. [[Tiran Island itself is a protected area, so boats anchor at the reefs and beaches around it rather than landing on the island.]] You can add an introductory dive."
+      ],
+      "notinc": [
+        "Snorkelling mask and fins if not listed (Owner: confirm)",
+        "[[Marine / national park fee paid in cash if it applies]] (Owner: confirm)",
+        "Intro dive (optional)",
+        "Tips"
+      ],
+      "bring": [
+        "[[Passport or a copy for the marina]]",
+        "Swimwear, towel",
+        "Reef-safe sun cream, hat",
+        "[[Seasickness tablets — the open water of the strait can be choppier than near Sharm]]"
+      ],
+      "know": [
+        "Better for confident swimmers; currents can be stronger than at Ras Mohammed."
+      ]
+    },
+    {
+      "slug": "sea-scope-submarine",
+      "title": "Sea Scope (Submarine)",
+      "desc": [
+        "See the coral reef without getting wet. The Sea Scope is a boat with a glass-walled lower deck that sits below the water line, so you sit in comfort and watch reef fish and corals pass the windows.",
+        "The trip lasts about two hours, with departures at 09:30 or 14:00, and a welcome drink on board. Ideal for young children, older travellers and anyone who doesn't swim."
+      ],
+      "notinc": [
+        "Hotel transfer if not listed (Owner: confirm)",
+        "Drinks beyond the welcome drink",
+        "Tips"
+      ],
+      "bring": [
+        "Sun protection",
+        "Camera (no flash through the glass works best)"
+      ],
+      "know": ["Suitable for all ages."]
+    },
+    {
+      "slug": "glass-bottom-boat",
+      "title": "Glass Bottom Boat",
+      "desc": [
+        "A one-hour boat trip over the reefs near Sharm, looking down through a glass floor at corals and tropical fish. Quick, easy and great fun for children.",
+        "Pickup from your hotel by air-conditioned vehicle is included, with departures at 09:00 or 15:00."
+      ],
+      "notinc": ["Drinks", "Tips"],
+      "bring": ["Sun protection", "Camera"],
+      "know": ["Suitable for all ages and non-swimmers."]
+    },
+    {
+      "slug": "private-speed-boat",
+      "title": "Private Speed Boat (VIP)",
+      "desc": [
+        "Your own speedboat by the hour, with snorkelling stops wherever conditions are best. No crowds, no fixed plan — just you, your family or friends and the Red Sea.",
+        "Hotel pickup and drop-off are included and the boat is available between 09:00 and 17:00. Perfect for couples, families and small groups."
+      ],
+      "notinc": [
+        "[[Marine fee paid in cash if it applies]]",
+        "Snorkelling equipment if not listed (Owner: confirm)",
+        "Food and drinks",
+        "Tips"
+      ],
+      "bring": [
+        "[[Passport or a copy for the marina]]",
+        "Swimwear, towel",
+        "Sun protection"
+      ],
+      "know": ["[[Maximum number of people per boat]] — Owner: please confirm."]
+    },
+    {
+      "slug": "water-activities",
+      "title": "Water Activities — Parasailing, Banana & Sofa Boat",
+      "desc": [
+        "A half day of fun on the water: fly high above the bay on a parasail, then hold on tight on the banana boat and the sofa boat as they bounce over the waves.",
+        "A private transfer from your hotel is included. Great for groups of friends and families with older children."
+      ],
+      "notinc": ["Drinks", "Photos and videos", "Tips"],
+      "bring": ["Swimwear and towel", "Sun protection", "A change of clothes"],
+      "know": [
+        "[[Parasailing: minimum age about 15–16; maximum combined weight about 150 kg for a double flight.]]",
+        "[[Not recommended during pregnancy or with back or heart problems.]]"
+      ]
+    },
+    {
+      "slug": "quad-bike-safari",
+      "title": "Quad Bike Safari",
+      "desc": [
+        "Ride your own quad bike into the Sinai desert at sunrise (04:00 pickup) or sunset (17:00 pickup). After a short safety briefing you follow your guide in a convoy across sandy tracks between dramatic mountains, with photo stops along the way.",
+        "Halfway you stop at a Bedouin camp for traditional tea. About three hours in total, including hotel pickup and drop-off. Choose a single quad or share a double quad."
+      ],
+      "notinc": [
+        "[[Goggles and scarf (often sold at the quad centre)]]",
+        "Drinks",
+        "Tips"
+      ],
+      "bring": [
+        "Closed shoes",
+        "Sunglasses and a scarf or buff against dust",
+        "Clothes you don't mind getting dusty",
+        "A warm layer for sunrise in winter"
+      ],
+      "know": [
+        "[[Minimum age to drive a quad is usually 16; children can ride as passengers on a double quad with an adult.]]",
+        "[[Not recommended during pregnancy or with back problems.]]",
+        "No driving licence needed."
+      ]
+    },
+    {
+      "slug": "buggy-car-safari",
+      "title": "Buggy Car Safari",
+      "desc": [
+        "Drive a two-seat dune buggy across the desert at sunrise or sunset. Buggies are steered like a car, with a roll cage and seat belts, which many people find easier and more comfortable than a quad.",
+        "Your guide leads the convoy through the desert and mountains, with a stop for Bedouin tea. About three hours including hotel pickup and drop-off."
+      ],
+      "notinc": ["Goggles and scarf", "Drinks", "Tips"],
+      "bring": [
+        "Closed shoes",
+        "Sunglasses and a scarf against dust",
+        "A warm layer in winter"
+      ],
+      "know": [
+        "[[Drivers usually must be 18 or older; younger guests ride as passengers.]]",
+        "[[Not recommended during pregnancy or with back problems.]]"
+      ]
+    },
+    {
+      "slug": "super-safari-5in1",
+      "title": "Super Safari 5 in 1",
+      "desc": [
+        "The complete desert evening. Pickup at 17:00, then a quad bike ride into the desert as the sun goes down and Bedouin tea in the mountains.",
+        "Next comes a camel ride, followed by dinner and an evening show with music and dancing under the stars. About five hours in total — a lively, sociable night out."
+      ],
+      "notinc": ["Drinks beyond those served with dinner", "Tips"],
+      "bring": [
+        "Closed shoes",
+        "Scarf and sunglasses for the quad ride",
+        "A warm layer for the desert night (cool all year, cold in winter)"
+      ],
+      "know": [
+        "[[Quad driving minimum age about 16; children ride with an adult.]]"
+      ]
+    },
+    {
+      "slug": "stella-sharm-7in1",
+      "title": "Stella Sharm 7 in 1",
+      "desc": [
+        "Our full-day mix of desert and sea. Starting at 10:00 you ride a quad bike and a buggy through the desert, take a camel ride and stop for Bedouin tea, with lunch included.",
+        "In the afternoon you head to the beach for parasailing and a banana boat ride. The best way to try a bit of everything in one day."
+      ],
+      "notinc": ["Drinks", "Photos", "Tips"],
+      "bring": [
+        "Closed shoes",
+        "Swimwear and towel",
+        "Sun protection",
+        "Scarf for dust"
+      ],
+      "know": [
+        "[[Quad: minimum driving age about 16. Parasailing: minimum age about 15–16.]]"
+      ]
+    },
+    {
+      "slug": "arabian-night-safari",
+      "title": "Arabian Night Safari (Private)",
+      "desc": [
+        "A private desert evening for your group. A private air-conditioned car picks you up around 17:30 and you choose a buggy or quad for a safari with your own guide.",
+        "Visit a Bedouin village for tea and photos, ride a camel, then drive through the desert to the Arabian Night party: a BBQ dinner, a live show and stargazing through a telescope. Back at your hotel around 22:30."
+      ],
+      "notinc": ["Drinks beyond those with dinner", "Tips"],
+      "bring": ["Closed shoes", "A warm layer for the night"],
+      "know": ["Private — great for families, couples and celebrations."]
+    },
+    {
+      "slug": "nabq-private-morning",
+      "title": "Nabq National Park — Private Morning Tour",
+      "desc": [
+        "Explore Nabq, the protected area north of Sharm where the desert meets the sea and one of the northernmost mangrove forests in the world grows along the shore. A private jeep takes you through canyons and dunes.",
+        "The morning is packed: sandboarding, a moto/quad ride, kayaking among the mangroves, a camel ride on the beach, Bedouin tea and traditional snacks, and lunch."
+      ],
+      "notinc": [
+        "[[Protected-area entry fee if it applies]] (Owner: confirm)",
+        "Drinks",
+        "Tips"
+      ],
+      "bring": [
+        "Swimwear and towel (kayaking)",
+        "Closed shoes and water shoes",
+        "Sun protection",
+        "[[Passport (checkpoint)]]"
+      ],
+      "know": [
+        "Private — the order of activities can be adapted to your group."
+      ]
+    },
+    {
+      "slug": "nabq-private-afternoon",
+      "title": "Nabq National Park — Private Afternoon & Evening Tour",
+      "desc": [
+        "Nabq from afternoon into night. Your private jeep explores canyons and dunes, with sandboarding, a moto/quad ride and a visit to the mangrove forest.",
+        "As the sun sets you ride a camel on the beach, then enjoy dinner and a Bedouin night show and look at the stars through a telescope, far from the lights of the city."
+      ],
+      "notinc": [
+        "[[Protected-area entry fee if it applies]]",
+        "Drinks",
+        "Tips"
+      ],
+      "bring": [
+        "Closed shoes",
+        "A warm layer for the evening",
+        "Sun protection",
+        "[[Passport (checkpoint)]]"
+      ],
+      "know": ["Private — ideal for families and small groups."]
+    },
+    {
+      "slug": "camping-nabq",
+      "title": "Camping in Nabq National Park",
+      "desc": [
+        "Spend a night in the wild beauty of Nabq. We collect you at 12:00 and take you to a camp in the protected area, between the desert mountains and the sea.",
+        "Enjoy the sunset, the silence and a sky full of stars, and return to your hotel at 12:00 the next day."
+      ],
+      "notinc": [
+        "Meals and activities not listed (Owner: confirm what is included)",
+        "Tips"
+      ],
+      "bring": [
+        "Warm clothes for the night",
+        "Personal toiletries and a torch",
+        "Swimwear and towel",
+        "[[Passport (checkpoint)]]"
+      ],
+      "know": [
+        "Owner: please confirm the cabin/tent type, meals and activities included."
+      ]
+    },
+    {
+      "slug": "red-canyon-three-pools",
+      "title": "Red Canyon (Salama) & Three Pools",
+      "desc": [
+        "A full adventure day north of Sharm. A jeep safari takes you into the Red Canyon (also called Salama Canyon), a narrow gorge of red, orange and purple sandstone that you walk through on foot.",
+        "Then it's time for the sea: snorkelling at the Three Pools near Dahab, shallow lagoons on the reef edge that are great for beginners. Lunch, a camel ride and a quad bike ride complete the day. Departure at 07:00."
+      ],
+      "notinc": [
+        "[[Snorkelling equipment if you don't have your own (often rented on site)]]",
+        "[[Government safari fee paid in cash if it applies]] (Owner: confirm)",
+        "Drinks",
+        "Tips"
+      ],
+      "bring": [
+        "Comfortable closed shoes for the canyon",
+        "Swimwear, towel, water shoes",
+        "Sun protection",
+        "[[Passport (checkpoints)]]",
+        "Cash for extras"
+      ],
+      "know": ["The canyon walk includes some easy scrambling over rocks."]
+    },
+    {
+      "slug": "red-canyon-blue-hole",
+      "title": "Red Canyon (Salama) & Blue Hole",
+      "desc": [
+        "Combine the colours of the Red Canyon with Dahab's most famous reef. After a jeep safari and a walk through the narrow sandstone gorge, you continue to the Blue Hole.",
+        "The Blue Hole is a deep sinkhole in the reef next to the shore; snorkelling along its rim shows you coral walls dropping into deep blue water. Lunch, a camel ride and a quad bike ride are included. Departure at 07:00."
+      ],
+      "notinc": [
+        "[[Blue Hole entrance fee, about US$20 per person, paid in cash]] (Owner: included or not?)",
+        "Snorkelling equipment if not included",
+        "Drinks",
+        "Tips"
+      ],
+      "bring": [
+        "Closed shoes",
+        "Swimwear, towel, water shoes",
+        "Sun protection",
+        "[[Passport (checkpoints)]]",
+        "Cash for fees"
+      ],
+      "know": [
+        "The Blue Hole is deep — snorkel only along the edge and stay with the guide."
+      ]
+    },
+    {
+      "slug": "dahab-day-trip",
+      "title": "Dahab Day Trip",
+      "desc": [
+        "A varied day in and around Dahab. You snorkel in the Gulf of Aqaba with masks and life jackets provided, ride a quad bike by the sea for 20 minutes and a camel along the beach for 10 minutes.",
+        "A jeep safari takes you to a canyon in the Nuweiba desert for a 40-minute walk, followed by lunch (chicken, rice, vegetables and salad) and free time for shopping in Dahab. Pickup around 07:40 and back around 17:30."
+      ],
+      "notinc": [
+        "Drinks",
+        "Photographer services",
+        "Personal expenses",
+        "Optional Blue Hole snorkelling — entrance fee US$20"
+      ],
+      "bring": [
+        "Closed shoes",
+        "Swimwear, towel",
+        "Sun protection",
+        "[[Passport (checkpoints)]]",
+        "Cash for extras and shopping"
+      ],
+      "know": ["The exact pickup time depends on your hotel's location."]
+    },
+    {
+      "slug": "wishwash-lake-canyon",
+      "title": "Wishwash Lake & Canyon (Private)",
+      "desc": [
+        "A private jeep adventure to one of Sinai's hidden spots. You leave at 06:00 and drive into the mountains near Nuweiba, then walk through a canyon to Wishwash, a natural freshwater pool hidden between rock walls.",
+        "Swim in the cool water, have lunch and stop for shopping on the way back. A trip for travellers who want to see the wilder side of Sinai."
+      ],
+      "notinc": ["Drinks", "Tips"],
+      "bring": [
+        "Sturdy closed shoes",
+        "Swimwear and towel",
+        "Water",
+        "Sun protection",
+        "[[Passport (checkpoints)]]"
+      ],
+      "know": [
+        "[[The walk includes climbing over rocks and short ladders; moderate fitness needed.]]"
+      ]
+    },
+    {
+      "slug": "desert-horse-riding",
+      "title": "Desert Horse Riding",
+      "desc": [
+        "One hour on horseback through the desert landscape around Sharm, with mountains all around. Suitable for beginners — the guides match you with a horse that fits your experience.",
+        "After the ride you relax with Bedouin tea. Start any time between 09:00 and 18:00; sunset rides are especially beautiful."
+      ],
+      "notinc": ["Drinks beyond the tea", "Tips"],
+      "bring": ["Long trousers and closed shoes", "Sun protection"],
+      "know": [
+        "[[Children ride with a guide leading the horse; ask us about minimum age.]]"
+      ]
+    },
+    {
+      "slug": "horse-riding-by-sea-nabq",
+      "title": "Horse Riding by the Sea (Nabq National Park)",
+      "desc": [
+        "Ride along the shore of Nabq National Park with the sea on one side and the desert mountains on the other. One hour on horseback, with sea views all the way.",
+        "Start any time between 09:00 and 18:00 — late afternoon gives the softest light."
+      ],
+      "notinc": ["Drinks", "Tips"],
+      "bring": ["Long trousers and closed shoes", "Sun protection"],
+      "know": ["Suitable for beginners."]
+    },
+    {
+      "slug": "dolphin-show",
+      "title": "Dolphin Show",
+      "desc": [
+        "An afternoon show with dolphins, with hotel pickup and drop-off in an air-conditioned vehicle. The show lasts about two hours including the transfer, with sessions between 14:00 and 17:00.",
+        "You can add a 15- or 30-minute swim with the dolphins after the show."
+      ],
+      "notinc": ["Photos and videos", "Drinks", "Tips"],
+      "bring": ["Swimwear and towel if you add the swim"],
+      "know": ["[[Swimming with dolphins usually has a minimum age; ask us.]]"]
+    },
+    {
+      "slug": "romantic-dinner-cruise",
+      "title": "Romantic Dinner Cruise",
+      "desc": [
+        "An evening on the water: board at 17:00 and watch the sunset over the Red Sea, then enjoy a seafood dinner on board.",
+        "The entertainment includes a belly dance, an oriental show and a magic show — a fun, festive evening for couples and families."
+      ],
+      "notinc": ["Drinks (Owner: confirm)", "Tips"],
+      "bring": [
+        "A light jacket — it can be windy on the water in the evening",
+        "[[Passport or a copy for the marina]]"
+      ],
+      "know": ["Tell us about allergies or if you don't eat seafood."]
+    },
+    {
+      "slug": "aqua-park",
+      "title": "Aqua Park",
+      "desc": [
+        "A full day of slides and pools at an aqua park with 48 water slides, from gentle children's slides to high-speed rides. Lunch and drinks are included.",
+        "Departure at 10:00 — an easy, fun day out for the whole family."
+      ],
+      "notinc": ["Towels if not provided (Owner: confirm)", "Lockers", "Tips"],
+      "bring": ["Swimwear, towel", "Sun cream", "A change of clothes"],
+      "know": ["[[Some slides have minimum height limits for safety.]]"]
+    },
+    {
+      "slug": "spa-turkish-bath",
+      "title": "Spa & Turkish Bath",
+      "desc": [
+        "Relax and recharge with a traditional Turkish bath and spa programme. Choose the Massage programme (50 minutes), the Turkish Bath or Cleopatra programmes (90 minutes) or the full VIP programme (120 minutes).",
+        "Depending on the programme you enjoy the sauna, steam room and jacuzzi, peeling and foam massage, body scrubs with coconut, chocolate or Dead Sea salt, a face mask and an oil massage. Hotel pickup and drop-off are included."
+      ],
+      "notinc": ["Tips"],
+      "bring": ["Swimwear", "Flip-flops"],
+      "know": [
+        "[[Tell us if you are pregnant or have a medical condition before booking a massage.]]"
+      ]
+    },
+    {
+      "slug": "sharm-city-tour",
+      "title": "Sharm El Sheikh City Tour (Private)",
+      "desc": [
+        "See the real Sharm in one evening with your own car. Visit SOHO Square and the Old Market, the Al Sahaba Mosque, Al Mustafa Mosque and the Heavenly Cathedral, the Al Nour area and the Sharm El Sheikh Museum.",
+        "Stop for tea at the famous Farsha Café on the cliffs and leave time for shopping. Hotel pickup and drop-off by private air-conditioned car are included."
+      ],
+      "notinc": ["Museum entrance (Owner: confirm)", "Food and drinks", "Tips"],
+      "bring": [
+        "Modest clothing for the mosques and church (shoulders and knees covered)",
+        "Cash for shopping"
+      ],
+      "know": ["Private — the order of stops can be adapted."]
+    }
+  ],
+  "faq": [
+    [
+      "How far in advance should I book?",
+      "We recommend booking at least one day before, and earlier in high season or for trips with flights or border crossings (Cairo by plane, Luxor, Petra, Jerusalem), which need passport details in advance.",
+      "Policy — your decision."
+    ],
+    [
+      "Can I book for today or tomorrow?",
+      "Often yes, if places are available. Send a request or message us on WhatsApp and we will tell you quickly what is possible.",
+      "Policy — your decision."
+    ],
+    [
+      "Can I change the date after booking?",
+      "Yes, in most cases. Message us on WhatsApp as early as possible and we will move your trip to another available date.",
+      "Policy — your decision."
+    ],
+    [
+      "Do children pay less?",
+      "Yes, on many trips children pay a reduced price, and very young children usually travel free. The price for your children is confirmed when we reply to your request.",
+      "Please give the exact age bands."
+    ],
+    [
+      "Are national park and marina fees included?",
+      "It depends on the trip; each trip page lists what is included. Where a fee is not included it is usually a small amount paid in cash on the day — for example the Ras Mohammed national park fee of about US$5 per person.",
+      "Research fact: park fee ~US$5 (age 6+); some operators also report a US$10 marine fee since Dec 2025."
+    ],
+    [
+      "Are tips included?",
+      "No. Tips for guides, drivers and boat crews are not included and are entirely up to you; they are customary in Egypt if you were happy with the service.",
+      null
+    ],
+    [
+      "How and when do I pay?",
+      "Nothing is paid on the website. You pay directly to our team — we agree the method and timing with you on WhatsApp when we confirm your trip.",
+      "Please tell us: cash/card, which currencies, on the day or before, deposit?"
+    ],
+    [
+      "Which currencies do you accept?",
+      "Euros, US dollars, British pounds and Egyptian pounds are commonly accepted in Sharm El Sheikh.",
+      "Please confirm which currencies Stella accepts."
+    ],
+    [
+      "Can I cancel for free?",
+      "Yes — you can cancel free of charge up to 24 hours before the trip.",
+      "Common market practice; must match your official cancellation policy."
+    ],
+    [
+      "What happens if my boat trip is cancelled for bad weather?",
+      "Boat trips can be stopped by the port authority when the wind is too strong. If that happens we offer you another date or a full refund.",
+      "Common practice — please confirm."
+    ],
+    [
+      "Is hotel pickup included?",
+      "Yes. Our trips include pickup and drop-off at your hotel in Sharm El Sheikh by air-conditioned vehicle, unless the trip page says otherwise. The exact pickup time depends on your hotel's location and is confirmed on WhatsApp.",
+      "From your price lists; please list the areas covered."
+    ],
+    [
+      "Do I need my passport on excursions?",
+      "Yes, bring your passport (or a copy for boat trips). Passports are checked when boarding boats at the marina and at police checkpoints on trips outside Sharm.",
+      "Research fact."
+    ],
+    [
+      "Can I go to Cairo, Luxor or Ras Mohammed by road with the free 'Sinai only' stamp?",
+      "No. The free stamp given at Sharm El Sheikh airport covers stays of up to 15 days in the South Sinai resorts. To travel to Cairo, Luxor or Alexandria — or to enter Ras Mohammed by road — you need a full Egyptian tourist visa, which you can buy at Sharm El Sheikh airport or online before you travel. Ras Mohammed by boat is possible with the Sinai stamp.",
+      "Research fact — sources: GOV.UK, Lonely Planet, other operators."
+    ],
+    [
+      "What do I need for the Petra and Jerusalem trips?",
+      "A passport valid for at least six months. For Jerusalem we also need your mother's and father's full names, a passport copy and your mobile number at least 24 hours before departure.",
+      "Please confirm visa / ferry costs for Petra."
+    ],
+    [
+      "Which excursions are good for children?",
+      "Families love the Sea Scope submarine, the Glass Bottom Boat, the Aqua Park, the water activities and the Dolphin Show. Calm snorkelling trips such as Ras Mohammed by boat also work well for children who are comfortable in the water with a life jacket.",
+      null
+    ],
+    [
+      "Is there a minimum age for quad bikes and buggies?",
+      "Usually you must be 16 to drive a quad bike and 18 to drive a buggy. Younger children can join as passengers with an adult on a double quad or in a buggy.",
+      "Research fact — please confirm Stella's rule."
+    ],
+    [
+      "Can non-swimmers join snorkelling trips?",
+      "Yes. Life jackets are provided, so non-swimmers can float on the surface close to the guide, or simply relax on board. Children must always be supervised by an adult.",
+      null
+    ],
+    [
+      "Are excursions suitable during pregnancy?",
+      "We don't recommend quad bikes, buggies, parasailing or long desert drives during pregnancy. Calm boat trips, the Sea Scope and the Glass Bottom Boat are gentler options — please check with your doctor first.",
+      "Research — common operator rule."
+    ],
+    [
+      "Is the company licensed?",
+      "Yes. Stella Sharm Tours operates under Heroes Travel, licensed by the Egyptian Ministry of Tourism (licence No. 1367) since 2005.",
+      "Taken from your live website."
+    ],
+    [
+      "Do I need to be a good swimmer for snorkelling?",
+      "No. With a life jacket and mask you can snorkel even as a beginner; our guides stay with you in the water.",
+      null
+    ],
+    [
+      "How long is the Mount Sinai climb?",
+      "About three to four hours up in the dark, following the camel path and then around 750 rocky steps to the summit. The descent takes about two hours. A camel can be hired for part of the way up.",
+      "Research fact + your itinerary."
+    ],
+    [
+      "What should I wear for Mount Sinai?",
+      "Comfortable sports shoes and warm layers — the summit is cold at night all year and can be close to freezing in winter. Bring a hat, gloves and a scarf from December to February.",
+      null
+    ],
+    [
+      "What is White Island?",
+      "White Island is a sandbank of white sand in turquoise water inside Ras Mohammed National Park. Boats stop there so you can swim and sunbathe between snorkelling stops; it is only reachable by boat.",
+      "Research fact."
+    ],
+    [
+      "What can you see at Tiran Island?",
+      "The Strait of Tiran has four famous reefs — Jackson, Woodhouse, Thomas and Gordon — with very clear water, hard and soft corals and lots of reef fish. Boats snorkel at the reefs around the island; landing on Tiran itself is not allowed.",
+      "Research fact."
+    ],
+    [
+      "When is the best time of year for snorkelling in Sharm?",
+      "Snorkelling is good all year. The sea is warmest from June to November (around 26–28°C) and coolest from January to March (around 21–23°C), when a short wetsuit makes it more comfortable.",
+      "Research fact."
+    ],
+    [
+      "Can I bring a drone?",
+      "No. Drones are banned for tourists in Egypt and are confiscated at the airport, so please leave yours at home.",
+      "Research fact — official advice (France MFA) and travel sites."
+    ],
+    [
+      "Is lunch included, and are there vegetarian options?",
+      "Each trip page shows whether lunch is included. Tell us in your request if you are vegetarian or have allergies and we will arrange it where possible.",
+      "Please confirm."
+    ],
+    [
+      "Which languages do your guides speak?",
+      "Our guides speak English and Italian. Other languages may be possible on private trips — just ask.",
+      "From your catalogue (en, it). Please confirm, and add others if you have them."
+    ]
+  ],
+  "guides": [
+    [
+      "Cairo from Sharm: by plane or by bus?",
+      [
+        [
+          "Visa / entry stamp",
+          "The free 'Sinai only' stamp does not allow travel to Cairo. You need a full Egyptian tourist visa, available at Sharm El Sheikh airport or online before you travel. Passports are checked at police checkpoints on the road."
+        ],
+        [
+          "Entrance tickets",
+          "Museum entrance (Old or Grand Egyptian Museum) and the Pyramids and Sphinx visit are included on every Cairo trip. Entry inside the Great Pyramid is a separate ticket."
+        ],
+        ["Guide languages", "English and Italian. (Owner: confirm.)"]
+      ]
+    ],
+    [
+      "Ras Mohammed by boat, by bus or private",
+      [
+        [
+          "Park fee",
+          "Included on the bus and private-car trips. On the boat trip: (Owner: included or ~US$5 cash?)"
+        ],
+        [
+          "Age / non-swimmers",
+          "All ages welcome; non-swimmers snorkel with a life jacket close to the guide."
+        ],
+        [
+          "What to bring",
+          "Passport (by road you need a full visa; by boat the Sinai stamp is enough), swimwear, towel, water shoes, reef-safe sun cream, hat."
+        ]
+      ]
+    ],
+    [
+      "Group or private excursions",
+      [
+        [
+          "What every private trip includes",
+          "Your own air-conditioned car with driver, your own guide and the start time you choose. (Owner: confirm guide languages for private trips.)"
+        ]
+      ]
+    ],
+    [
+      "What to bring on a boat trip",
+      [
+        [
+          "Bring",
+          "Passport or a copy (checked at the marina), swimwear, towel, a change of clothes, reef-safe sun cream, hat and sunglasses, cash for fees and extras, seasickness tablets if you need them."
+        ],
+        [
+          "Good to know",
+          "Fins are not always included — bring your own if you prefer them. In winter a short wetsuit makes snorkelling more comfortable. (Owner: fins/wetsuits available on our boats?)"
+        ]
+      ]
+    ],
+    [
+      "Sharm excursions for families",
+      [
+        [
+          "Minimum ages",
+          "Quad bikes: 16 to drive (younger as passengers). Buggies: 18 to drive. Parasailing: about 15–16. Boat trips, Sea Scope and Glass Bottom Boat: all ages."
+        ],
+        ["Child prices", "(Owner: age bands.)"],
+        ["Life jackets", "Children's sizes available. (Owner: confirm.)"]
+      ]
+    ],
+    [
+      "Mount Sinai sunrise: how the night works",
+      [
+        [
+          "Walking time and steps",
+          "About three to four hours up the camel path, ending with around 750 steps; about two hours down. A camel can be hired for part of the way."
+        ],
+        [
+          "Warm clothing",
+          "Cold at the summit at night all year; near freezing December–February — hat, gloves and a warm jacket."
+        ],
+        [
+          "Monastery closing days",
+          "The monastery is normally closed on Fridays, Sundays and Orthodox holidays. (Owner: our trip runs Sun/Wed/Fri — please confirm.)"
+        ],
+        [
+          "Fitness",
+          "Reasonable fitness needed; not recommended with heart, knee or breathing problems."
+        ]
+      ]
+    ],
+    [
+      "Tiran Island or Ras Mohammed for snorkelling?",
+      [
+        [
+          "Comparison",
+          "Ras Mohammed has calmer, sheltered stops and the White Island sandbank — the easier choice for beginners and families. Tiran's four reefs in the open strait have exceptionally clear water but can be windier with stronger currents, so it suits confident swimmers."
+        ],
+        ["Fees", "(Owner: park / marine fees on each trip.)"]
+      ]
+    ],
+    [
+      "Desert safaris compared",
+      [
+        [
+          "Ages and driving rules",
+          "Quad: 16 to drive; buggy: 18 to drive; no licence needed; younger children ride as passengers."
+        ],
+        [
+          "Safari fee",
+          "(Owner: is there a government safari fee paid on the day?)"
+        ],
+        [
+          "What to bring",
+          "Closed shoes, sunglasses, a scarf or buff against dust, and a warm layer for sunrise or evening trips in winter."
+        ]
+      ]
+    ],
+    [
+      "Ras Mohammed National Park",
+      [
+        [
+          "About the park",
+          "Egypt's first national park, at the southern tip of the Sinai where the Gulfs of Suez and Aqaba meet. It protects some of the richest coral reefs in the Red Sea, as well as mangroves, the Magic Lake and the White Island sandbank."
+        ],
+        [
+          "Park fee",
+          "About US$5 per person aged 6 and over, paid in cash, unless included in the trip."
+        ],
+        [
+          "Passport",
+          "Yes — bring it. By road a full Egyptian visa is required; by boat the 'Sinai only' stamp is enough."
+        ]
+      ]
+    ],
+    [
+      "Cairo and Giza from Sharm",
+      [
+        [
+          "Visa",
+          "Full Egyptian tourist visa required (not the 'Sinai only' stamp)."
+        ],
+        [
+          "What to wear and bring",
+          "Comfortable walking shoes, sun protection, modest clothing for mosques and churches, a warm layer for the bus or the evening, and cash for extras and tips."
+        ]
+      ]
+    ]
+  ]
+}

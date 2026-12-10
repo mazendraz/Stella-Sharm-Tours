@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUrlState } from '../lib/url-state';
-import { Upload } from 'lucide-react';
+import { ArrowUpRight, Upload } from 'lucide-react';
 import { useAdmin, useData } from '../lib/admin-context';
 import { content, obj, rows, type Row } from '../lib/content';
 import { loc, locOut, markReviewed, type Loc } from '../lib/loc';
@@ -28,13 +28,15 @@ import {
 import { AppLink } from '../components/ui/link';
 import {
   MediaThumb,
-  UploadButton,
   UploadProgress,
   durationLabel,
   mediaSrc,
   useUploader,
 } from '../components/ui/media-picker';
 import { HistorySection } from '../components/history';
+import { mediaUploadAccept } from '../lib/media-upload-preview';
+import { MediaUploadReview } from './media-upload-review';
+import './content-workflows.css';
 
 const rightsOptions = ['owned', 'licensed', 'permission', 'unknown'] as const;
 
@@ -48,6 +50,7 @@ export function MediaLibrary() {
       rights: '',
       usage: '',
       collection: '',
+      action: '',
     }),
     { q, type, rights, usage, collection } = filters,
     setQ = (v: string) => setFilters({ q: v }),
@@ -56,12 +59,18 @@ export function MediaLibrary() {
     setUsage = (v: string) => setFilters({ usage: v }),
     setCollection = (v: string) => setFilters({ collection: v }),
     [dragging, setDragging] = useState(false),
+    [picked, setPicked] = useState<File[]>([]),
     upload = useUploader(),
+    uploadInput = useRef<HTMLInputElement>(null),
+    uploadButton = useRef<HTMLButtonElement>(null),
     depth = useRef(0),
     byCollection = useData<Row[]>(
       '/v1/admin/media?page=1&collection=' + collection,
       !!collection,
     );
+  useEffect(() => {
+    if (filters.action === 'upload') uploadButton.current?.focus();
+  }, [filters.action]);
   // Keep polling while something is still processing.
   useEffect(() => {
     if (!media.data?.some((row) => row.status === 'processing')) return;
@@ -88,7 +97,8 @@ export function MediaLibrary() {
       e.preventDefault();
       depth.current = 0;
       setDragging(false);
-      void upload.run(Array.from(e.dataTransfer?.files ?? []));
+      if (!upload.busy && !picked.length)
+        setPicked(Array.from(e.dataTransfer?.files ?? []));
     };
     window.addEventListener('dragenter', enter);
     window.addEventListener('dragover', over);
@@ -100,7 +110,7 @@ export function MediaLibrary() {
       window.removeEventListener('dragleave', leave);
       window.removeEventListener('drop', drop);
     };
-  }, [upload]);
+  }, [upload.busy, picked.length]);
   const inCollection = useMemo(
     () => new Set((byCollection.data ?? []).map((r) => r.id)),
     [byCollection.data],
@@ -122,12 +132,40 @@ export function MediaLibrary() {
         title={t('media')}
         description={t('mediaDesc')}
         secondary={
-          <UploadButton
+          <button
+            type="button"
             className="btn btn-primary page-primary"
-            label={t('upload')}
-          />
+            ref={uploadButton}
+            data-guide="media-upload"
+            disabled={upload.busy}
+            onClick={() => uploadInput.current?.click()}
+          >
+            <Upload size={18} aria-hidden />
+            {t('upload')}
+          </button>
         }
       />
+      <input
+        type="file"
+        hidden
+        multiple
+        ref={uploadInput}
+        accept={mediaUploadAccept}
+        onChange={(event) => {
+          setPicked(Array.from(event.currentTarget.files ?? []));
+          event.currentTarget.value = '';
+        }}
+      />
+      {!!picked.length && (
+        <MediaUploadReview
+          files={picked}
+          onClose={() => setPicked([])}
+          onUpload={(valid) => {
+            setPicked([]);
+            void upload.run(valid);
+          }}
+        />
+      )}
       <div className="table-toolbar">
         <FilterBar
           search={
@@ -219,7 +257,16 @@ export function MediaLibrary() {
           <EmptyState
             title={t('noMediaYet')}
             body={t('noMediaYetBody')}
-            action={<UploadButton label={t('upload')} />}
+            action={
+              <button
+                type="button"
+                className="btn"
+                disabled={upload.busy}
+                onClick={() => uploadInput.current?.click()}
+              >
+                {t('upload')}
+              </button>
+            }
           />
         )
       ) : (
@@ -228,7 +275,11 @@ export function MediaLibrary() {
             const name = content(row.alt, locale) || t('untitledMedia');
             return (
               <li key={row.id}>
-                <AppLink href={'/media/' + row.id} className="media-tile">
+                <AppLink
+                  href={'/media/' + row.id}
+                  className="media-tile"
+                  data-guide="media-open"
+                >
                   <span className="media-tile-img">
                     <MediaThumb media={row} size={320} className="tile-img" />
                     {row.kind === 'video' && (
@@ -247,7 +298,9 @@ export function MediaLibrary() {
                     <span className={'chip rights-' + String(row.rightsStatus)}>
                       {t('rights_' + String(row.rightsStatus))}
                     </span>
-                    {!row.used && <span className="chip">{t('unused')}</span>}
+                    <span className="chip">
+                      {t(row.used ? 'used' : 'unused')}
+                    </span>
                   </span>
                 </AppLink>
               </li>
@@ -282,7 +335,6 @@ export function MediaDetail({ id }: { id: string }) {
     translations = useData<Row[]>(
       `/v1/admin/i18n/values?entity=media&id=${id}`,
     ),
-    collections = useData<Row[]>('/v1/admin/collections'),
     confirm = useConfirm(),
     { navigate } = useGuard();
   const row = query.data;
@@ -343,32 +395,54 @@ export function MediaDetail({ id }: { id: string }) {
   const v = editor.values,
     name = content(row?.alt, locale) || t('untitledMedia');
   const used = obj(row?.where_used);
+  const tripLink = (entry: Row, section: string) =>
+    (entry.kind === 'package' ? '/packages/' : '/trips/') +
+    entry.id +
+    '#section-' +
+    section;
   const whereUsed = [
     ...rows(used.trips).map((r) => ({
-      key: 't' + r.id,
-      label: t('entCap_trip') + ' · ' + content(r.title, locale),
-      href: '/trips/' + r.id,
+      key: 't' + r.id + String(r.role),
+      label: content(r.title, locale) || t('untitled'),
+      slot: t(
+        r.role === 'cover'
+          ? 'cover'
+          : r.role === 'gallery'
+            ? 'gallery'
+            : 'video',
+      ),
+      href: tripLink(r, 'media'),
+      blocking: true,
+    })),
+    ...rows(used.stories).map((r) => ({
+      key: 'story' + r.id,
+      label: content(r.title, locale) || t('untitled'),
+      slot: t('tripStory'),
+      href: tripLink(r, 'story'),
+      blocking: r.isLive === true,
     })),
     ...rows(used.collections).map((r) => ({
       key: 'c' + r.id,
-      label: t('entCap_collection') + ' · ' + content(r.name, locale),
-      href: '/collections/' + r.id,
+      label: content(r.name, locale) || t('untitled'),
+      slot: t(r.isVideo ? 'handoffCategoryVideo' : 'handoffCategoryCover'),
+      href: '/collections/' + r.id + '#section-media',
+      blocking: true,
     })),
     ...rows(used.slides).map((r) => ({
       key: 's' + r.id,
-      label:
-        t('entCap_hero_slide') +
-        ' · ' +
-        (content(r.name ?? r.headline, locale) || t('untitled')),
-      href: '/hero/' + r.id,
+      label: content(r.name ?? r.headline, locale) || t('untitled'),
+      slot: t('handoffHomepageMedia'),
+      href: '/hero/' + r.id + '#section-media',
+      blocking: true,
     })),
   ];
-  void collections;
+  const blockers = whereUsed.filter((entry) => entry.blocking);
   return (
     <EditorLayout
       back={{ href: '/media', label: t('media') }}
       title={name}
       loading={!v || !row}
+      menuGuide="media-menu"
       editor={editor as never}
       onMarkReviewed={(code) => v && editor.replaceAll(markReviewed(v, code))}
       banner={
@@ -385,12 +459,13 @@ export function MediaDetail({ id }: { id: string }) {
         {
           label: t('archive'),
           tone: 'danger',
+          guide: 'media-archive',
           onSelect: async () => {
-            if (whereUsed.length) {
+            if (blockers.length) {
               await confirm({
                 title: t('cannotArchiveTitle'),
                 body: t('cannotArchiveBody'),
-                details: whereUsed.map((w) => w.label),
+                details: blockers.map((w) => `${w.label} · ${w.slot}`),
                 confirmLabel: t('ok'),
               });
               return;
@@ -401,6 +476,7 @@ export function MediaDetail({ id }: { id: string }) {
                 body: t('archiveMediaBody'),
                 confirmLabel: t('archive'),
                 tone: 'danger',
+                guide: 'media-archive-confirm',
               })
             ) {
               try {
@@ -521,13 +597,35 @@ export function MediaDetail({ id }: { id: string }) {
                 id: 'used',
                 label: t('whereUsed'),
                 content: !whereUsed.length ? (
-                  <p className="muted">{t('notUsedAnywhere')}</p>
+                  <div className="handoff-inline-actions">
+                    <p className="muted">{t('notUsedAnywhere')}</p>
+                    <AppLink
+                      className="btn"
+                      href="/media?action=upload"
+                      data-guide="media-replace"
+                    >
+                      {t('handoffUploadReplacement')}
+                    </AppLink>
+                  </div>
                 ) : (
-                  <ul className="simple-list">
+                  <ul className="simple-list handoff-media-usage">
                     {whereUsed.map((w) => (
                       <li key={w.key}>
-                        <AppLink href={w.href} className="simple-row">
-                          <span className="simple-main">{w.label}</span>
+                        <div>
+                          <strong>{w.label}</strong>
+                          <p className="muted small">{w.slot}</p>
+                        </div>
+                        <AppLink
+                          href={w.href}
+                          className="btn"
+                          data-guide="media-replace"
+                          aria-label={t('handoffReplaceUsage', {
+                            name: w.label,
+                            slot: w.slot,
+                          })}
+                        >
+                          <ArrowUpRight size={16} aria-hidden />
+                          {t('replace')}
                         </AppLink>
                       </li>
                     ))}

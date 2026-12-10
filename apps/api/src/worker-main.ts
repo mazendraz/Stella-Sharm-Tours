@@ -53,6 +53,45 @@ const mailer = createTransport({
     ? { auth: { user: cfg.SMTP_USER, pass: cfg.SMTP_PASSWORD } }
     : {}),
 });
+// Staff booking notifications depend on this transport (audit 2026-12 OPS-02:
+// production ran for weeks with an empty SMTP password and nobody noticed).
+// Verify the login at start and hourly; record the result for the monitor
+// (infra/monitoring/check.sh). Never exit: the worker also refreshes the site.
+const mailStatusFile =
+  process.env.WORKER_MAIL_STATUS_FILE ?? '/tmp/worker-mail-status';
+function mailConfigProblem(user?: string, password?: string) {
+  if (Boolean(user) !== Boolean(password))
+    return 'SMTP_USER and SMTP_PASSWORD must be set together';
+  if ([cfg.SMTP_HOST, user, password].some((v) => v?.startsWith('REPLACE_')))
+    return 'SMTP settings still contain a REPLACE_ placeholder';
+  return null;
+}
+async function checkMail() {
+  let status = 'ok';
+  const problem = mailConfigProblem(cfg.SMTP_USER, cfg.SMTP_PASSWORD);
+  if (problem) status = 'failed:' + problem;
+  else
+    try {
+      await mailer.verify();
+    } catch (error) {
+      const e = error as { code?: string; responseCode?: number };
+      // Codes only: SMTP responses can echo the account name.
+      status = `failed:${e.code ?? 'unknown'}${e.responseCode ? ' ' + e.responseCode : ''}`;
+    }
+  await writeFile(mailStatusFile, status + '\n', { mode: 0o600 }).catch(
+    () => {},
+  );
+  if (status === 'ok') logger.info('Mail transport verified');
+  else {
+    logger.error(
+      { status },
+      'Mail transport unusable: staff notifications will fail',
+    );
+    void reportOperationalError('worker', 'mail_transport_failed');
+  }
+}
+void checkMail();
+setInterval(() => void checkMail(), 3600000).unref();
 const worker = await startWorker(
   db,
   pool,

@@ -18,6 +18,7 @@ export function PublishBlocker({
   uses,
   scenes,
   onDismiss,
+  onOpenStory,
 }: {
   error: unknown;
   /** mediaId -> human labels of where this trip uses the file. */
@@ -25,6 +26,7 @@ export function PublishBlocker({
   /** story scene id -> its title, for stops that have no media. */
   scenes: Record<string, string>;
   onDismiss: () => void;
+  onOpenStory?: () => void;
 }) {
   const { t, errorText } = useAdmin();
   const details = error instanceof ApiError ? error.details : {};
@@ -51,9 +53,19 @@ export function PublishBlocker({
         tone="danger"
         action={
           <span className="callout-actions">
-            <a className="btn btn-sm btn-primary" href="#section-story">
-              {t('goToStory')}
-            </a>
+            {onOpenStory ? (
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                onClick={onOpenStory}
+              >
+                {t('goToStory')}
+              </button>
+            ) : (
+              <a className="btn btn-sm btn-primary" href="#section-story">
+                {t('goToStory')}
+              </a>
+            )}
             {dismiss}
           </span>
         }

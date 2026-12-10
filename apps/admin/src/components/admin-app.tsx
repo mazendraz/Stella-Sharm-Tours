@@ -82,6 +82,10 @@ const Activity = dynamic(() =>
 const Account = dynamic(() =>
   import('../screens/account').then((m) => m.Account),
 );
+const Guidance = dynamic(
+  () => import('./guidance').then((module) => module.Guidance),
+  { ssr: false },
+);
 
 export function AdminApp() {
   const { me, loading } = useAdmin();
@@ -91,7 +95,7 @@ export function AdminApp() {
         <Skeleton rows={3} />
       </main>
     );
-  if (!me) return <Auth key="signed-out" />;
+  if (!me?.mfa_passed) return <Auth key={me?.id ?? 'signed-out'} />;
   return (
     <ConfirmProvider>
       <GuardProvider>
@@ -185,7 +189,7 @@ function Routes() {
       break;
     case 'translations':
     case 'queue':
-      screen = guard('advanced', <Translations />);
+      screen = guard('translations', <Translations />);
       break;
     case 'settings':
       screen =
@@ -227,12 +231,13 @@ function Routes() {
     default:
       screen = <NotFound />;
   }
-  const current = activeNav(path);
+  const current = activeNav(path, search.get('tab'));
   return (
     <AppShell path={path} title={t(current === 'more' ? 'more' : current)}>
       <Suspense key={path} fallback={<Skeleton rows={3} />}>
         {screen}
       </Suspense>
+      <Guidance />
     </AppShell>
   );
 }
@@ -262,7 +267,7 @@ function TripsIndex() {
           href={id === 'trips' ? '/trips' : '/trips?tab=' + id}
           aria-current={selected === id ? 'page' : undefined}
         >
-          {t(id)}
+          {t(id === 'collections' ? 'navTripCategories' : id)}
           {count === undefined ? '' : ' · ' + count}
         </AppLink>
       ))}

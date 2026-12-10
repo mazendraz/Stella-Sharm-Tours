@@ -1,0 +1,262 @@
+{
+  "tripTaskSchedule": [
+    "Days & times",
+    "Giorni e orari",
+    "Días y horarios",
+    "Jours et horaires",
+    "Tage und Uhrzeiten",
+    "Дни и время",
+    "Günler ve saatler",
+    "الأيام والمواعيد"
+  ],
+  "tripTaskInformation": [
+    "Trip information",
+    "Informazioni sull’escursione",
+    "Información de la excursión",
+    "Informations sur l’excursion",
+    "Ausflugsinformationen",
+    "Информация об экскурсии",
+    "Gezi bilgileri",
+    "معلومات الرحلة"
+  ],
+  "tripTaskItinerary": [
+    "Trip itinerary",
+    "Itinerario dell’escursione",
+    "Itinerario de la excursión",
+    "Itinéraire de l’excursion",
+    "Ausflugsprogramm",
+    "Программа экскурсии",
+    "Gezi programı",
+    "برنامج الرحلة"
+  ],
+  "tripTaskMedia": [
+    "Photos & videos",
+    "Foto e video",
+    "Fotos y vídeos",
+    "Photos et vidéos",
+    "Fotos und Videos",
+    "Фото и видео",
+    "Fotoğraf ve videolar",
+    "الصور والفيديوهات"
+  ],
+  "tripTaskAdvanced": [
+    "Advanced settings",
+    "Impostazioni avanzate",
+    "Ajustes avanzados",
+    "Paramètres avancés",
+    "Erweiterte Einstellungen",
+    "Расширенные настройки",
+    "Gelişmiş ayarlar",
+    "الإعدادات المتقدمة"
+  ],
+  "tripTaskHint_prices": [
+    "Edit rates, pricing options and group or private format.",
+    "Modifica tariffe, opzioni di prezzo e modalità di gruppo o privata.",
+    "Edita las tarifas, las opciones de precio y la modalidad en grupo o privada.",
+    "Modifiez les tarifs, les options tarifaires et le format en groupe ou privé.",
+    "Tarife, Preisoptionen sowie Gruppen- und Privatformat bearbeiten.",
+    "Измените тарифы, варианты цен и формат экскурсии.",
+    "Ücretleri, fiyat seçeneklerini ve grup veya özel gezi türünü düzenleyin.",
+    "عدّل الأسعار وخيارات التسعير ونوع الرحلة، جماعية أو خاصة."
+  ],
+  "tripTaskHint_schedule": [
+    "Set operating days, departure times and duration.",
+    "Imposta giorni, orari di partenza e durata.",
+    "Define los días de operación, las salidas y la duración.",
+    "Réglez les jours, les horaires de départ et la durée.",
+    "Ausflugstage, Abfahrtszeiten und Dauer festlegen.",
+    "Укажите дни проведения, время отправления и длительность.",
+    "Gezi günlerini, kalkış saatlerini ve süreyi belirleyin.",
+    "حدّد أيام التشغيل ومواعيد التحرك والمدة."
+  ],
+  "tripTaskHint_information": [
+    "Edit the name, description and what is included.",
+    "Modifica nome, descrizione e servizi inclusi.",
+    "Edita el nombre, la descripción y lo que incluye la excursión.",
+    "Modifiez le nom, la description et ce qui est inclus.",
+    "Name, Beschreibung und enthaltene Leistungen bearbeiten.",
+    "Измените название, описание и список включённых услуг.",
+    "Adı, açıklamayı ve geziye dahil olanları düzenleyin.",
+    "عدّل الاسم والوصف والخدمات المشمولة."
+  ],
+  "tripTaskHint_itinerary": [
+    "Manage day plans, story stops and map locations.",
+    "Gestisci programmi giornalieri, tappe della storia e punti sulla mappa.",
+    "Gestiona los planes del día, las paradas de la historia y las ubicaciones del mapa.",
+    "Gérez les programmes, les étapes de la story et les lieux sur la carte.",
+    "Tagespläne, Story-Stationen und Kartenpunkte verwalten.",
+    "Управляйте планом дня, остановками истории и точками на карте.",
+    "Günlük planları, hikâye duraklarını ve harita konumlarını yönetin.",
+    "رتّب برنامج اليوم ومحطات قصة الرحلة والمواقع على الخريطة."
+  ],
+  "tripTaskHint_media": [
+    "Change the cover, gallery and videos.",
+    "Cambia la copertina, la galleria e i video.",
+    "Cambia la portada, la galería y los vídeos.",
+    "Changez la couverture, la galerie et les vidéos.",
+    "Titelbild, Galerie und Videos ändern.",
+    "Измените обложку, галерею и видео.",
+    "Kapak görselini, galeriyi ve videoları değiştirin.",
+    "غيّر صورة الغلاف ومعرض الصور والفيديوهات."
+  ],
+  "tripTaskHint_translations": [
+    "Review the website copy in each language.",
+    "Rivedi i testi del sito in ogni lingua.",
+    "Revisa los textos del sitio web en cada idioma.",
+    "Relisez les textes du site dans chaque langue.",
+    "Website-Texte in allen Sprachen überprüfen.",
+    "Проверьте тексты сайта на каждом языке.",
+    "Web sitesi metinlerini her dilde gözden geçirin.",
+    "راجع نصوص الموقع بكل لغة."
+  ],
+  "tripTaskHint_advanced": [
+    "Manage the page address, search appearance and change history.",
+    "Gestisci indirizzo della pagina, anteprima di ricerca e cronologia.",
+    "Gestiona la dirección de la página, su apariencia en buscadores y el historial.",
+    "Gérez l’adresse de la page, l’affichage dans les recherches et l’historique.",
+    "Seitenadresse, Darstellung in der Suche und Änderungsverlauf verwalten.",
+    "Управляйте адресом страницы, отображением в поиске и историей изменений.",
+    "Sayfa adresini, arama görünümünü ve değişiklik geçmişini yönetin.",
+    "عدّل رابط الصفحة وظهورها في البحث، وراجع سجل التغييرات."
+  ],
+  "tripAllTasks": [
+    "All editing tasks",
+    "Tutte le attività di modifica",
+    "Todas las tareas de edición",
+    "Toutes les tâches de modification",
+    "Alle Bearbeitungsaufgaben",
+    "Все разделы редактирования",
+    "Tüm düzenleme işlemleri",
+    "كل مهام التعديل"
+  ],
+  "tripWizardBasics": [
+    "Basic information",
+    "Informazioni di base",
+    "Información básica",
+    "Informations de base",
+    "Grundinformationen",
+    "Основная информация",
+    "Temel bilgiler",
+    "المعلومات الأساسية"
+  ],
+  "tripWizardSchedule": [
+    "Schedule & experience",
+    "Orari e programma",
+    "Horarios y experiencia",
+    "Horaires et expérience",
+    "Zeiten und Ablauf",
+    "Расписание и программа",
+    "Program ve deneyim",
+    "المواعيد والبرنامج"
+  ],
+  "tripWizardMedia": [
+    "Photos & content",
+    "Foto e contenuti",
+    "Fotos y contenido",
+    "Photos et contenu",
+    "Fotos und Inhalte",
+    "Фото и материалы",
+    "Fotoğraflar ve içerik",
+    "الصور والمحتوى"
+  ],
+  "tripWizardReview": [
+    "Review & publish",
+    "Rivedi e pubblica",
+    "Revisar y publicar",
+    "Vérifier et publier",
+    "Prüfen und veröffentlichen",
+    "Проверка и публикация",
+    "İncele ve yayınla",
+    "المراجعة والنشر"
+  ],
+  "tripWizardStep": [
+    "Step {current} of {total} · {name}",
+    "Passaggio {current} di {total} · {name}",
+    "Paso {current} de {total} · {name}",
+    "Étape {current} sur {total} · {name}",
+    "Schritt {current} von {total} · {name}",
+    "Шаг {current} из {total} · {name}",
+    "{current}/{total}. adım · {name}",
+    "الخطوة {current} من {total} · {name}"
+  ],
+  "tripWizardProgress": [
+    "Trip setup progress",
+    "Avanzamento della configurazione",
+    "Progreso de la configuración",
+    "Avancement de la création",
+    "Fortschritt der Ausflugseinrichtung",
+    "Этапы создания экскурсии",
+    "Gezi kurulumunun ilerleyişi",
+    "خطوات إعداد الرحلة"
+  ],
+  "tripWizardDraftSaved": [
+    "Trip draft saved",
+    "Bozza dell’escursione salvata",
+    "Borrador de la excursión guardado",
+    "Brouillon de l’excursion enregistré",
+    "Ausflugsentwurf gespeichert",
+    "Черновик экскурсии сохранён",
+    "Gezi taslağı kaydedildi",
+    "مسودة الرحلة اتحفظت"
+  ],
+  "tripWizardChooseCategory": [
+    "Choose a category",
+    "Scegli una categoria",
+    "Elige una categoría",
+    "Choisissez une catégorie",
+    "Kategorie wählen",
+    "Выберите категорию",
+    "Kategori seçin",
+    "اختار فئة"
+  ],
+  "tripWizardResume": [
+    "Continue setup",
+    "Continua la configurazione",
+    "Continuar la configuración",
+    "Reprendre la création",
+    "Einrichtung fortsetzen",
+    "Продолжить настройку",
+    "Kuruluma devam et",
+    "كمّل إعداد الرحلة"
+  ],
+  "tripWizardNotAdded": [
+    "Not added yet",
+    "Da aggiungere",
+    "Pendiente de añadir",
+    "À ajouter",
+    "Noch nicht hinzugefügt",
+    "Пока не добавлено",
+    "Henüz eklenmedi",
+    "لسه ما اتضافش"
+  ],
+  "tripWizardManagerPublishes": [
+    "A manager or owner can publish this trip after review.",
+    "Un responsabile o il titolare può pubblicare l’escursione dopo la revisione.",
+    "Un responsable o el propietario puede publicar la excursión después de revisarla.",
+    "Un responsable ou le propriétaire peut publier l’excursion après vérification.",
+    "Ein Manager oder Inhaber kann den Ausflug nach der Prüfung veröffentlichen.",
+    "После проверки экскурсию может опубликовать менеджер или владелец.",
+    "Bir yönetici veya işletme sahibi incelemeden sonra geziyi yayınlayabilir.",
+    "المدير أو صاحب الشركة يقدر ينشر الرحلة بعد المراجعة."
+  ],
+  "tripPrimaryLanguage": [
+    "Source language",
+    "Lingua di partenza",
+    "Idioma de origen",
+    "Langue source",
+    "Ausgangssprache",
+    "Исходный язык",
+    "Kaynak dil",
+    "اللغة الأصلية"
+  ],
+  "tripTranslationHelp": [
+    "Choose a website language. Open the relevant task to edit translated fields there.",
+    "Scegli una lingua del sito. Apri la sezione pertinente per modificare i campi tradotti.",
+    "Elige un idioma del sitio web. Abre la tarea correspondiente para editar los campos traducidos.",
+    "Choisissez une langue du site. Ouvrez la section voulue pour modifier les champs traduits.",
+    "Wähle eine Website-Sprache. Öffne die passende Aufgabe, um deren übersetzte Felder zu bearbeiten.",
+    "Выберите язык сайта. Откройте нужный раздел, чтобы отредактировать переведённые поля.",
+    "Bir web sitesi dili seçin. Çevrilmiş alanları düzenlemek için ilgili işlemi açın.",
+    "اختار لغة الموقع وافتح المهمة المناسبة عشان تعدّل النصوص المترجمة فيها."
+  ]
+}

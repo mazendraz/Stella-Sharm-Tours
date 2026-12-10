@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
+import { connectionHints, heroVideoAllowed } from '@/lib/hero-video-policy';
 import {
   Pause,
   Play,
@@ -32,6 +33,7 @@ function HeroLayer({
   playing,
   onVideo,
   onEnded,
+  onStarted,
 }: {
   slide: Slide;
   source: string | null;
@@ -41,6 +43,7 @@ function HeroLayer({
   playing: boolean;
   onVideo: (v: HTMLVideoElement | null) => void;
   onEnded: () => void;
+  onStarted?: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null),
     [posterReady, setPosterReady] = useState(false),
@@ -92,7 +95,10 @@ function HeroLayer({
           playsInline
           preload="auto"
           aria-hidden="true"
-          onPlaying={() => setOn(true)}
+          onPlaying={() => {
+            setOn(true);
+            onStarted?.();
+          }}
           onEnded={onEnded}
         />
       )}
@@ -120,7 +126,10 @@ export function StoryHero({
     [manual, setManual] = useState(false),
     [reduce, setReduce] = useState(true),
     [desktop, setDesktop] = useState(false),
-    [previous, setPrevious] = useState<Slide | null>(null);
+    [previous, setPrevious] = useState<Slide | null>(null),
+    // Id of the slide whose video is already playing; only then is the next
+    // slide's video fetched, so it never competes with the current one.
+    [started, setStarted] = useState<string | null>(null);
   const overlay = useTripStore((s) => s.overlay),
     request = useTripStore((s) => !!s.request);
   const stage = useRef<HTMLDivElement>(null),
@@ -143,9 +152,17 @@ export function StoryHero({
       ? ((desktop ? s.cover?.video?.horizontal : s.cover?.video?.vertical) ??
         null)
       : null;
-  const saveData = () =>
-    !!(navigator as Navigator & { connection?: { saveData?: boolean } })
-      .connection?.saveData;
+  // Distinct clips loaded in this page view (bandwidth budget, see
+  // lib/hero-video-policy.ts).
+  const played = useRef(new Set<string>());
+  const videoOk = (s: Slide | null | undefined) =>
+    !!s &&
+    heroVideoAllowed({
+      slideId: s.id,
+      played: played.current,
+      reducedMotion: reduce,
+      connection: connectionHints(),
+    });
   function show(next: number) {
     if (!filtered.length) return;
     const to = (next + filtered.length) % filtered.length;
@@ -229,7 +246,7 @@ export function StoryHero({
   // follows the video's own time. An image slide uses its duration_s.
   useEffect(() => {
     if (!active || paused) return;
-    const expectsVideo = !!sourceOf(active) && !saveData();
+    const expectsVideo = !!sourceOf(active) && videoOk(active);
     let frame = 0,
       last = performance.now();
     const tick = (now: number) => {
@@ -267,6 +284,11 @@ export function StoryHero({
   if (!active) return null;
   // Outgoing slide first, incoming on top. Keys keep each slide's element
   // (and its playing video) while it fades out under the new one.
+  const upcoming = count > 1 ? filtered[(current + 1) % count] : undefined,
+    nextSource =
+      started === active.id && upcoming && videoOk(upcoming)
+        ? sourceOf(upcoming)
+        : null;
   const layers = (
     previous && previous.id !== active.id ? [previous, active] : [active]
   ).map((s, i) => ({
@@ -296,7 +318,7 @@ export function StoryHero({
           <HeroLayer
             key={slide.id}
             slide={slide}
-            source={reduce || saveData() ? null : sourceOf(slide)}
+            source={videoOk(slide) ? sourceOf(slide) : null}
             active={!leaving}
             fadeIn={!leaving && !!previous}
             first={filtered[0]?.id === slide.id && !previous}
@@ -307,8 +329,26 @@ export function StoryHero({
             onEnded={() => {
               if (!leaving) finish();
             }}
+            onStarted={() => {
+              if (!leaving) {
+                played.current.add(slide.id);
+                setStarted(slide.id);
+              }
+            }}
           />
         ))}
+        {nextSource && (
+          // Warms the HTTP cache so the next slide's video starts at once.
+          <video
+            key={nextSource}
+            src={nextSource}
+            preload="auto"
+            muted
+            playsInline
+            hidden
+            aria-hidden="true"
+          />
+        )}
       </div>
       <div className="story-bars" aria-hidden="true" ref={bars}>
         {filtered.map((s) => (

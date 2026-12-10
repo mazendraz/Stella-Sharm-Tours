@@ -928,6 +928,60 @@
       "de": "In Qurna stehen steinerne Säulen am Tempel Sethos’ I.",
       "ru": "В Курне каменные колонны отмечают место храма Сети I.",
       "tr": "Kurna’da taş sütunlar I. Seti Tapınağı’nı işaret ediyor."
+    },
+    "sharm-start": {
+      "en": "The journey starts in Sharm El Sheikh.",
+      "it": "Il viaggio parte da Sharm El Sheikh.",
+      "es": "El viaje empieza en Sharm El Sheikh.",
+      "fr": "Le voyage commence à Charm el-Cheikh.",
+      "de": "Die Reise beginnt in Sharm El Sheikh.",
+      "ru": "Путешествие начинается в Шарм-эль-Шейхе.",
+      "tr": "Yolculuk Şarm El Şeyh’te başlıyor."
+    },
+    "peaks": {
+      "en": "High rocky peaks surround the route to Mount Sinai.",
+      "it": "Alte cime rocciose circondano la strada verso il Monte Sinai.",
+      "es": "Altas cumbres rocosas rodean el camino hacia el monte Sinaí.",
+      "fr": "De hauts sommets rocheux entourent la route du mont Sinaï.",
+      "de": "Hohe Felsgipfel umgeben den Weg zum Berg Sinai.",
+      "ru": "Высокие скалистые вершины окружают путь к горе Синай.",
+      "tr": "Sina Dağı yolunu yüksek kayalık zirveler çevreliyor."
+    },
+    "statue": {
+      "en": "A carved statue of Queen Hatshepsut at her temple.",
+      "it": "Una statua scolpita della regina Hatshepsut nel suo tempio.",
+      "es": "Una estatua tallada de la reina Hatshepsut en su templo.",
+      "fr": "Une statue sculptée de la reine Hatchepsout dans son temple.",
+      "de": "Eine gemeißelte Statue der Königin Hatschepsut in ihrem Tempel.",
+      "ru": "Каменная статуя царицы Хатшепсут в её храме.",
+      "tr": "Kraliçe Hatşepsut’un tapınağındaki oyma heykeli."
+    },
+    "eilat": {
+      "en": "Eilat lies at the head of the Gulf of Aqaba.",
+      "it": "Eilat si trova all’estremità del Golfo di Aqaba.",
+      "es": "Eilat se encuentra al fondo del golfo de Áqaba.",
+      "fr": "Eilat se trouve au fond du golfe d’Aqaba.",
+      "de": "Eilat liegt am nördlichen Ende des Golfs von Akaba.",
+      "ru": "Эйлат расположен в вершине залива Акаба.",
+      "tr": "Eilat, Akabe Körfezi’nin en ucunda yer alır."
+    },
+    "stanley": {
+      "en": "Stanley Bridge spans a bay on Alexandria’s seafront.",
+      "it": "Il ponte Stanley attraversa una baia sul lungomare di Alessandria.",
+      "es": "El puente Stanley cruza una bahía del paseo marítimo de Alejandría.",
+      "fr": "Le pont Stanley enjambe une baie du front de mer d’Alexandrie.",
+      "de": "Die Stanley-Brücke überspannt eine Bucht an Alexandrias Uferpromenade.",
+      "ru": "Мост Стэнли перекинут через бухту на набережной Александрии.",
+      "tr": "Stanley Köprüsü, İskenderiye sahilinde bir koyun üzerinden geçer."
+    },
+    "nabq": {
+      "en": "A long pier reaches into the sea at Nabq Bay.",
+      "it": "Un lungo pontile si allunga nel mare a Nabq Bay.",
+      "es": "Un largo muelle se adentra en el mar en la bahía de Nabq.",
+      "fr": "Une longue jetée s’avance dans la mer à Nabq Bay.",
+      "de": "Ein langer Steg führt in Nabq Bay ins Meer.",
+      "ru": "Длинный пирс уходит в море в бухте Набк.",
+      "tr": "Nabq Koyu’nda uzun bir iskele denize uzanıyor."
     }
   }
 }

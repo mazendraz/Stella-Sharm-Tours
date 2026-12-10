@@ -5,6 +5,11 @@ import { and, eq, isNull, ne } from 'drizzle-orm';
 import type { Database } from '@stella/db';
 import { media, publicMediaRenditions } from '@stella/db/schema';
 import { inside } from './media';
+// Public renditions are content-addressed (media.ts storage key), so a URL never
+// changes bytes and browsers may keep them for a year (audit 2026-12 PERF-03,
+// replacing the one-hour policy of 2026-12-05). A rights withdrawal stops the
+// server at once; a copy a visitor already downloaded stays in their browser.
+export const PUBLIC_MEDIA_CACHE_CONTROL = 'public, max-age=31536000, immutable';
 export const processedPath =
   /^[a-f0-9]{2}\/[a-f0-9]{64}\/(?:(?:160|480|768|1200|1920)\.(?:jpg|webp|avif)|poster\.(?:jpg|avif)|mp4_[vh]\.mp4)$/;
 export async function publicRenditionAllowed(db: Database, storageKey: string) {
@@ -131,7 +136,7 @@ export async function serveProcessed(
     'Content-Length': String(end - start + 1),
     'Accept-Ranges': 'bytes',
     'Cache-Control': publicAsset
-      ? 'public, no-cache, must-revalidate'
+      ? PUBLIC_MEDIA_CACHE_CONTROL
       : 'private, no-store',
     'X-Content-Type-Options': 'nosniff',
     'Cross-Origin-Resource-Policy': publicAsset ? 'cross-origin' : 'same-site',

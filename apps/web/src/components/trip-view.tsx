@@ -195,22 +195,28 @@ export function TripView({
         </div>
         <section className="price-block">
           <h2>{t('prices')}</h2>
-          {trip.prices.map((p) => (
-            <div className="price-row" key={p.id}>
-              <span>
-                <Content value={p.label} />
-              </span>
-              <strong>
-                <bdi>
-                  {p.amount_eur === null
-                    ? t('onRequest')
-                    : money(p.amount_eur, locale, currency)}
-                </bdi>{' '}
-                <small>/ {t(p.unit === 'group' ? 'groupUnit' : p.unit)}</small>
-              </strong>
-            </div>
-          ))}
-          <p className="small-text">{t('childrenAsk')}</p>
+          {trip.prices
+            .filter((p) => p.unit !== 'child' || p.amount_eur !== null)
+            .map((p) => (
+              <div className="price-row" key={p.id}>
+                <span>
+                  <Content value={p.label} />
+                </span>
+                <strong>
+                  <bdi>
+                    {p.amount_eur === null
+                      ? t('onRequest')
+                      : money(p.amount_eur, locale, currency)}
+                  </bdi>{' '}
+                  <small>
+                    / {t(p.unit === 'group' ? 'groupUnit' : p.unit)}
+                  </small>
+                </strong>
+              </div>
+            ))}
+          {trip.prices.some(
+            (p) => p.unit === 'person' && p.amount_eur !== null,
+          ) && <p className="small-text">{t('childPriceFallback')}</p>}
         </section>
         {trip.description && (
           <p className="body-copy">

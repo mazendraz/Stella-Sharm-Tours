@@ -30,17 +30,36 @@ www.{$WEB_HOST} {
   import security
   redir https://{$WEB_HOST}{uri} 308
 }
+# stella:admin-gate (audit 2026-12 SEC-01). The admin host asks for a browser
+# password before the staff sign-in and serves the staff API on the same
+# origin. The password is created on the server at deploy time
+# (infra/lib.sh ensure_admin_gate); the import is empty until then.
 {$ADMIN_HOST} {
   import security
   header X-Robots-Tag "noindex, nofollow"
-  reverse_proxy admin:3001
+  import /config/stella-admin-auth*.caddy
+  handle /v1/* {
+    request_body {
+      max_size 301MB
+    }
+    reverse_proxy api:4000 {
+      header_up X-Forwarded-For {remote_host}
+    }
+  }
+  handle {
+    reverse_proxy admin:3001
+  }
 }
 {$API_HOST} {
   import security
+  # Public JSON only (site data is ~84 KB raw). Staff endpoints are not served
+  # here, so no secret-bearing response is compressed (BREACH).
+  encode zstd gzip
   request_body {
     max_size 301MB
   }
-  @private path /media/* /readyz /internal/*
+  # Staff endpoints are served only through the admin host (behind its gate).
+  @private path /media/* /readyz /internal/* /v1/admin /v1/admin/*
   respond @private 404
   reverse_proxy api:4000 {
     header_up X-Forwarded-For {remote_host}
@@ -49,15 +68,4 @@ www.{$WEB_HOST} {
 {$MEDIA_HOST} {
   import security
   import public_media
-}
-# Staging shares this VPS and has no published ports: its gateway (on
-# stella_gateway) authenticates every request and sends noindex headers.
-staging.{$WEB_HOST}, staging-admin.{$WEB_HOST}, staging-api.{$WEB_HOST}, staging-media.{$WEB_HOST} {
-  import security
-  request_body {
-    max_size 301MB
-  }
-  reverse_proxy stella-staging-gateway:8080 {
-    header_up X-Forwarded-For {remote_host}
-  }
 }
