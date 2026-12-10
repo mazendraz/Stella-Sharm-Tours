@@ -1,7 +1,7 @@
 # Stella Sharm Tours — Handover / تسليم المشروع
 
 This file contains **no passwords or keys**. They live only on the server (`/srv/stella/production/env/`, owner-only files) and in the accounts listed in §8.
-هذا الملف **لا يحتوي على أي كلمة مرور أو مفتاح**. كلها موجودة فقط على الخادم وفي الحسابات المذكورة في القسم 7.
+هذا الملف **لا يحتوي على أي كلمة مرور أو مفتاح**. كلها موجودة فقط على الخادم وفي الحسابات المذكورة في القسم ٨.
 
 ---
 
