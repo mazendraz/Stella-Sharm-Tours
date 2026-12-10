@@ -11,6 +11,8 @@ import type { Database } from '@stella/db';
  * - admin writes in this process clear it and notify the other processes;
  * - the worker sends `pg_notify('stella_catalog')` before it asks the website
  *   to refresh (translations, exchange rates, publishing jobs);
+ * - table triggers (migration 0025) notify on every other write to a
+ *   catalog table, e.g. operator SQL, at commit;
  * - every API process LISTENs on that channel.
  * While the listener is not connected the cache is bypassed, so a lost
  * connection can never serve stale prices or withdrawn trips.
