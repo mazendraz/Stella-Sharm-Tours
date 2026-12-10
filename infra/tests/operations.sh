@@ -43,14 +43,6 @@ cat > "$suite/bin/df" <<'FAKE'
 #!/usr/bin/env bash
 printf 'Filesystem 1024-blocks Used Available Capacity Mounted\ntest 1000 100 900 10%% /\n'
 FAKE
-cat > "$suite/bin/rsync" <<'FAKE'
-#!/usr/bin/env bash
-if flock -n "$STELLA_ROOT/staging/deploy.lock" -c true; then
-  echo 'Staging lock was released before media copy' >&2
-  exit 1
-fi
-exit 0
-FAKE
 chmod +x "$suite/bin/"*
 export PATH="$suite/bin:$PATH"
 
@@ -82,7 +74,7 @@ new_case() {
   export STELLA_ROOT="$suite/$1"
   export FAKE_TRACE="$STELLA_ROOT/trace" FAKE_ONCE="$STELLA_ROOT/once"
   unset RELEASE PROXY_CONFIG_DIR FAKE_FAIL_RELEASE FAKE_MIGRATE_FAIL FAKE_SCRUB_FAIL FAKE_STALE_RELEASE FAKE_IMAGE_REVISION FAKE_BLOCK_RELEASE
-  mkdir -p "$STELLA_ROOT/production/env" "$STELLA_ROOT/production/releases" "$STELLA_ROOT/staging/env" "$STELLA_ROOT/staging/releases"
+  mkdir -p "$STELLA_ROOT/production/env" "$STELLA_ROOT/production/releases"
   : > "$FAKE_TRACE"
   cat > "$STELLA_ROOT/production/compose.env" <<CONF
 COMPOSE_PROJECT_NAME=stella-production
@@ -94,16 +86,7 @@ WEB_HOST=www.stella-sharm.invalid-but-real
 OFFSITE_BACKUP=pending
 RELEASE=$sha_b
 CONF
-  # The staging slot remains only as the scrubbed restore-drill target.
-  cat > "$STELLA_ROOT/staging/compose.env" <<CONF
-COMPOSE_PROJECT_NAME=stella-staging
-DATA_DIR=$STELLA_ROOT/staging
-ENV_DIR=$STELLA_ROOT/staging/env
-POSTGRES_DB=stella_staging
-IMAGE_PREFIX=ghcr.io/test
-RELEASE=$sha_b
-CONF
-  chmod 600 "$STELLA_ROOT/production/compose.env" "$STELLA_ROOT/staging/compose.env"
+  chmod 600 "$STELLA_ROOT/production/compose.env"
   printf '%s\n' "$sha_a" > "$STELLA_ROOT/production/releases/current"
   printf '%s\n' "$sha_b" > "$STELLA_ROOT/production/releases/previous"
   mkdir -p "$STELLA_ROOT/production/releases/$sha_a/proxy" "$STELLA_ROOT/production/releases/$sha_b/proxy"
@@ -160,42 +143,25 @@ if grep -q 'up -d --wait --wait-timeout 180 api' "$FAKE_TRACE"; then exit 1; fi
 [[ $(current) == "$sha_a" ]]
 echo 'PASS: failed migration never starts the new API.'
 
-new_case cross-environment
-sed -i 's/POSTGRES_DB=stella_staging/POSTGRES_DB=stella_prod/' "$STELLA_ROOT/staging/compose.env"
-echo synthetic > "$STELLA_ROOT/source.dump"
-if bash "$repo/infra/backup/restore-to-staging.sh" "$STELLA_ROOT/source.dump" > "$STELLA_ROOT/result" 2>&1; then exit 1; fi
+new_case staging-retired
+mkdir -p "$STELLA_ROOT/staging/releases"
+cp -p "$STELLA_ROOT/production/compose.env" "$STELLA_ROOT/staging/compose.env"
+if bash "$repo/infra/deploy.sh" staging "$sha_c" > "$STELLA_ROOT/result" 2>&1; then echo 'A staging deploy was accepted'; exit 1; fi
+grep -Fq 'only production exists' "$STELLA_ROOT/result"
 [[ ! -s "$FAKE_TRACE" ]]
-echo 'PASS: staging restore refuses production configuration before any Docker action.'
+echo 'PASS: the retired staging environment is refused before any Docker action.'
 
-new_case failed-scrub
-echo synthetic > "$STELLA_ROOT/source.dump"
-export FAKE_SCRUB_FAIL=1
-if bash "$repo/infra/backup/restore-to-staging.sh" "$STELLA_ROOT/source.dump" > "$STELLA_ROOT/result" 2>&1; then exit 1; fi
-grep -q 'stop caddy worker api web admin' "$FAKE_TRACE"
-if grep -q 'up.*api' "$FAKE_TRACE"; then exit 1; fi
-echo 'PASS: failed scrub leaves staging offline.'
-
-new_case successful-restore
-echo synthetic > "$STELLA_ROOT/source.dump"
-bash "$repo/infra/backup/restore-to-staging.sh" "$STELLA_ROOT/source.dump" > "$STELLA_ROOT/result" 2>&1
-grep -q 'dropdb.*stella_staging' "$FAKE_TRACE"
-# Migrations run with the release production runs, matching the dump.
-grep -q "^$sha_a|.*run --rm --no-deps migrate" "$FAKE_TRACE"
-if grep -q 'up.*api' "$FAKE_TRACE"; then exit 1; fi
-echo 'PASS: successful scrub migrates with the production release and leaves the restore drill offline.'
+new_case wrong-database
+sed -i 's/POSTGRES_DB=stella_prod/POSTGRES_DB=stella_staging/' "$STELLA_ROOT/production/compose.env"
+if bash "$repo/infra/deploy.sh" production "$sha_c" > "$STELLA_ROOT/result" 2>&1; then exit 1; fi
+[[ ! -s "$FAKE_TRACE" ]]
+echo 'PASS: a production configuration pointing at another database is refused before any Docker action.'
 
 new_case corrupt-release-record
 printf 'invalid-release\n' > "$STELLA_ROOT/production/releases/current"
 if bash "$repo/infra/deploy.sh" production "$sha_c" > "$STELLA_ROOT/result" 2>&1; then exit 1; fi
 [[ ! -s "$FAKE_TRACE" ]]
 echo 'PASS: corrupt release metadata is refused before any deployment action.'
-
-new_case refresh-lock
-mkdir -p "$STELLA_ROOT/production/backups" "$STELLA_ROOT/production/media"
-touch "$STELLA_ROOT/production/backups/last-success"
-echo synthetic > "$STELLA_ROOT/production/backups/20261112T023000Z.dump"
-bash "$repo/infra/backup/refresh-staging.sh" > "$STELLA_ROOT/result" 2>&1
-echo 'PASS: nightly refresh retains the staging deploy lock through scrub and public-media copy.'
 
 new_case overlapping-deploys
 head_before=$(git -C "$STELLA_GIT_REPO" rev-parse HEAD)
@@ -251,4 +217,4 @@ grep -Fq 'stella-monitor@production.service' "$STELLA_ROOT/alert-journal"
 grep -Fq 'https://alerts.example.test/hooks/synthetic-token' "$STELLA_ROOT/alert-config"
 if grep -Fq 'synthetic-token' "$STELLA_ROOT/alert-argv" "$STELLA_ROOT/alert-journal"; then exit 1; fi
 echo 'PASS: the alert sends only the unit event and keeps the webhook credential out of argv and logs.'
-echo '14 operational safety scenarios passed (simulated Docker and alert transport).'
+echo '12 operational safety scenarios passed (simulated Docker and alert transport).'

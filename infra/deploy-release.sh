@@ -6,11 +6,11 @@
 # that commit's deploy.sh, so a rollback uses the previous release's own files.
 set -euo pipefail
 umask 077
-target=${1:?Usage: deploy-release.sh production|staging SHA|--rollback}
+target=${1:?Usage: deploy-release.sh production SHA|--rollback}
 requested=${2:?Supply a commit SHA or --rollback}
 root=${STELLA_ROOT:-/srv/stella}
 repository=${STELLA_GIT_REPO:-$root/repo}
-[[ "$target" == production || "$target" == staging ]] || exit 2
+[[ "$target" == production ]] || exit 2
 [[ "$root" == /* && -d "$root" ]] || exit 2
 if [[ "$requested" == --rollback ]]; then
   record="$root/$target/releases/previous"
@@ -25,7 +25,7 @@ mkdir -p -- "$store"
 chmod 700 -- "$store"
 checkout="$store/$sha"
 
-# Both environment jobs can share Git objects. None changes its working tree.
+# Concurrent release jobs share Git objects. None changes its working tree.
 exec 7>"$store/.prepare.lock"
 flock 7
 # A new release needs a current origin/main: deploy.sh refuses commits not on it.

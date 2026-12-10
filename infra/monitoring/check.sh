@@ -2,7 +2,7 @@
 set -euo pipefail
 # shellcheck source=infra/lib.sh
 source "$(dirname -- "$0")/../lib.sh"
-load_environment "${1:?Choose production or staging}"
+load_environment "${1:?Usage: production}"
 if [[ -f "$STATE_DIR/current" && -z "${RELEASE:-}" ]]; then export RELEASE; RELEASE=$(read_release "$STATE_DIR/current"); fi
 for service in api worker web admin caddy postgres; do
   container=$(compose ps -q "$service")

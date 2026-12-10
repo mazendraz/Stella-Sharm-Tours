@@ -63,7 +63,7 @@ describe('actual PostgreSQL backup and staging scrub', () => {
       url.pathname = '/stella_staging';
       staging = connectDatabase(url.href);
       await staging.pool.query(
-        await readFile(resolve('infra/backup/scrub-staging.sql'), 'utf8'),
+        await readFile(resolve('infra/backup/scrub-local-copy.sql'), 'utf8'),
       );
       const { rows } = await staging.pool.query(
         `select (select count(*) from trips)::int as trips, (select count(*) from content_translations)::int as translations, (select count(*) from admin_users)+(select count(*) from booking_requests)+(select count(*) from booking_request_receipts)+(select count(*) from sessions)+(select count(*) from auth_tokens)+(select count(*) from admin_devices)+(select count(*) from outbox) as private_rows`,

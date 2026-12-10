@@ -2,7 +2,7 @@
 set -euo pipefail
 # shellcheck source=infra/lib.sh
 source "$(dirname -- "$0")/lib.sh"
-load_environment "${1:?Usage: deploy.sh production|staging SHA|--rollback}"
+load_environment "${1:?Usage: deploy.sh production SHA|--rollback}"
 lock_environment
 requested=${2:?Supply immutable SHA or --rollback}
 previous=''
@@ -29,7 +29,7 @@ export PROXY_CONFIG_DIR="$STATE_DIR/$requested/proxy"
 if [[ ! -d "$PROXY_CONFIG_DIR" ]]; then
   [[ "$rollback" == false ]] || { echo 'Proxy snapshot missing; rollback refused' >&2; exit 1; }
   mkdir -p "$PROXY_CONFIG_DIR"
-  cp "$STELLA_REPO/infra/Caddyfile" "$STELLA_REPO/infra/Caddyfile.staging" "$PROXY_CONFIG_DIR/"
+  cp "$STELLA_REPO/infra/Caddyfile" "$PROXY_CONFIG_DIR/"
   cp -a "$STELLA_REPO/infra/caddy" "$PROXY_CONFIG_DIR/caddy"
 fi
 # Caddy runs as UID 1000, which need not be the deploy account. The snapshot
@@ -53,7 +53,6 @@ if [[ "$ENVIRONMENT" == production ]]; then
   label=$(docker image inspect "$IMAGE_PREFIX/stella-admin:$RELEASE" --format '{{index .Config.Labels "org.stella.admin-ui"}}')
   [[ "$label" != operational-scaffold ]] || { echo 'Production blocked: complete file 05 dashboard first' >&2; exit 1; }
 fi
-docker network inspect stella_gateway >/dev/null 2>&1 || docker network create --subnet 172.30.19.0/24 stella_gateway >/dev/null
 compose up -d --wait postgres
 bash "$STELLA_REPO/infra/backup/backup.sh" "$ENVIRONMENT"
 if [[ "$rollback" == false ]]; then

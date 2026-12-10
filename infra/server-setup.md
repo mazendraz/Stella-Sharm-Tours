@@ -1,5 +1,7 @@
 # VPS setup — Ubuntu 24.04 LTS
 
+> **2026-12: staging retired.** This VPS runs only `production`. Ignore the staging and `stella_gateway` steps below; they are kept for history. Test on a local copy (docs/RUNBOOK.md).
+
 These instructions prepare a new, explicitly selected VPS. Nothing here has been
 run on the developer's Windows computer. Remote acceptance remains a launch gate.
 

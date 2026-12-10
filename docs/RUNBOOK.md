@@ -1,8 +1,8 @@
 # Operations runbook
 
 Runtime preparation: [VPS setup](../infra/server-setup.md). Releases go from
-`main` straight to `production` ([ADR 0002](adr/0002-direct-production-release.md));
-the `staging` slot is only the scrubbed restore-drill target. The staff
+`main` straight to `production` ([ADR 0002](adr/0002-direct-production-release.md)).
+There is no staging on the VPS (retired 2026-12); test on a local copy. The staff
 dashboard is implemented; local verification and remaining acceptance gates
 are in [admin verification](admin-verification.md).
 
@@ -55,7 +55,7 @@ Use an actual released SHA, never the sample. If a rollback itself fails health,
 `deploy.sh` prints "manual incident response required": keep the database,
 check `docker compose ps` / logs for the failing service, and restore from the
 pre-deploy dump in `production/backups/` only if data is damaged (see backups
-below — restore and verify in the staging slot first).
+below — restore and verify in a local copy first).
 
 **Website cache.** The web container keeps its Next data cache in memory
 (`tmpfs`), so a restart or deploy starts it empty and withdrawn trips/pages can
@@ -142,33 +142,20 @@ bash infra/backup/backup.sh production
 # Load owner-only backup.env in a private shell, then:
 restic snapshots --tag stella-production
 bash infra/backup/restore-snapshot.sh SNAPSHOT_ID /srv/stella/recovery-YYYYMMDD
-bash infra/backup/restore-to-staging.sh /absolute/restored/path/database.dump
 ```
 
 `restore-snapshot.sh` requires an explicit snapshot ID and a **new** directory,
-runs `restic check` and verifies restored files. `restore-to-staging.sh` refuses
-production project/path/DB settings, holds a deploy lock and stops the gateway
-and apps. It restores **only stella_staging**, deletes requests, sessions,
-staff identities, auth tokens, outbox, audit/revisions/drafts, reviews and the
-job schema, then reapplies reviewed migrations/role grants with the release
-production runs (staging receives no releases of its own). Staging stays
-**stopped even on success**, until the operator imports approved public media
-and provisions a separate staging owner. On failure it stays offline.
+runs `restic check` and verifies restored files.
 
-Never copy production originals/auth keys/env files into staging. Selectively
-copy only processed public variants referenced by published content, after
-checking rights. Restic backups contain private originals/DB dumps; recovery
-storage is owner-only and encrypted at rest/off-site. Test an actual image and
-video after restore, plus all seven core locales, totals, auth and a synthetic
-booking to isolated Mailpit. Record snapshot ID, age, restore duration and result.
-The local dump drill is not evidence of an off-site/provider restore.
-
-Optional `stella-staging-refresh.timer` runs at 02:45 Cairo, after the backup.
-Its script requires a fresh production dump, restores/scrubs only staging and
-copies only public processed media (no originals/keys), without deleting existing
-staging files. It **leaves staging stopped**. Keep this timer disabled until the
-operator has arranged separate staging account/media reprovisioning and accepts
-that nightly testing data is replaced. It is never enabled by the setup script.
+**Local copy for testing and restore drills** (never on the production server):
+restore the dump into a throwaway PostgreSQL container on another machine, apply
+`infra/backup/scrub-local-copy.sql` (deletes requests, sessions, staff
+identities, auth tokens, outbox, audit/revisions/drafts, reviews and the job
+schema), create a local test owner and copy processed public media. Mail goes to
+a local Mailpit. Never copy env files, keys or originals' private material. Test
+an actual image and video after restore, plus all seven core locales, totals,
+auth and a synthetic booking. Record snapshot ID, age, restore duration and
+result. The local dump drill is not evidence of an off-site/provider restore.
 
 Local dumps are kept for 7 days; encrypted snapshots retain 7 daily, 4 weekly and
 12 monthly. A backup without off-site credentials logs a warning; production
@@ -304,6 +291,5 @@ downloaded CSV/JSON files remain the operator's private responsibility.
 Compromised account: disable it, revoke all sessions, review audit/revisions,
 rotate affected secrets and SSH keys, recover approved content. Site down:
 check dependency probes, disk, worker/queue, then previous images. Data loss:
-restore and verify **staging first**; production recovery is a separate deliberate
-operator action with a fresh safety backup and a maintenance window. Never use
-the staging restore command to target production.
+restore and verify on a **local copy first**; production recovery is a separate
+deliberate operator action with a fresh safety backup and a maintenance window.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-off catalog import for a fresh environment.
-# Usage: infra/seed-catalog.sh [production|staging]   (default: production)
+# Usage: infra/seed-catalog.sh [production]   (default: production)
 set -euo pipefail
 # shellcheck source=infra/lib.sh
 source "$(dirname -- "$0")/lib.sh"

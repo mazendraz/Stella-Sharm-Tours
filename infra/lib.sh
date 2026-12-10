@@ -3,8 +3,9 @@
 set -euo pipefail
 STELLA_REPO=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 load_environment() {
-  local target=${1:?Choose production or staging}
-  [[ "$target" == production || "$target" == staging ]] || { echo 'Invalid environment' >&2; return 1; }
+  local target=${1:?Usage: production}
+  # One environment only: staging was retired (audit 2026-12, owner decision).
+  [[ "$target" == production ]] || { echo 'Invalid environment (only production exists)' >&2; return 1; }
   STELLA_ROOT=${STELLA_ROOT:-/srv/stella}
   [[ "$STELLA_ROOT" == /* && -d "$STELLA_ROOT/$target" ]] || { echo 'Environment not configured' >&2; return 1; }
   local root resolved
@@ -22,9 +23,8 @@ load_environment() {
   source "$config"
   set +a
   [[ "$DATA_DIR" == "$resolved" && "$ENV_DIR" == "$resolved/env" && "$COMPOSE_PROJECT_NAME" == "stella-$target" ]] || { echo 'Cross-environment configuration refused' >&2; return 1; }
-  [[ "$POSTGRES_DB" == "stella_prod" && "$target" == production || "$POSTGRES_DB" == "stella_staging" && "$target" == staging ]] || { echo 'Database/environment mismatch' >&2; return 1; }
+  [[ "$POSTGRES_DB" == "stella_prod" ]] || { echo 'Database/environment mismatch' >&2; return 1; }
   COMPOSE=(docker compose --project-name "$COMPOSE_PROJECT_NAME" --env-file "$config" -f "$STELLA_REPO/infra/docker-compose.prod.yml")
-  if [[ "$target" == staging ]]; then COMPOSE+=(-f "$STELLA_REPO/infra/docker-compose.staging.yml"); fi
   STATE_DIR="$resolved/releases"
   mkdir -p -- "$STATE_DIR"
   chmod 700 "$STATE_DIR"
