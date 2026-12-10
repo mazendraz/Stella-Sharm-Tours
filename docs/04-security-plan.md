@@ -67,7 +67,7 @@ Goal: nothing breaks, nothing leaks, and a mistake in the admin can be undone. B
 - Rate limiting: in-memory per container + Postgres-backed for login and requests.
 - Headers (Caddy):
   - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
-  - `Content-Security-Policy` (web): `default-src 'self'; img-src 'self' https://media.<domain> data:; media-src https://media.<domain>; script-src 'self' 'nonce-…'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://api.<domain> https://stats.<domain>; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://wa.me`
+  - `Content-Security-Policy` (web): `default-src 'self'; img-src 'self' https://media.<domain> data:; media-src https://media.<domain>; script-src 'self' 'sha256-…' (public web: hashes of Next's data-only inline scripts, added per page by `apps/web/server-csp.mjs`, because static pages cannot carry a per-request nonce; admin: per-request nonce, unchanged); style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://api.<domain> https://stats.<domain>; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://wa.me`
   - admin CSP: same idea, `connect-src` API only, `frame-ancestors 'none'`.
   - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self), geolocation=(), microphone=()` (camera allowed in admin for photo upload).
 - Fonts self-hosted via `next/font` (no request to Google from the visitor's browser — GDPR).

@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Link from 'next/link';
 import { getFaq, getSavedTrips } from '@/lib/api';
 import { Content } from '@/components/text';
@@ -12,6 +12,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale } = await params,
     t = await getTranslations();
   return metadataFor(locale, '/faq', t('faq'), t('seoFaqDescription'));
@@ -21,6 +22,7 @@ export default async function FaqPage({
 }: {
   params: Promise<{ locale: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale } = await params,
     t = await getTranslations();
   let items;

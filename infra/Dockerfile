@@ -46,10 +46,13 @@ FROM runtime AS web
 COPY --from=build-web --chown=1000:1000 /app/apps/web/.next/standalone /app
 COPY --from=build-web --chown=1000:1000 /app/apps/web/.next/static /app/apps/web/.next/static
 COPY --chown=1000:1000 apps/web/public /app/apps/web/public
+COPY --chown=1000:1000 apps/web/server-csp.mjs apps/web/cache-handler.mjs /app/apps/web/
 WORKDIR /app/apps/web
 ENV HOSTNAME=0.0.0.0 PORT=3000
 EXPOSE 3000
-CMD ["node", "server.js"]
+# server-csp.mjs runs Next on 127.0.0.1:3109 and adds the per-page script
+# hashes to the Content-Security-Policy (audit 2026-12 PERF-02).
+CMD ["node", "server-csp.mjs", "node", "server.js"]
 
 FROM runtime AS admin
 LABEL org.stella.admin-ui="dashboard"

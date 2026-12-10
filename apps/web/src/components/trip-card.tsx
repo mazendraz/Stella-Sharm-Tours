@@ -7,7 +7,7 @@ import { Content } from './text';
 import { AddButton } from './add-button';
 import { estimateTrip } from '@stella/shared/price';
 import { money } from '@/lib/links';
-import { useCurrency } from './currency';
+import { PriceText } from './currency';
 export function TripCard({
   trip,
   compact = false,
@@ -17,7 +17,6 @@ export function TripCard({
   compact?: boolean;
   privateMode?: boolean;
 }) {
-  const currency = useCurrency();
   const t = useTranslations(),
     locale = useLocale(),
     estimate = estimateTrip(
@@ -52,9 +51,15 @@ export function TripCard({
         )}
         <span className="tag price-tag">
           <bdi>
-            {estimate.onRequest
-              ? t('onRequest')
-              : t('from', { price: money(estimate.amount, locale, currency) })}
+            {estimate.onRequest ? (
+              t('onRequest')
+            ) : (
+              <PriceText
+                render={(c) =>
+                  t('from', { price: money(estimate.amount, locale, c) })
+                }
+              />
+            )}
           </bdi>
         </span>
       </Link>
