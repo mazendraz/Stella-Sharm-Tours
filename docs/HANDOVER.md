@@ -15,7 +15,7 @@ This file contains **no passwords or keys**. They live only on the server (`/srv
   - `api` (Hono, Node 22): prices, bookings, staff login.
   - `worker`: e-mails, photo/video processing, translations, daily exchange rates.
   - `postgres` 16: the database. It is never exposed to the internet.
-- **Addresses:** `stellasharmtours.com` (site), `admin.` (dashboard, behind a browser password **and** staff sign-in with 2-step verification), `api.` (public data), `media.` (photos and videos).
+- **Addresses:** `stellasharmtours.com` (site), `admin.` (dashboard, staff sign-in with e-mail and password), `api.` (public data), `media.` (photos and videos).
 - **Data on the server:** `/srv/stella/production/` → `media/` (public renditions), `originals/` (uploaded files), `backups/` (nightly database dumps), `env/` (settings and secrets, owner-only).
 - **Photos and videos** are kept by browsers for a year (their addresses change whenever the file changes). Withdrawing or archiving a photo in the dashboard stops the server from sending it at once; a visitor who already downloaded it may still have it in their browser. **If a CDN (e.g. Cloudflare) is ever added in front of `media.`, every withdrawal must also be purged from the CDN.**
 - **No online payments.** Bookings are requests: they are saved, staff are e-mailed, and the customer gets a WhatsApp message. Prices exist only in the database and are changed in the dashboard.
@@ -42,14 +42,12 @@ Everything visible (trips, prices, photos, hero videos, FAQ, pages, languages) i
 - Every 5 minutes, `stella-monitor@production` checks the site, the containers, backups, staff e-mail and the exchange-rate age.
 - On failure, one e-mail goes to the address in `/etc/stella/alerts/email`, sent through the same Gmail SMTP as bookings. It names the failed check. Next step: `journalctl -u <that unit> -n 50`, then the RUNBOOK.
 
-### 6. Staff accounts and 2-step verification
+### 6. Staff accounts and sign-in
 
-- **Owner, manager and developer must use an authenticator app.** Each gets 10 one-time recovery codes at enrolment. Store them off the phone.
-- Lost phone: sign in with one recovery code, then set up the new phone.
-- Lost phone **and** codes: a server operator runs
-  `docker compose … run --rm --no-deps migrate node --import tsx scripts/admin-reset-2fa.ts <email>`
-  (full command in `docs/RUNBOOK.md` → _Admin gate and two-step verification_). This clears the authenticator, signs the person out everywhere and records it in the audit log. They enrol again at the next sign-in.
-- The admin browser password (first prompt on `admin.`) is in `/srv/stella/production/env/admin-gate.txt`. Change it with `infra/admin-gate.sh production --rotate`.
+- Staff sign in with **e-mail and password only** (owner decision 2026-12-10). There is no browser password in front of `admin.` and no two-step verification.
+- What protects the dashboard: HTTPS; passwords of at least 12 characters, checked against a list of breached passwords; sign-in rate limits per account and per address with a growing lockout; an e-mail on sign-in from a new device; the staff API answers only through `admin.`.
+- Forgotten password: use **Forgot password** on the sign-in page; the reset link goes to the account's e-mail. The owner manages staff (invite, change role, disable) on the dashboard's users page. Disabling an account or changing its role signs it out everywhere.
+- Use a long, unique password per person, kept in a password manager. Never share one account between people.
 
 ### 7. Public pages and the security policy (CSP)
 
@@ -61,6 +59,8 @@ Everything visible (trips, prices, photos, hero videos, FAQ, pages, languages) i
   2. On the server: `docker compose … logs --since 1h web | grep 'CSP: inline script not allowed'` shows the first characters of every inline script the server refused to hash.
   3. If that script is Next's own (for example a new Next version writes a new kind of inline script), extend `isDataPush` in `apps/web/server-csp.mjs`. Only add shapes that **cannot run code** (pure JSON data), add a case to `apps/web/src/server-csp.test.ts`, and release normally. **Never** add `'unsafe-inline'`. A quick fix is a rollback to the previous release.
   4. CI guards this: `tests/e2e/csp.spec.ts` opens the home page, a collection and a trip in all 7 languages on the production build. It fails on any CSP violation, and if the policy's hashes differ from the scripts in the page.
+- **Do not wrap server content in `<Suspense>`** on public pages. A boundary that finishes after the rest of the page is revealed by React's own inline script, which has no hash, so the browser blocks it. This happened on the home page after the first static release and was fixed on 2026-12-10 (#63); `apps/web/src/server-suspense.test.ts` now fails the build if it comes back.
+- **Measured in production (2026-12-10, release #57 + #63):** every public page type is served from the page cache (`x-nextjs-cache: HIT`) in all 7 languages. Server CPU per page view, web + Caddy: home ≈ 11 ms, trip ≈ 6 ms (before: 35–45 ms in the web container alone). Unknown addresses answer 404 and are never cached. **Estimated capacity: about 2,000–3,000 visitors at the same moment** (was ≈ 700), limited by bandwidth (hero videos) before CPU. The night load test (`load/run-final.sh pages`) confirms the number.
 
 ### 8. Accounts the client must own (transfer them, then change every credential)
 
@@ -73,8 +73,7 @@ Everything visible (trips, prices, photos, hero videos, FAQ, pages, languages) i
 | Backblaze B2                          | off-site backups        | client owns; rotate the application key                                                                                                 |
 | Dashboard users                       | staff                   | **disable the developer account**; the owner invites staff from the dashboard's users page                                              |
 
-**Change every password and key after handover.** On the server, generate new values for `SESSION_SECRET`, `IP_HASH_SALT`, `WEB_REVALIDATE_SECRET`, `TOTP_ENC_KEY`* and the database passwords, then restart. See `docs/RUNBOOK.md`. Never paste them into chat or e-mail.
-\* Rotating `TOTP_ENC_KEY` means every staff member re-enrols their authenticator. Plan it.
+**Change every password and key after handover.** On the server, generate new values for `SESSION_SECRET`, `IP_HASH_SALT`, `WEB_REVALIDATE_SECRET`, `TOTP_ENC_KEY` and the database passwords, then restart. See `docs/RUNBOOK.md`. Never paste them into chat or e-mail. Rotating `SESSION_SECRET` signs every staff member out; rotating `TOTP_ENC_KEY` only voids setup/reset links not used yet.
 
 ### 9. Where to read more
 
@@ -95,7 +94,7 @@ Everything visible (trips, prices, photos, hero videos, FAQ, pages, languages) i
   - `worker`: الرسائل ومعالجة الصور والفيديو والترجمة وأسعار الصرف اليومية.
   - `postgres`: قاعدة البيانات، وهي غير مكشوفة للإنترنت.
 - **العناوين:** `stellasharmtours.com` للموقع.
-  - `admin.` للوحة التحكم، وتحميها كلمة مرور للمتصفح **ثم** تسجيل دخول الموظف مع التحقق بخطوتين.
+  - `admin.` للوحة التحكم، ويدخلها الموظف بالبريد الإلكتروني وكلمة المرور.
   - `api.` للبيانات العامة، و`media.` للصور والفيديو.
 - **البيانات على الخادم** داخل `/srv/stella/production/`:
   - `media/`: الصور المنشورة.
@@ -125,12 +124,12 @@ Everything visible (trips, prices, photos, hero videos, FAQ, pages, languages) i
 
 فحص كل 5 دقائق للموقع والحاويات والنسخ الاحتياطي وبريد الموظفين وعمر سعر الصرف. عند أي عطل يُرسل بريد واحد إلى العنوان المسجل في `/etc/stella/alerts/email`، عبر نفس حساب Gmail المستخدم للحجوزات.
 
-### ٦. حسابات الموظفين والتحقق بخطوتين
+### ٦. حسابات الموظفين وتسجيل الدخول
 
-- **المالك والمدير والمطوّر يجب أن يستخدموا تطبيق مصادقة.** يحصل كل منهم عند التفعيل على 10 رموز استرداد، تُحفظ بعيدًا عن الهاتف.
-- عند فقدان الهاتف: ادخل برمز استرداد واحد ثم فعّل الهاتف الجديد.
-- عند فقدان الهاتف **والرموز معًا**: يشغّل مسؤول الخادم الأمر `scripts/admin-reset-2fa.ts <email>`، والأمر الكامل في `docs/RUNBOOK.md`. يمسح الأمر المصادقة ويُخرج الشخص من كل الأجهزة ويسجّل العملية، ثم يفعّل الشخص المصادقة من جديد عند الدخول التالي.
-- كلمة مرور المتصفح لعنوان `admin.` موجودة في `/srv/stella/production/env/admin-gate.txt`. تُغيَّر بالأمر `infra/admin-gate.sh production --rotate`.
+- يدخل الموظفون **بالبريد الإلكتروني وكلمة المرور فقط** (قرار المالك 2026-12-10). لا توجد كلمة مرور للمتصفح أمام `admin.` ولا تحقق بخطوتين.
+- ما يحمي اللوحة: HTTPS، وكلمات مرور لا تقل عن 12 حرفًا وتُرفض إن كانت ضمن كلمات مرور مسرّبة، وحد لمحاولات الدخول لكل حساب ولكل عنوان مع قفل يطول مع التكرار، وبريد تنبيه عند الدخول من جهاز جديد، وواجهة الموظفين لا تعمل إلا عبر `admin.`.
+- نسيان كلمة المرور: زر **Forgot password** في صفحة الدخول، ويصل رابط التغيير إلى بريد الحساب. المالك يدير الموظفين (دعوة، تغيير الدور، تعطيل) من صفحة المستخدمين في اللوحة، وتعطيل الحساب أو تغيير دوره يُخرجه من كل الأجهزة.
+- لكل شخص كلمة مرور طويلة خاصة به تُحفظ في مدير كلمات المرور، ولا يشترك شخصان في حساب واحد.
 
 ### ٧. الصفحات العامة وسياسة الأمان (CSP)
 
@@ -142,18 +141,20 @@ Everything visible (trips, prices, photos, hero videos, FAQ, pages, languages) i
   2. على الخادم: `docker compose … logs --since 1h web | grep 'CSP: inline script not allowed'` يعرض بداية كل سكربت مضمّن رفض الخادم حساب بصمته.
   3. إذا كان السكربت من Next نفسه (مثلًا إصدار جديد من Next يكتب نوعًا جديدًا)، تُوسَّع الدالة `isDataPush` في `apps/web/server-csp.mjs` بأشكال **لا يمكنها تشغيل كود** فقط (بيانات JSON خالصة)، مع إضافة حالة في `apps/web/src/server-csp.test.ts`، ثم يُنشر الإصدار بالطريقة المعتادة. **لا تُضف أبدًا** `'unsafe-inline'`. الحل السريع هو التراجع إلى الإصدار السابق.
   4. الـ CI يحمي ذلك: `tests/e2e/csp.spec.ts` يفتح الصفحة الرئيسية ومجموعة ورحلة بكل اللغات السبع على نسخة الإنتاج، ويفشل عند أي حجب، أو إذا اختلفت بصمات السياسة عن سكربتات الصفحة.
+- **لا تضع محتوى الخادم داخل `<Suspense>`** في الصفحات العامة. الجزء الذي يكتمل بعد باقي الصفحة يُظهره React بسكربت مضمّن بلا بصمة، فيحجبه المتصفح. حدث هذا في الصفحة الرئيسية بعد أول إصدار ثابت وأُصلح في 2026-12-10 (#63)، والاختبار `apps/web/src/server-suspense.test.ts` يوقف البناء إذا تكرر.
+- **قياسات الإنتاج (2026-12-10، الإصدار #57 + #63):** كل أنواع الصفحات العامة تُخدَم من ذاكرة الصفحات (`x-nextjs-cache: HIT`) بكل اللغات السبع. وقت المعالج لكل صفحة (web + Caddy): الرئيسية ≈ 11 ms، الرحلة ≈ 6 ms (قبلها 35–45 ms في حاوية web وحدها). العناوين غير الموجودة ترجع 404 ولا تُخزَّن. **السعة المقدّرة: حوالي 2,000–3,000 زائر في نفس اللحظة** (كانت ≈ 700)، والحد الأول هو سعة الشبكة (فيديوهات الواجهة) قبل المعالج. اختبار الحمل الليلي (`load/run-final.sh pages`) يؤكد الرقم.
 
 ### ٨. الحسابات التي يجب أن يملكها العميل
 
-| الحساب             | الاستخدام              | بعد التسليم                                                            |
-| ------------------ | ---------------------- | ---------------------------------------------------------------------- |
+| الحساب             | الاستخدام              | بعد التسليم                                                           |
+| ------------------ | ---------------------- | --------------------------------------------------------------------- |
 | Hostinger          | الخادم                 | ملكية العميل، **وتغيير صلاحيات الدخول وحذف مفتاح SSH الخاص بالمطوّر**  |
-| Namecheap          | النطاق وDNS            | تغيير كلمة المرور وتفعيل التحقق بخطوتين                                |
-| GitHub             | الكود والنشر           | نقل المستودع إلى حساب العميل وتغيير مفتاح النشر `DEPLOY_SSH_KEY`       |
-| حساب Google المرسل | رسائل الحجز والتنبيهات | **إنشاء كلمة مرور تطبيق جديدة** وإلغاء القديمة                         |
-| Backblaze B2       | النسخ الخارجي          | تغيير مفتاح التطبيق                                                    |
+| Namecheap          | النطاق وDNS            | تغيير كلمة المرور وتفعيل التحقق بخطوتين                               |
+| GitHub             | الكود والنشر           | نقل المستودع إلى حساب العميل وتغيير مفتاح النشر `DEPLOY_SSH_KEY`      |
+| حساب Google المرسل | رسائل الحجز والتنبيهات | **إنشاء كلمة مرور تطبيق جديدة** وإلغاء القديمة                        |
+| Backblaze B2       | النسخ الخارجي          | تغيير مفتاح التطبيق                                                   |
 | مستخدمو اللوحة     | الموظفون               | تعطيل حساب المطوّر، والمالك يدعو الموظفين من صفحة المستخدمين في اللوحة |
 
-**بعد التسليم يجب تغيير كل كلمات المرور والمفاتيح**، ومنها أسرار الخادم وكلمات مرور قاعدة البيانات، وفق `docs/RUNBOOK.md`. لا تُرسل أي كلمة مرور في محادثة أو بريد إلكتروني. تغيير `TOTP_ENC_KEY` يعني أن كل الموظفين سيعيدون تفعيل تطبيق المصادقة.
+**بعد التسليم يجب تغيير كل كلمات المرور والمفاتيح**، ومنها أسرار الخادم وكلمات مرور قاعدة البيانات، وفق `docs/RUNBOOK.md`. لا تُرسل أي كلمة مرور في محادثة أو بريد إلكتروني. تغيير `SESSION_SECRET` يُخرج كل الموظفين من اللوحة، وتغيير `TOTP_ENC_KEY` يُلغي فقط روابط الإعداد أو تغيير كلمة المرور التي لم تُستخدم بعد.
 
 </div>
