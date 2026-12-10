@@ -521,7 +521,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: content.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: content.",
         "security": [
           {
             "AdminSession": []
@@ -573,7 +573,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -640,7 +640,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: content.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: content.",
         "security": [
           {
             "AdminSession": []
@@ -725,7 +725,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -792,7 +792,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: content.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: content.",
         "security": [
           {
             "AdminSession": []
@@ -856,7 +856,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -923,7 +923,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: content.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: content.",
         "security": [
           {
             "AdminSession": []
@@ -975,7 +975,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -1040,7 +1040,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: content.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: content.",
         "security": [
           {
             "AdminSession": []
@@ -1217,7 +1217,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -1284,7 +1284,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: content.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: content.",
         "security": [
           {
             "AdminSession": []
@@ -1475,7 +1475,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -1542,7 +1542,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: publish.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: publish.",
         "security": [
           {
             "AdminSession": []
@@ -1606,7 +1606,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -1673,7 +1673,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: content.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: content.",
         "security": [
           {
             "AdminSession": []
@@ -1725,7 +1725,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -1790,7 +1790,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: publish.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: publish.",
         "security": [
           {
             "AdminSession": []
@@ -1886,7 +1886,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -1953,7 +1953,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: content.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: content.",
         "security": [
           {
             "AdminSession": []
@@ -2005,7 +2005,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -2070,7 +2070,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: content.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: content.",
         "security": [
           {
             "AdminSession": []
@@ -2516,7 +2516,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -2583,7 +2583,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: content.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: content.",
         "security": [
           {
             "AdminSession": []
@@ -2647,7 +2647,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -2712,7 +2712,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: content.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: content.",
         "security": [
           {
             "AdminSession": []
@@ -3170,7 +3170,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -3237,7 +3237,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: publish.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: publish.",
         "security": [
           {
             "AdminSession": []
@@ -3313,7 +3313,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -3380,7 +3380,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: publish.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: publish.",
         "security": [
           {
             "AdminSession": []
@@ -3456,7 +3456,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -3523,7 +3523,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: publish.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: publish.",
         "security": [
           {
             "AdminSession": []
@@ -3599,7 +3599,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -8753,7 +8753,7 @@
         "tags": [
           "Admin"
         ],
-        "description": "Session and CSRF/Origin required for mutations. Permission: requests.",
+        "description": "Session, MFA and CSRF/Origin required for mutations. Permission: requests.",
         "security": [
           {
             "AdminSession": []
@@ -8805,7 +8805,7 @@
             }
           },
           "403": {
-            "description": "Role, CSRF, Origin or reauthentication required",
+            "description": "Role, MFA, CSRF, Origin or reauthentication required",
             "content": {
               "application/json": {
                 "schema": {
