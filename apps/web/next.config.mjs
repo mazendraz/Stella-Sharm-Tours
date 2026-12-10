@@ -12,6 +12,8 @@ const config = {
   cacheHandler: path.resolve(import.meta.dirname, 'cache-handler.mjs'),
   // Caddy compresses; the CSP server (server-csp.mjs) needs plain HTML.
   compress: false,
+  // Page + data cache in memory (~7 languages x ~60 pages); web mem_limit 768m.
+  cacheMaxMemorySize: 128 * 1024 * 1024,
   // Put <title>, canonical, hreflang and robots in <head> for every user
   // agent. Next otherwise streams them into <body> for agents missing from
   // its built-in bot list, which includes OAI-SearchBot, PerplexityBot and
