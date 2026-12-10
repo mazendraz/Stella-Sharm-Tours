@@ -16,7 +16,7 @@
         [34.32786, 27.91367]
       ],
       "titleKey": "departure",
-      "captionKey": "trail",
+      "captionKey": "sharm-start",
       "transport": "road"
     },
     {
@@ -963,7 +963,7 @@
         [33.96928, 28.56157]
       ],
       "titleKey": "mountains",
-      "captionKey": "trail",
+      "captionKey": "peaks",
       "transport": "road"
     },
     {
