@@ -83,7 +83,10 @@ async function checkMail() {
   );
   if (status === 'ok') logger.info('Mail transport verified');
   else {
-    logger.error({ status }, 'Mail transport unusable: staff notifications will fail');
+    logger.error(
+      { status },
+      'Mail transport unusable: staff notifications will fail',
+    );
     void reportOperationalError('worker', 'mail_transport_failed');
   }
 }
