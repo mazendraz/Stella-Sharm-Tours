@@ -57,6 +57,9 @@ importers:
       drizzle-kit:
         specifier: 0.31.11
         version: 0.31.11
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       eslint:
         specifier: 9.39.5
         version: 9.39.5(jiti@2.7.0)
@@ -165,12 +168,21 @@ importers:
       hono:
         specifier: 4.13.18
         version: 4.13.18
+      libphonenumber-js:
+        specifier: 1.13.16
+        version: 1.13.16
+      minisearch:
+        specifier: 7.2.0
+        version: 7.2.0
       nodemailer:
         specifier: 10.5.0
         version: 10.5.0
       otplib:
         specifier: 13.6.0
         version: 13.6.0
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
       pg-boss:
         specifier: 12.38.2
         version: 12.38.2(@opentelemetry/api@1.10.0)

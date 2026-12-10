@@ -27,6 +27,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV API_INTERNAL_URL=http://127.0.0.1:9 SITE_URL=https://example.invalid PUBLIC_API_URL=https://api.example.invalid
 RUN pnpm --filter @stella/web build
 
+FROM source AS build-server
+# API and worker as plain JavaScript: no TypeScript compile at start-up and
+# ~55 MB less memory per process (audit 2026-12 PERF-04).
+RUN node scripts/build-server.mjs
+
 FROM source AS build-admin
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm --filter @stella/admin build
@@ -82,4 +87,6 @@ COPY --chown=1000:1000 assets/video-stock/stock-giza-pyramids-aerial.mp4 /app/as
 COPY --chown=1000:1000 scripts/migrate.ts scripts/seed.ts scripts/seed-trip-stories.ts scripts/admin-grant-developer.ts scripts/admin-reset-2fa.ts scripts/reprocess-videos.ts /app/scripts/
 ENV HOST=0.0.0.0 PORT=4000
 EXPOSE 4000
-CMD ["node", "--import", "tsx", "apps/api/src/server.ts"]
+COPY --from=build-server --chown=1000:1000 /app/apps/api/dist /app/apps/api/dist
+# The worker runs apps/api/dist/worker.mjs; migrate/seed scripts still use tsx.
+CMD ["node", "--enable-source-maps", "apps/api/dist/server.mjs"]
