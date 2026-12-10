@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Handover document** (`docs/HANDOVER.md`, English and Arabic, no secrets): what runs where, releasing and rolling back, backups and restore, alerts, 2-step verification and the reset command, the accounts the client must own, and the rule to change every password and key after handover.
 - **Operator alerts by e-mail** (owner decision 2026-12: same Gmail SMTP as bookings, no Telegram). When `/etc/stella/alerts/email` holds an address, a failed backup, monitor or other Stella unit sends one e-mail naming only the unit. It runs in a one-off container of the current API image with the production SMTP settings, so it still arrives when the worker or API is the thing that failed. The webhook stays optional. Without either, production failures are logged as critical and the alert unit fails. Operations suite: 16 scenarios.
 - **Staff e-mail can no longer fail silently** (audit 2026-12 OPS-02). The worker verifies the SMTP login at start and hourly (`/tmp/worker-mail-status`); the 5-minute monitor fails, and so alerts, when it is not `ok` or when any `notify.*` job failed in the last 24 h (during a deploy it only warns). `configure.mjs` now writes `SMTP_USER`/`SMTP_PASSWORD` placeholders, which the worker reports as unconfigured.
 - **Old release images are pruned after every healthy deploy** (audit 2026-12 OPS-06). The newest three releases plus current and previous keep their images, so rollback still works; dangling layers are removed. A failed prune never fails the deploy.

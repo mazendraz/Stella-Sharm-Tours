@@ -1,0 +1,135 @@
+# Stella Sharm Tours — Handover / تسليم المشروع
+
+This file contains **no passwords or keys**. They live only on the server (`/srv/stella/production/env/`, owner-only files) and in the accounts listed in §7.
+هذا الملف **لا يحتوي على أي كلمة مرور أو مفتاح**. كلها موجودة فقط على الخادم وفي الحسابات المذكورة في القسم 7.
+
+---
+
+## English
+
+### 1. What is running
+
+- **One VPS** (Hostinger, 2 vCPU, 8 GB RAM, Ubuntu). All services run in Docker Compose under the project `stella-production`:
+  - `caddy`: HTTPS and certificates; the only public entry, ports 80/443.
+  - `web` (public site, Next.js) and `admin` (staff dashboard, Next.js).
+  - `api` (Hono, Node 22): prices, bookings, staff login.
+  - `worker`: e-mails, photo/video processing, translations, daily exchange rates.
+  - `postgres` 16: the database. It is never exposed to the internet.
+- **Addresses:** `stellasharmtours.com` (site), `admin.` (dashboard, behind a browser password **and** staff sign-in with 2-step verification), `api.` (public data), `media.` (photos and videos).
+- **Data on the server:** `/srv/stella/production/` → `media/` (public renditions), `originals/` (uploaded files), `backups/` (nightly database dumps), `env/` (settings and secrets, owner-only).
+- **No online payments.** Bookings are requests: they are saved, staff are e-mailed, and the customer gets a WhatsApp message. Prices exist only in the database and are changed in the dashboard.
+
+### 2. Changing content
+
+Everything visible (trips, prices, photos, hero videos, FAQ, pages, languages) is edited in the dashboard. No deploy is needed. Every text exists in 7 languages (EN, IT, ES, FR, DE, RU, TR), and other languages are machine-translated automatically.
+
+### 3. Releasing code and rolling back
+
+- A pull request into `main` runs all checks. **Merging it deploys to production automatically** (~25 min): build → test the exact images → deploy → health check → external smoke test, with **automatic rollback** on failure.
+- Manual rollback: GitHub → Actions → **Release to production** → Run workflow → `rollback`. On the server: `bash /srv/stella/repo/infra/deploy-release.sh production --rollback`.
+- Details: `docs/RUNBOOK.md` → _Release_, _Diagnose and roll back_.
+
+### 4. Backups and restore
+
+- **Nightly:** database dump to `/srv/stella/production/backups/`, kept per the retention in `infra/backup/`. Off-site copy to the client's Backblaze B2 bucket with `restic` (once enabled; see `TOMORROW` §3).
+- **Restore test** (done 2026-12-10): restoring the latest dump into a throwaway container reproduced production exactly (trips 42, bookings 5, media 129, prices 83).
+- How to restore: `docs/RUNBOOK.md` → _Backup and monthly restore drill_. Do the drill **monthly**.
+- **Keep the `RESTIC_PASSWORD` in the client's password manager.** Without it the off-site backup cannot be read.
+
+### 5. Alerts and monitoring
+
+- Every 5 minutes, `stella-monitor@production` checks the site, the containers, backups, staff e-mail and the exchange-rate age.
+- On failure, one e-mail goes to the address in `/etc/stella/alerts/email`, sent through the same Gmail SMTP as bookings. It names the failed check. Next step: `journalctl -u <that unit> -n 50`, then the RUNBOOK.
+
+### 6. Staff accounts and 2-step verification
+
+- **Owner, manager and developer must use an authenticator app.** Each gets 10 one-time recovery codes at enrolment. Store them off the phone.
+- Lost phone: sign in with one recovery code, then set up the new phone.
+- Lost phone **and** codes: a server operator runs
+  `docker compose … run --rm --no-deps migrate node --import tsx scripts/admin-reset-2fa.ts <email>`
+  (full command in `docs/RUNBOOK.md` → _Admin gate and two-step verification_). This clears the authenticator, signs the person out everywhere and records it in the audit log. They enrol again at the next sign-in.
+- The admin browser password (first prompt on `admin.`) is in `/srv/stella/production/env/admin-gate.txt`. Change it with `infra/admin-gate.sh production --rotate`.
+
+### 7. Accounts the client must own (transfer them, then change every credential)
+
+| Account                               | Used for                | After handover                                                                                                                          |
+| ------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Hostinger                             | the VPS                 | client owns billing + login; **change the root/SSH access**, remove the developer's SSH key from `~/.ssh/authorized_keys`               |
+| Namecheap                             | domain + DNS            | client owns; change password, enable 2FA                                                                                                |
+| GitHub `mazendraz/Stella-Sharm-Tours` | code, releases          | transfer the repository to the client's account; rotate the `DEPLOY_SSH_KEY` secret (new key pair, update `authorized_keys` on the VPS) |
+| Google account (SMTP sender)          | booking + alert e-mails | client owns; **create a new app password** and revoke the old one                                                                       |
+| Backblaze B2                          | off-site backups        | client owns; rotate the application key                                                                                                 |
+| Dashboard users                       | staff                   | **disable the developer account**; the owner invites staff from the dashboard's users page                                              |
+
+**Change every password and key after handover.** On the server, generate new values for `SESSION_SECRET`, `IP_HASH_SALT`, `WEB_REVALIDATE_SECRET`, `TOTP_ENC_KEY`* and the database passwords, then restart. See `docs/RUNBOOK.md`. Never paste them into chat or e-mail.
+\* Rotating `TOTP_ENC_KEY` means every staff member re-enrols their authenticator. Plan it.
+
+### 8. Where to read more
+
+`docs/RUNBOOK.md` (operations) · `docs/04-security-plan.md` (security rules) · `CHANGELOG.md` (what changed) · `docs/DECISIONS.md` (decisions).
+
+---
+
+<div dir="rtl">
+
+## العربية
+
+### ١. ما الذي يعمل
+
+- **خادم واحد (VPS)** لدى Hostinger (معالجان، 8 جيجابايت ذاكرة، Ubuntu). كل الخدمات تعمل داخل Docker Compose باسم `stella-production`:
+  - `caddy`: شهادات HTTPS، وهو المدخل العام الوحيد.
+  - `web`: الموقع العام. `admin`: لوحة التحكم.
+  - `api`: الأسعار والحجوزات وتسجيل دخول الموظفين.
+  - `worker`: الرسائل ومعالجة الصور والفيديو والترجمة وأسعار الصرف اليومية.
+  - `postgres`: قاعدة البيانات، وهي غير مكشوفة للإنترنت.
+- **العناوين:** `stellasharmtours.com` للموقع.
+  - `admin.` للوحة التحكم، وتحميها كلمة مرور للمتصفح **ثم** تسجيل دخول الموظف مع التحقق بخطوتين.
+  - `api.` للبيانات العامة، و`media.` للصور والفيديو.
+- **البيانات على الخادم** داخل `/srv/stella/production/`:
+  - `media/`: الصور المنشورة.
+  - `originals/`: الملفات الأصلية.
+  - `backups/`: النسخ الاحتياطية الليلية.
+  - `env/`: الإعدادات والأسرار، يقرؤها المالك فقط.
+- **لا يوجد دفع إلكتروني.** الحجز طلب يُحفظ في قاعدة البيانات، ويُرسل بريد إلى الموظفين، ويصل العميل رسالة واتساب. الأسعار موجودة في قاعدة البيانات فقط، وتُعدَّل من اللوحة.
+
+### ٢. تعديل المحتوى
+
+كل ما يظهر على الموقع يُعدَّل من لوحة التحكم بدون أي نشر جديد للكود: الرحلات والأسعار والصور وفيديوهات الواجهة والأسئلة الشائعة والصفحات واللغات. كل نص مكتوب بسبع لغات (الإنجليزية والإيطالية والإسبانية والفرنسية والألمانية والروسية والتركية)، وبقية اللغات تُترجَم آليًا.
+
+### ٣. نشر الكود والتراجع
+
+- كل طلب دمج (Pull Request) إلى `main` يمر بكل الاختبارات. **الدمج ينشر على الموقع تلقائيًا** خلال 25 دقيقة تقريبًا، مع **تراجع تلقائي** إذا فشل فحص الصحة.
+- للتراجع يدويًا: GitHub ← Actions ← **Release to production** ← Run workflow ← `rollback`.
+
+### ٤. النسخ الاحتياطي والاستعادة
+
+- نسخة ليلية من قاعدة البيانات في `backups/`، ونسخة خارجية مشفّرة في حساب Backblaze B2 الخاص بالعميل بعد تفعيلها.
+- اختبار الاستعادة (2026-12-10) أعاد نسخة مطابقة تمامًا للموقع: 42 رحلة، 5 حجوزات، 129 ملف وسائط، 83 سعرًا.
+- اتبع خطوات `docs/RUNBOOK.md` وكرر الاختبار **شهريًا**.
+- **احفظ `RESTIC_PASSWORD` في مدير كلمات المرور الخاص بالعميل.** بدونه لا يمكن قراءة النسخة الخارجية.
+
+### ٥. التنبيهات
+
+فحص كل 5 دقائق للموقع والحاويات والنسخ الاحتياطي وبريد الموظفين وعمر سعر الصرف. عند أي عطل يُرسل بريد واحد إلى العنوان المسجل في `/etc/stella/alerts/email`، عبر نفس حساب Gmail المستخدم للحجوزات.
+
+### ٦. حسابات الموظفين والتحقق بخطوتين
+
+- **المالك والمدير والمطوّر يجب أن يستخدموا تطبيق مصادقة.** يحصل كل منهم عند التفعيل على 10 رموز استرداد، تُحفظ بعيدًا عن الهاتف.
+- عند فقدان الهاتف: ادخل برمز استرداد واحد ثم فعّل الهاتف الجديد.
+- عند فقدان الهاتف **والرموز معًا**: يشغّل مسؤول الخادم الأمر `scripts/admin-reset-2fa.ts <email>`، والأمر الكامل في `docs/RUNBOOK.md`. يمسح الأمر المصادقة ويُخرج الشخص من كل الأجهزة ويسجّل العملية، ثم يفعّل الشخص المصادقة من جديد عند الدخول التالي.
+- كلمة مرور المتصفح لعنوان `admin.` موجودة في `/srv/stella/production/env/admin-gate.txt`. تُغيَّر بالأمر `infra/admin-gate.sh production --rotate`.
+
+### ٧. الحسابات التي يجب أن يملكها العميل
+
+| الحساب             | الاستخدام              | بعد التسليم                                                            |
+| ------------------ | ---------------------- | ---------------------------------------------------------------------- |
+| Hostinger          | الخادم                 | ملكية العميل، **وتغيير صلاحيات الدخول وحذف مفتاح SSH الخاص بالمطوّر**  |
+| Namecheap          | النطاق وDNS            | تغيير كلمة المرور وتفعيل التحقق بخطوتين                                |
+| GitHub             | الكود والنشر           | نقل المستودع إلى حساب العميل وتغيير مفتاح النشر `DEPLOY_SSH_KEY`       |
+| حساب Google المرسل | رسائل الحجز والتنبيهات | **إنشاء كلمة مرور تطبيق جديدة** وإلغاء القديمة                         |
+| Backblaze B2       | النسخ الخارجي          | تغيير مفتاح التطبيق                                                    |
+| مستخدمو اللوحة     | الموظفون               | تعطيل حساب المطوّر، والمالك يدعو الموظفين من صفحة المستخدمين في اللوحة |
+
+**بعد التسليم يجب تغيير كل كلمات المرور والمفاتيح**، ومنها أسرار الخادم وكلمات مرور قاعدة البيانات، وفق `docs/RUNBOOK.md`. لا تُرسل أي كلمة مرور في محادثة أو بريد إلكتروني. تغيير `TOTP_ENC_KEY` يعني أن كل الموظفين سيعيدون تفعيل تطبيق المصادقة.
+
+</div>
