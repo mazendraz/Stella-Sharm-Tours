@@ -1668,6 +1668,45 @@ describe('admin security and real mutations', () => {
       ).status,
     ).toBe(429);
   });
+  it('slows guessing per account without locking staff out of known devices', async () => {
+    await login('sales');
+    const email = 'sales-' + nonce + '@example.test',
+      device = new Client();
+    // The staff member signs in once, so this browser becomes a known device.
+    expect(
+      (await device.call('/v1/admin/auth/login', 'POST', { email, password }))
+        .status,
+    ).toBe(200);
+    // A stranger fails six times: the per account+address bucket answers 429.
+    const stranger = new Client();
+    for (let i = 0; i < 6; i++)
+      await stranger.call('/v1/admin/auth/login', 'POST', {
+        email,
+        password: 'incorrect',
+      });
+    expect(
+      (await stranger.call('/v1/admin/auth/login', 'POST', { email, password }))
+        .status,
+    ).toBe(429);
+    // A brand-new device elsewhere is slowed too (independent of address)…
+    expect(
+      (
+        await new Client().call('/v1/admin/auth/login', 'POST', {
+          email,
+          password,
+        })
+      ).status,
+    ).toBe(401);
+    // …but the staff member's known device still signs in at once.
+    expect(
+      (await device.call('/v1/admin/auth/login', 'POST', { email, password }))
+        .status,
+    ).toBe(200);
+    await connection.db
+      .update(s.adminUsers)
+      .set({ failedLogins: 0, lockedUntil: null })
+      .where(eq(s.adminUsers.email, email));
+  });
   it('checks the role matrix on protected endpoint families', async () => {
     const routes: Record<
       Exclude<keyof typeof permissions, 'advanced'>,
