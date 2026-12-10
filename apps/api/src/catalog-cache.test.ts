@@ -53,6 +53,24 @@ describe('catalog cache (audit 2026-12 CAP-02)', () => {
     cache.clear();
     expect(await cache.get('en', async () => 'after')).toBe('after');
   });
+  it('stays bounded: drops expired entries and the oldest when full', async () => {
+    let time = 0;
+    const cache = createCatalogCache({
+      ttlMs: 1000,
+      now: () => time,
+      maxEntries: 3,
+    });
+    cache.setActive(true);
+    let loads = 0;
+    const load = async () => ++loads;
+    for (let i = 0; i < 100; i++) await cache.get('xx-' + i, load);
+    expect(cache.stats.size).toBe(3);
+    // The newest entries survive and are still served from the cache.
+    expect(await cache.get('xx-99', load)).toBe(100);
+    time = 1001; // everything expired: the next miss sweeps it all
+    await cache.get('en', load);
+    expect(cache.stats.size).toBe(1);
+  });
   it('does not cache failures', async () => {
     const cache = createCatalogCache();
     cache.setActive(true);
