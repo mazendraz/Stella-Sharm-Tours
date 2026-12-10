@@ -5,8 +5,10 @@
  * rate is known (or when the last one is too old) the page shows euros, so a
  * euro amount is never shown with a foreign sign.
  *
- * - English pages follow the device's region from `Accept-Language`:
- *   en-GB → GBP, en-US → USD, any other English → EUR.
+ * - English pages follow the device's region from the browser's own
+ *   `navigator.languages` (the single source since pages are static; the
+ *   request header is not used): en-GB → GBP, en-US → USD, any other
+ *   English → EUR. The booking request sends the currency the visitor saw.
  * - Russian and Turkish pages show USD (owner, 2026-11-29).
  * - Every other language (core and machine-translated) shows EUR.
  *

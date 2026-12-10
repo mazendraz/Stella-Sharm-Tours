@@ -89,9 +89,11 @@ test('header and browser language disagree: the browser decides, every time', as
     await expect(
       page.locator('.price-swap > [data-shown]').first(),
     ).toContainText('£');
-    await expect(page.locator('.price-swap > [data-shown]')).not.toContainText([
-      '$',
-    ]);
+    const shown = await page
+      .locator('.price-swap > [data-shown]')
+      .allInnerTexts();
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.filter((t) => !t.includes('£'))).toEqual([]);
     expect(seen).toEqual(['en-US,en;q=0.9']);
     await context.close();
   }
