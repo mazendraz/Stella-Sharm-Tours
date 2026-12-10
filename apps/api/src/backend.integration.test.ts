@@ -5034,6 +5034,21 @@ describe('public catalog cache (audit 2026-12 PERF-01)', () => {
       expect(caches[0]!.stats.misses).toBe(misses);
       expect(caches[0]!.stats.hits).toBeGreaterThanOrEqual(20);
 
+      // Made-up locales are refused before any build: no miss, no entry, so
+      // ?locale= values cannot grow the cache or cost a build each.
+      const size = caches[0]!.stats.size;
+      for (let i = 0; i < 30; i++) {
+        const made = 'en-X' + i;
+        for (const path of [
+          '/v1/public/site?locale=' + made,
+          '/v1/public/search-index?locale=' + made,
+          '/v1/public/saved-trips?locale=' + made + '&slugs=' + target,
+        ])
+          expect((await apps[0]!.request(path)).status).toBe(404);
+      }
+      expect(caches[0]!.stats.misses).toBe(misses);
+      expect(caches[0]!.stats.size).toBe(size);
+
       // The edit lands in the database; the worker notifies before it asks the
       // website to refresh. Both processes drop their copy.
       await connection.db
