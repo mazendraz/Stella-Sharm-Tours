@@ -23,7 +23,7 @@ import { AddButton } from './add-button';
 import { useTripStore } from './store';
 import { estimateTrip } from '@stella/shared/price';
 import { money, track } from '@/lib/links';
-import { useCurrency } from './currency';
+import { PriceText } from './currency';
 const TripStory = dynamic(() => import('./trip-story'));
 const itemGroups = [
   { type: 'include', Icon: Check },
@@ -44,7 +44,6 @@ export function TripView({
   requestedPrivate?: boolean;
   previewStory?: import('@stella/shared/story').PublicStory | undefined;
 }) {
-  const currency = useCurrency();
   const locale = useLocale(),
     t = useTranslations();
   const enhanced = useTripStore((s) => s.ready);
@@ -212,9 +211,13 @@ export function TripView({
                 </span>
                 <strong>
                   <bdi>
-                    {p.amount_eur === null
-                      ? t('onRequest')
-                      : money(p.amount_eur, locale, currency)}
+                    {p.amount_eur === null ? (
+                      t('onRequest')
+                    ) : (
+                      <PriceText
+                        render={(c) => money(p.amount_eur!, locale, c)}
+                      />
+                    )}
                   </bdi>{' '}
                   <small>
                     / {t(p.unit === 'group' ? 'groupUnit' : p.unit)}
@@ -321,11 +324,15 @@ export function TripView({
           <small>{t('estimate')}</small>
           <strong>
             <bdi>
-              {onRequest
-                ? t('onRequest')
-                : t('from', {
-                    price: money(estimate.amount, locale, currency),
-                  })}
+              {onRequest ? (
+                t('onRequest')
+              ) : (
+                <PriceText
+                  render={(c) =>
+                    t('from', { price: money(estimate.amount, locale, c) })
+                  }
+                />
+              )}
             </bdi>
           </strong>
         </div>

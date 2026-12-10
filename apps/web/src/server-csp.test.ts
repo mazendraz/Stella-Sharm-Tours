@@ -68,10 +68,17 @@ describe('hash-based CSP for static pages (audit 2026-12 PERF-02)', () => {
     const push = 'self.__next_f.push([1,"page"])';
     let upstream: http.Server,
       proxy: http.Server,
-      base = '';
+      base = '',
+      body = '';
     beforeAll(async () => {
       upstream = http.createServer((req, res) => {
-        if (req.url === '/page') {
+        if (req.url === '/build') {
+          res.writeHead(200, {
+            'Content-Type': 'text/html',
+            'X-Stella-CSP': `script-src 'self' ${HASH_PLACEHOLDER}`,
+          });
+          res.end(body);
+        } else if (req.url === '/page') {
           res.writeHead(200, {
             'Content-Type': 'text/html; charset=utf-8',
             'Content-Security-Policy': "default-src 'none'",
@@ -110,6 +117,17 @@ describe('hash-based CSP for static pages (audit 2026-12 PERF-02)', () => {
       expect(Number(r.headers.get('content-length'))).toBe(
         Buffer.byteLength(body),
       );
+    });
+    it('matches whatever build served the page (no stored hash list)', async () => {
+      // Two builds write different payloads (build id, chunk names): each
+      // response carries exactly the hashes of its own inline scripts.
+      for (const build of ['build-a', 'build-b']) {
+        body = `<script>self.__next_f.push([1,"${build}"])</script>`;
+        const r = await fetch(base + '/build');
+        expect(r.headers.get('content-security-policy')).toBe(
+          `script-src 'self' ${sha(`self.__next_f.push([1,"${build}"])`)}`,
+        );
+      }
     });
     it('passes other responses through untouched', async () => {
       const r = await fetch(base + '/data');
