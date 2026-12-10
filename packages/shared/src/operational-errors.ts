@@ -2,6 +2,7 @@
 export const operationalCodes = [
   'unexpected_api_error',
   'worker_task_failed',
+  'mail_transport_failed',
   'web_render_error',
   'admin_render_error',
   'web_client_error',

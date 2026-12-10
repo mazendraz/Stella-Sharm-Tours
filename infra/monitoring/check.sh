@@ -8,6 +8,18 @@ for service in api worker web admin caddy postgres; do
   container=$(compose ps -q "$service")
   [[ -n "$container" && $(docker inspect --format '{{.State.Health.Status}}' "$container") == healthy ]] || { echo "Unhealthy service: $service" >&2; exit 1; }
 done
+# Staff must hear about every booking request (audit 2026-12 OPS-02).
+# During a deploy this only warns, so a mail outage cannot block a release.
+mail=$(compose exec -T worker cat /tmp/worker-mail-status 2>/dev/null | tr -d '\r\n' || true)
+failed_notify=$(compose exec -T postgres psql -U stella_migrate -d "$POSTGRES_DB" -tAc \
+  "select count(*) from pgboss.job where name like 'notify.%' and state = 'failed' and completed_on > now() - interval '24 hours'" 2>/dev/null | tr -d '[:space:]' || true)
+mail_problem=''
+[[ "$mail" == ok ]] || mail_problem="Staff e-mail transport not usable (${mail:-no status})"
+[[ "${failed_notify:-0}" == 0 ]] || mail_problem="${mail_problem:+$mail_problem; }$failed_notify notification job(s) failed in the last 24 h"
+if [[ -n "$mail_problem" ]]; then
+  if [[ "${STELLA_CHECK_CONTEXT:-monitor}" == deploy ]]; then echo "WARNING: $mail_problem" >&2
+  else echo "$mail_problem" >&2; exit 1; fi
+fi
 # The website must show what the API serves: prices and withdrawn trips
 # (audit 2026-11-24 BUG-06). Exit 1 = stale beyond the cache window.
 consistency=0

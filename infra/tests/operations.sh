@@ -35,6 +35,7 @@ case "$*" in
     cat >/dev/null
     if [[ "${RELEASE:-}" == "${FAKE_STALE_RELEASE:-disabled}" ]]; then exit 1; fi
     exit 0 ;;
+  *' exec -T worker cat /tmp/worker-mail-status'*) echo "${FAKE_MAIL_STATUS:-ok}"; exit 0 ;;
   *' ps -q '*) echo test-container; exit 0 ;;
 esac
 exit 0
@@ -73,7 +74,7 @@ sha_missing=dddddddddddddddddddddddddddddddddddddddd
 new_case() {
   export STELLA_ROOT="$suite/$1"
   export FAKE_TRACE="$STELLA_ROOT/trace" FAKE_ONCE="$STELLA_ROOT/once"
-  unset RELEASE PROXY_CONFIG_DIR FAKE_FAIL_RELEASE FAKE_MIGRATE_FAIL FAKE_SCRUB_FAIL FAKE_STALE_RELEASE FAKE_IMAGE_REVISION FAKE_BLOCK_RELEASE
+  unset RELEASE PROXY_CONFIG_DIR FAKE_FAIL_RELEASE FAKE_MIGRATE_FAIL FAKE_SCRUB_FAIL FAKE_STALE_RELEASE FAKE_IMAGE_REVISION FAKE_BLOCK_RELEASE FAKE_MAIL_STATUS
   mkdir -p "$STELLA_ROOT/production/env" "$STELLA_ROOT/production/releases"
   : > "$FAKE_TRACE"
   cat > "$STELLA_ROOT/production/compose.env" <<CONF
@@ -135,6 +136,16 @@ grep -Fq 'was built from' "$STELLA_ROOT/result"
 if grep -qE 'up -d --wait postgres|run --rm --no-deps migrate|up -d --wait --wait-timeout' "$FAKE_TRACE"; then exit 1; fi
 [[ $(current) == "$sha_a" ]]
 echo 'PASS: images not built from the requested commit are refused before backup, migration or start.'
+
+new_case mail-down
+export FAKE_MAIL_STATUS='failed:EAUTH 535'
+mkdir -p "$STELLA_ROOT/production/backups"; touch "$STELLA_ROOT/production/backups/last-success"
+if bash "$repo/infra/monitoring/check.sh" production > "$STELLA_ROOT/result" 2>&1; then echo 'Broken staff e-mail passed the monitor'; exit 1; fi
+grep -Fq 'Staff e-mail transport not usable (failed:EAUTH 535)' "$STELLA_ROOT/result"
+bash "$repo/infra/deploy.sh" production "$sha_c" > "$STELLA_ROOT/result" 2>&1
+grep -Fq 'WARNING: Staff e-mail transport not usable' "$STELLA_ROOT/result"
+[[ $(current) == "$sha_c" ]]
+echo 'PASS: unusable staff e-mail fails the monitor (alert) but only warns during a deploy.'
 
 new_case failed-migration
 export FAKE_MIGRATE_FAIL=1
@@ -217,4 +228,4 @@ grep -Fq 'stella-monitor@production.service' "$STELLA_ROOT/alert-journal"
 grep -Fq 'https://alerts.example.test/hooks/synthetic-token' "$STELLA_ROOT/alert-config"
 if grep -Fq 'synthetic-token' "$STELLA_ROOT/alert-argv" "$STELLA_ROOT/alert-journal"; then exit 1; fi
 echo 'PASS: the alert sends only the unit event and keeps the webhook credential out of argv and logs.'
-echo '12 operational safety scenarios passed (simulated Docker and alert transport).'
+echo '13 operational safety scenarios passed (simulated Docker and alert transport).'
