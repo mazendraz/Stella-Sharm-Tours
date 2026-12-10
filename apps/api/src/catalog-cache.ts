@@ -85,8 +85,16 @@ export async function notifyCatalogChange(db: Pick<Database, 'execute'>) {
 export function listenForCatalogChanges(
   pool: Pool,
   cache: CatalogCache,
-  onError: (error: unknown) => void = () => {},
-  retryMs = 5_000,
+  {
+    onError = () => {},
+    onChange = () => {},
+    retryMs = 5_000,
+  }: {
+    onError?: (error: unknown) => void;
+    /** Also runs on every change notice and after each (re)connect. */
+    onChange?: () => void;
+    retryMs?: number;
+  } = {},
 ) {
   let client: PoolClient | undefined,
     stopped = false,
@@ -103,13 +111,17 @@ export function listenForCatalogChanges(
       const next = await pool.connect();
       client = next;
       next.on('notification', (message) => {
-        if (message.channel === catalogChannel) cache.clear();
+        if (message.channel === catalogChannel) {
+          cache.clear();
+          onChange();
+        }
       });
       next.on('error', fail);
       await next.query(`LISTEN ${catalogChannel}`);
       if (stopped) return;
       // Changes made while we were not listening are unknown: start empty.
       cache.setActive(true);
+      onChange();
     } catch (error) {
       fail(error);
     }

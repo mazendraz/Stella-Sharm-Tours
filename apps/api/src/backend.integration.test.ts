@@ -4,10 +4,11 @@ import {
   type StartedPostgreSqlContainer,
 } from '@testcontainers/postgresql';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { and, eq, sql, desc, inArray } from 'drizzle-orm';
+import { and, eq, sql, desc, inArray, isNull } from 'drizzle-orm';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
-import { mkdir, readFile, rm } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { lstat, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { execFile } from 'node:child_process';
 import sourceCatalog from '../../../data/catalog.json';
 import { connectDatabase } from '../../../packages/db/src/index';
@@ -37,6 +38,7 @@ import {
 } from '@stella/shared/booking';
 import { configSchema, type Config } from './config';
 import { createApp } from './app';
+import { publicStorageKeys, syncPublicMediaLinks } from './public-media-links';
 import {
   createCatalogCache,
   listenForCatalogChanges,
@@ -4184,7 +4186,7 @@ describe('media, notifications, jobs and translation privacy', () => {
       const publicRead = await app.request('/media/' + path);
       expect(publicRead.status).toBe(200);
       expect(publicRead.headers.get('cache-control')).toBe(
-        'public, max-age=3600',
+        'public, max-age=31536000, immutable',
       );
       await publicRead.arrayBuffer();
     }
@@ -5329,6 +5331,44 @@ describe('public catalog cache (audit 2026-12 PERF-01)', () => {
         .set({ status: 'published' })
         .where(eq(s.trips.id, trip!.id));
       await Promise.all(listeners.map((l) => l.stop()));
+    }
+  });
+});
+
+describe('published media links on real data (audit 2026-12 PERF-03)', () => {
+  it('archiving a photo removes its link at the next sync', async () => {
+    const keys = await publicStorageKeys(apiConnection.db);
+    expect(keys.size).toBeGreaterThan(0);
+    const [row] = await connection.db
+      .select({ id: s.media.id, key: s.publicMediaRenditions.storageKey })
+      .from(s.publicMediaRenditions)
+      .innerJoin(s.media, eq(s.media.id, s.publicMediaRenditions.mediaId))
+      .where(isNull(s.media.archivedAt))
+      .limit(1);
+    expect(keys.has(row!.key)).toBe(true);
+    const root = await mkdtemp(join(tmpdir(), 'stella-public-'));
+    try {
+      await mkdir(join(root, row!.key), { recursive: true });
+      await syncPublicMediaLinks(root, keys);
+      expect(
+        (await lstat(join(root, 'public', row!.key))).isSymbolicLink(),
+      ).toBe(true);
+      await connection.db
+        .update(s.media)
+        .set({ archivedAt: new Date() })
+        .where(eq(s.media.id, row!.id));
+      const after = await publicStorageKeys(apiConnection.db);
+      expect(after.has(row!.key)).toBe(false);
+      expect(await syncPublicMediaLinks(root, after)).toMatchObject({
+        removed: 1,
+      });
+      await expect(lstat(join(root, 'public', row!.key))).rejects.toThrow();
+    } finally {
+      await connection.db
+        .update(s.media)
+        .set({ archivedAt: null })
+        .where(eq(s.media.id, row!.id));
+      await rm(root, { recursive: true, force: true });
     }
   });
 });
