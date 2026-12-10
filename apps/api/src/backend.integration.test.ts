@@ -5044,6 +5044,45 @@ describe('rate limit proof (audit 2026-12)', () => {
     ).toBe(401);
   });
 
+  it('two-step codes: 5 per 15 minutes per user; other users unaffected', async () => {
+    async function pending() {
+      const secret = generateSecret(),
+        email = 'mfa-proof-' + randomUUID() + '@example.test',
+        [user] = await connection.db
+          .insert(s.adminUsers)
+          .values({
+            email,
+            name: 'QA two-step limit',
+            role: 'manager',
+            passwordHash: await passwordHash(password),
+            totpEnabled: true,
+          })
+          .returning();
+      await connection.db
+        .update(s.adminUsers)
+        .set({ totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, user!.id) })
+        .where(eq(s.adminUsers.id, user!.id));
+      const client = new Client();
+      expect(
+        (await client.call('/v1/admin/auth/login', 'POST', { email, password }))
+          .status,
+      ).toBe(200);
+      return { client, secret };
+    }
+    const a = await pending(),
+      b = await pending();
+    await proveLimit(5, () =>
+      a.client.call('/v1/admin/auth/2fa/verify', 'POST', { code: '000000' }),
+    );
+    expect(
+      (
+        await b.client.call('/v1/admin/auth/2fa/verify', 'POST', {
+          code: generateSync({ secret: b.secret }),
+        })
+      ).status,
+    ).toBe(200);
+  });
+
   it('password reset request: 5 per address; token use: 10 per address', async () => {
     const ip = 'reset-proof-' + randomUUID();
     await proveLimit(5, () =>
