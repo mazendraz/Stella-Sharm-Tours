@@ -148,6 +148,13 @@
       "when": 1796126400000,
       "tag": "0022_child_price_rows",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796864875323,
+      "tag": "0023_restore_two_step_verification",
+      "breakpoints": true
     }
   ]
 }

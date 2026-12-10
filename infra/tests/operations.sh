@@ -40,6 +40,9 @@ case "$*" in
     for t in ${FAKE_IMAGE_TAGS:-}; do printf 'ghcr.io/test/stella-api:%s\n' "$t"; done
     printf 'postgres:16\n'; exit 0 ;;
   *' ps -q '*) echo test-container; exit 0 ;;
+  *' exec -T caddy test -s '*) [[ "${FAKE_GATE_MISSING:-0}" != 1 || -f "$STELLA_ROOT/gate-snippet" ]]; exit ;;
+  *' exec -T caddy caddy hash-password'*) cat >/dev/null; echo '$2a$14$syntheticsynthetichash'; exit 0 ;;
+  *' exec -T caddy sh -c '*) cat > "$STELLA_ROOT/gate-snippet"; exit 0 ;;
 esac
 exit 0
 FAKE
@@ -229,6 +232,28 @@ if bash "$repo/infra/deploy-release.sh" production --rollback > "$STELLA_ROOT/re
 grep -Fq 'No previous release recorded' "$STELLA_ROOT/result"
 echo 'PASS: the release entry point deploys merged commits and rolls back with the previous release files.'
 
+new_case admin-gate
+export FAKE_GATE_MISSING=1
+printf 'ADMIN_HOST=admin.stella.test\nAPI_HOST=api.stella.test\n' >> "$STELLA_ROOT/production/compose.env"
+printf 'SITE_URL=https://stella.test\nPUBLIC_API_URL=https://api.stella.test\n' > "$STELLA_ROOT/production/env/admin.env"
+bash "$repo/infra/deploy.sh" production "$sha_c" > "$STELLA_ROOT/result" 2>&1
+grep -qx 'PUBLIC_API_URL=https://admin.stella.test' "$STELLA_ROOT/production/env/admin.env"
+grep -q 'basic_auth' "$STELLA_ROOT/gate-snippet" && grep -q 'syntheticsynthetichash' "$STELLA_ROOT/gate-snippet"
+[[ $(stat -c %a "$STELLA_ROOT/production/env/admin-gate.txt") == 600 ]]
+grep -q '^password: ' "$STELLA_ROOT/production/env/admin-gate.txt"
+password=$(sed -n 's/^password: //p' "$STELLA_ROOT/production/env/admin-gate.txt")
+! grep -rqF -- "$password" "$FAKE_TRACE" "$STELLA_ROOT/result" "$STELLA_ROOT/gate-snippet"
+# A second deploy keeps the existing password.
+cp "$STELLA_ROOT/production/env/admin-gate.txt" "$STELLA_ROOT/gate-before"
+bash "$repo/infra/deploy.sh" production "$sha_a" >> "$STELLA_ROOT/result" 2>&1
+cmp -s "$STELLA_ROOT/gate-before" "$STELLA_ROOT/production/env/admin-gate.txt"
+# Rolling back to a release without the gate points the admin at the API host again.
+sed -i '/stella:admin-gate/d' "$STELLA_ROOT/production/releases/$sha_c/proxy/Caddyfile"
+bash "$repo/infra/deploy.sh" production --rollback >> "$STELLA_ROOT/result" 2>&1
+grep -qx 'PUBLIC_API_URL=https://api.stella.test' "$STELLA_ROOT/production/env/admin.env"
+unset FAKE_GATE_MISSING
+echo 'PASS: the admin gate password is created once on the server, kept out of logs, and the admin API origin follows the release.'
+
 new_case alert
 export STELLA_ALERT_WEBHOOK_FILE="$STELLA_ROOT/webhook-url"
 printf 'https://alerts.example.test/hooks/synthetic-token\n' > "$STELLA_ALERT_WEBHOOK_FILE"
@@ -248,4 +273,4 @@ grep -Fq 'stella-monitor@production.service' "$STELLA_ROOT/alert-journal"
 grep -Fq 'https://alerts.example.test/hooks/synthetic-token' "$STELLA_ROOT/alert-config"
 if grep -Fq 'synthetic-token' "$STELLA_ROOT/alert-argv" "$STELLA_ROOT/alert-journal"; then exit 1; fi
 echo 'PASS: the alert sends only the unit event and keeps the webhook credential out of argv and logs.'
-echo '14 operational safety scenarios passed (simulated Docker and alert transport).'
+echo '15 operational safety scenarios passed (simulated Docker and alert transport).'

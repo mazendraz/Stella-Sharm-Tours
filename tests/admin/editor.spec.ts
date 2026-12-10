@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { randomUUID, randomBytes } from 'node:crypto';
-import { passwordHash } from '../../apps/api/src/auth';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { passwordHash, seal } from '../../apps/api/src/auth';
 import { localDatabase } from '../real-api/setup';
 import en from '../../apps/admin/messages/en.json' with { type: 'json' };
 import it from '../../apps/admin/messages/it.json' with { type: 'json' };
@@ -11,6 +13,9 @@ import de from '../../apps/admin/messages/de.json' with { type: 'json' };
 import ru from '../../apps/admin/messages/ru.json' with { type: 'json' };
 import tr from '../../apps/admin/messages/tr.json' with { type: 'json' };
 import { coreLocaleOptions } from '../../packages/shared/src/index';
+const otp = createRequire(resolve('apps/api/package.json'))(
+  'otplib',
+) as typeof import('../../apps/api/node_modules/otplib');
 
 // Check the task editor, guarded navigation, translations and quick prices with
 // a copy so the test can exercise real writes without changing a published trip.
@@ -20,19 +25,27 @@ test('trip editor: duplicate, guard, seven-language save, Undo and no-op save', 
 }, info) => {
   test.skip(info.project.name !== 'desktop', 'one viewport is enough');
   test.setTimeout(60_000);
-  const { pool } = await localDatabase(
+  const { pool, env } = await localDatabase(
     process.env.STELLA_INTEGRATION_VERIFY === '1'
       ? 'verification'
       : 'development',
   );
   const id = randomUUID(),
     email = id + '@example.test',
-    password = 'QA-' + randomBytes(24).toString('base64url');
+    password = 'QA-' + randomBytes(24).toString('base64url'),
+    secret = otp.generateSecret();
   let copyId = '';
   try {
     await pool.query(
-      'insert into admin_users(id,email,name,role,password_hash) values($1,$2,$3,$4,$5)',
-      [id, email, 'Editor QA', 'owner', await passwordHash(password)],
+      'insert into admin_users(id,email,name,role,password_hash,totp_enabled,totp_secret_enc) values($1,$2,$3,$4,$5,true,$6)',
+      [
+        id,
+        email,
+        'Editor QA',
+        'owner',
+        await passwordHash(password),
+        seal(secret, env.TOTP_ENC_KEY!, id),
+      ],
     );
     const source = (
       await pool.query(
@@ -43,6 +56,8 @@ test('trip editor: duplicate, guard, seven-language save, Undo and no-op save', 
     await page.getByLabel(en.email, { exact: true }).fill(email);
     await page.getByLabel(en.password, { exact: true }).fill(password);
     await page.getByRole('button', { name: en.login, exact: true }).click();
+    await page.getByLabel(en.code).fill(otp.generateSync({ secret }));
+    await page.getByRole('button', { name: en.verify, exact: true }).click();
     await expect(page.locator('.overview-page h1')).toBeVisible();
     await page.goto('/trips/' + source.id);
     await page

@@ -29,6 +29,7 @@
     "test:security:history": "node scripts/test-history-scan.mjs",
     "admin:messages": "node scripts/admin-messages.mjs",
     "admin:grant-developer": "tsx --env-file-if-exists=.env scripts/admin-grant-developer.ts",
+    "admin:reset-2fa": "tsx --env-file-if-exists=.env scripts/admin-reset-2fa.ts",
     "admin:setup-link": "tsx --env-file-if-exists=.env scripts/admin-setup-link.ts",
     "test:e2e:admin": "playwright test --config playwright.admin.config.ts",
     "security:baseline:local": "node scripts/security-baseline.mjs",
@@ -52,7 +53,8 @@
     "preview:fixture": "node tests/fixtures/server.mjs",
     "seo:check": "node scripts/seo-check.mjs",
     "db:seed-content": "tsx --env-file-if-exists=.env scripts/seed-content-drafts.ts",
-    "db:seed-faq": "tsx --env-file-if-exists=.env scripts/seed-faq-drafts.ts"
+    "db:seed-faq": "tsx --env-file-if-exists=.env scripts/seed-faq-drafts.ts",
+    "build:server": "node scripts/build-server.mjs"
   },
   "dependencies": {
     "tsx": "4.23.15"
@@ -69,6 +71,7 @@
     "@types/react-dom": "19.3.0",
     "@types/web-push": "^3.6.4",
     "drizzle-kit": "0.31.11",
+    "esbuild": "0.28.2",
     "eslint": "9.39.5",
     "husky": "9.1.7",
     "lighthouse": "13.6.0",

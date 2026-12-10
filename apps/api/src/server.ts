@@ -6,6 +6,8 @@ import { summarizeError } from '@stella/shared/error-summary';
 import { relative, resolve, isAbsolute } from 'node:path';
 import { connectDatabase } from '@stella/db';
 import { createApp } from './app';
+import { createPublicMediaSync } from './public-media-links';
+import { createCatalogCache, listenForCatalogChanges } from './catalog-cache';
 import { reapplyErasures } from './privacy';
 import { loadConfig } from './config';
 const cfg = loadConfig();
@@ -22,14 +24,41 @@ if (
   );
 const logger = pino({ level: cfg.LOG_LEVEL }),
   { db, pool } = connectDatabase(cfg.DATABASE_URL),
-  app = createApp(db, cfg, (error, route) => {
-    // Route pattern and a redacted error summary only: never the request.
-    logger.error(
-      { code: 'unexpected_api_error', route, error: summarizeError(error) },
-      'API operation failed',
-    );
-    void reportOperationalError('api', 'unexpected_api_error');
-  });
+  catalogCache = createCatalogCache(),
+  // Published media are served by Caddy as files; keep the links current.
+  syncPublicMedia = createPublicMediaSync(db, cfg.MEDIA_ROOT),
+  resyncMedia = () =>
+    void syncPublicMedia().catch((error: unknown) =>
+      logger.error(
+        { error: summarizeError(error) },
+        'Published media links could not be updated',
+      ),
+    ),
+  catalogListener = listenForCatalogChanges(pool, catalogCache, {
+    onError: (error) =>
+      logger.warn(
+        { error: summarizeError(error) },
+        'Catalog change listener lost; serving uncached until it reconnects',
+      ),
+    // Worker jobs (new uploads processed) and other processes notify here.
+    onChange: resyncMedia,
+  }),
+  app = createApp(
+    db,
+    cfg,
+    (error, route) => {
+      // Route pattern and a redacted error summary only: never the request.
+      logger.error(
+        { code: 'unexpected_api_error', route, error: summarizeError(error) },
+        'API operation failed',
+      );
+      void reportOperationalError('api', 'unexpected_api_error');
+    },
+    { catalogCache, syncPublicMedia },
+  );
+// Safety net for changes made outside the API and worker (seed, scripts).
+resyncMedia();
+setInterval(resyncMedia, 60_000).unref();
 const server = serve(
   { fetch: app.fetch, port: cfg.PORT, hostname: cfg.HOST },
   () => logger.info({ port: cfg.PORT }, 'API ready'),
@@ -50,6 +79,9 @@ reapplyErasures(db, cfg.IP_HASH_SALT).then(
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.once(signal, () => {
     server.close(() => {
-      void pool.end().then(() => process.exit(0));
+      void catalogListener
+        .stop()
+        .then(() => pool.end())
+        .then(() => process.exit(0));
     });
   });

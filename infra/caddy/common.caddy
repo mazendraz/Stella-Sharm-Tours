@@ -10,8 +10,10 @@
   }
 }
 (public_media) {
-  root * /srv/stella/media
-  # Permit only processed variants with current publication rights.
+  # Only renditions with current publication rights are linked here; the API
+  # removes a link the moment rights are withdrawn or the media is archived
+  # (apps/api/src/public-media-links.ts), so no per-request API check.
+  root * /srv/stella/media/public
   @variant {
     path_regexp variant ^/([a-f0-9]{2}/[a-f0-9]{64})/(?:(160|480|768|1200|1920|poster)\.(jpg|avif|webp)|mp4_[vh]\.mp4)$
     # The API never serves poster.webp (serve-media.ts processedPath).
@@ -32,12 +34,9 @@
       file /{re.variant.1}/{re.variant.2}.webp
     }
     route {
-      forward_auth api:4000 {
-        uri /internal/media-access
-        header_up X-Stella-Media-Key {re.variant.1}
-      }
-      # Same policy as PUBLIC_MEDIA_CACHE_CONTROL in apps/api/src/serve-media.ts.
-      header Cache-Control "public, max-age=3600"
+      # URLs are content-addressed (bytes never change), so browsers keep
+      # them. Same policy as PUBLIC_MEDIA_CACHE_CONTROL in serve-media.ts.
+      header Cache-Control "public, max-age=31536000, immutable"
       header Cross-Origin-Resource-Policy cross-origin
       header @jpeg Vary Accept
       rewrite @avif /{re.variant.1}/{re.variant.2}.avif

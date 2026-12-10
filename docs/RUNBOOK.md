@@ -227,8 +227,8 @@ staff roles/keys, disk, dead content, secret rotation and restore evidence.
 File-04 security upgrade: run the additive DB migration before starting new
 API/workers. Session IDs now use HMAC-SHA-256 keyed by `SESSION_SECRET`; existing
 staff cookies need a fresh login. Rotating that secret invalidates all active
-cookies immediately. Rotating `TOTP_ENC_KEY` only voids setup/reset links that are
-still queued for email; reissue them afterwards. Device recognition is notification-only (90 days),
+cookies immediately. Never rotate `TOTP_ENC_KEY` without a planned encrypted-secret
+migration/recovery procedure. Device recognition is notification-only (90 days),
 not a trusted login factor. New-device email uses `OWNER_REPORT_LOCALE` and the
 actual account email; test delivery before launch. Dashboard routes arrive in 05.
 
@@ -260,9 +260,40 @@ The original owner link is written privately during seed. Never reseed to reset 
 password. On generated localhost development only, `pnpm admin:setup-link`
 refreshes an unfinished owner's one-use setup token; an established password is
 preserved. Use dashboard reset/invite flows and the configured mail transport for
-other accounts. Staff sign in with email + password only (no two-step
-verification, owner decision 2026-11-25). Role changes and disabling an account
-revoke its existing sessions.
+other accounts. Owners/managers always need MFA; the owner can require it for
+other roles. Role/MFA policy changes revoke existing sessions. Recovery codes
+are displayed once and must be stored privately by their owner.
+
+### Admin gate and two-step verification (audit 2026-12 SEC-01)
+
+- **Gate.** The admin host asks for a browser password (Caddy `basic_auth`)
+  before the staff sign-in, and the staff API (`/v1/admin/*`) is served only
+  through the admin host; the public API host answers 404 for it. The first
+  deploy of a release with the gate creates the password on the server and
+  writes it to `env/admin-gate.txt` (owner-only, never in Git); Caddy keeps only
+  the bcrypt hash in its private `/config` volume. Deploys and rollbacks set
+  `PUBLIC_API_URL` in `env/admin.env` to match the release. Read it with
+  `sudo cat /srv/stella/production/env/admin-gate.txt`; replace it with
+  `bash infra/admin-gate.sh production --rotate` (reloads Caddy, no restart).
+  Share it with staff in person or through a password manager.
+- **Enrolment.** Owner, manager and developer accounts must enrol an
+  authenticator app (TOTP) at their next sign-in; the admin shows a QR code and
+  the key. Save the 10 recovery codes it shows once (print them or keep them in
+  a password manager, not on the same phone).
+- **Lost phone.** Sign in with the password and one recovery code, then enrol
+  the new phone under My account. Each code works once.
+- **Lost phone and recovery codes.** On the server, with the migration
+  credential:
+  `docker compose ... run --rm --no-deps migrate node --import tsx scripts/admin-reset-2fa.ts <email>`.
+  It removes the authenticator and recovery codes, ends that account's
+  sessions and writes `mfa.reset_by_operator` to the audit log. The password is
+  unchanged; the next sign-in enrols a new authenticator. Verify the person's
+  identity out of band first.
+- **Guessing.** Wrong passwords are limited per address and per account and
+  address; after 5 failures from unknown devices an account slows down
+  progressively (30 s doubling to 15 min) regardless of address, while that
+  user's recognized devices are never slowed. Two-step codes: 5 per 15 min per
+  user.
 
 Optional push: generate a VAPID pair with the installed `web-push` library in a
 trusted terminal, store the private output outside Git, and set

@@ -4,10 +4,12 @@ import {
   type StartedPostgreSqlContainer,
 } from '@testcontainers/postgresql';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { and, eq, sql, desc, inArray } from 'drizzle-orm';
+import { and, eq, sql, desc, inArray, isNull } from 'drizzle-orm';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
-import { mkdir, readFile, rm } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { lstat, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { execFile } from 'node:child_process';
 import sourceCatalog from '../../../data/catalog.json';
 import { connectDatabase } from '../../../packages/db/src/index';
 import { seedCatalog } from '../../../packages/db/src/seed-data';
@@ -36,9 +38,17 @@ import {
 } from '@stella/shared/booking';
 import { configSchema, type Config } from './config';
 import { createApp } from './app';
-import { requestStatusToken } from './requests';
+import { publicStorageKeys, syncPublicMediaLinks } from './public-media-links';
+import {
+  createCatalogCache,
+  listenForCatalogChanges,
+  notifyCatalogChange,
+} from './catalog-cache';
+import { hashPrivate, requestStatusToken } from './requests';
 import { createMediaImporter, processMedia, runTool } from './media';
-import { passwordHash, sha, unseal, sessionHash, aad } from './auth';
+import { passwordHash, sha, seal, unseal, sessionHash, aad } from './auth';
+import { visitorLimits } from '@stella/shared/rate-limits';
+import { generateSecret, generateSync } from 'otplib';
 import {
   fakeProvider,
   publicTranslationFields,
@@ -70,10 +80,11 @@ let container: StartedPostgreSqlContainer | undefined,
   apiConnection: ReturnType<typeof connectDatabase>,
   workerConnection: ReturnType<typeof connectDatabase>,
   workerUrl: string,
+  migrationUrl: string,
   cfg: Config,
   app: ReturnType<typeof createApp>,
   seed: Awaited<ReturnType<typeof seedCatalog>>;
-let owner: Client;
+let owner: Client, ownerRecovery: string[];
 const clients = new Map<string, Client>(),
   password = 'QA-' + randomBytes(24).toString('base64url'),
   nonce = randomUUID(),
@@ -125,17 +136,35 @@ class Client {
 async function login(role: (typeof roles)[number]) {
   if (clients.has(role)) return clients.get(role)!;
   const email = role + '-' + nonce + '@example.test';
-  await connection.db.insert(s.adminUsers).values({
-    email,
-    name: 'QA ' + role,
-    role,
-    passwordHash: await passwordHash(password),
-  });
+  const secret = generateSecret(),
+    [user] = await connection.db
+      .insert(s.adminUsers)
+      .values({
+        email,
+        name: 'QA ' + role,
+        role,
+        passwordHash: await passwordHash(password),
+        totpEnabled: role === 'owner' || role === 'manager',
+      })
+      .returning();
+  if (user!.totpEnabled)
+    await connection.db
+      .update(s.adminUsers)
+      .set({ totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, user!.id) })
+      .where(eq(s.adminUsers.id, user!.id));
   const client = new Client();
   expect(
     (await client.call('/v1/admin/auth/login', 'POST', { email, password }))
       .status,
   ).toBe(200);
+  if (user!.totpEnabled)
+    expect(
+      (
+        await client.call('/v1/admin/auth/2fa/verify', 'POST', {
+          code: generateSync({ secret }),
+        })
+      ).status,
+    ).toBe(200);
   clients.set(role, client);
   return client;
 }
@@ -198,6 +227,7 @@ beforeAll(async () => {
   }
   if (!new URL(url).pathname.endsWith('_test'))
     throw new Error('Integration tests require a disposable *_test database');
+  migrationUrl = url;
   connection = connectDatabase(url);
   await migrate(connection.db, {
     migrationsFolder: resolve('packages/db/drizzle'),
@@ -264,9 +294,17 @@ beforeAll(async () => {
     password,
   });
   expect(logged.status).toBe(200);
-  // Email + password is the whole sign-in (owner decision, 2026-11-25).
-  expect(Object.keys(await logged.json())).toEqual(['csrf_token']);
-  expect((await owner.call('/v1/admin/requests')).status).toBe(200);
+  expect((await logged.json()).mfa_required).toBe(true);
+  expect((await owner.call('/v1/admin/requests')).status).toBe(403);
+  const twofa = await owner.call('/v1/admin/auth/2fa/setup', 'POST', {}),
+    uri = (await twofa.json()).uri as string,
+    secret = new URL(uri).searchParams.get('secret')!;
+  const enabled = await owner.call('/v1/admin/auth/2fa/enable', 'POST', {
+    code: generateSync({ secret }),
+  });
+  expect(enabled.status).toBe(200);
+  ownerRecovery = (await enabled.json()).recovery_codes;
+  expect(ownerRecovery).toHaveLength(10);
 });
 const completeQaCopy = (text: string) =>
   Object.fromEntries(locales.map((locale) => [locale, text])) as s.Localized;
@@ -345,6 +383,7 @@ describe('runtime database privileges', () => {
         SELECT
           has_column_privilege(current_user,'admin_users','email','SELECT') AS staff_email,
           has_column_privilege(current_user,'admin_users','password_hash','SELECT') AS password_hash,
+          has_column_privilege(current_user,'admin_users','totp_secret_enc','SELECT') AS mfa_secret,
           has_column_privilege(current_user,'admin_users','role','UPDATE') AS change_role,
           has_table_privilege(current_user,'audit_log','SELECT,INSERT,UPDATE,DELETE') AS audit_access,
           has_table_privilege(current_user,'sessions','SELECT,INSERT,UPDATE,DELETE') AS sessions_access,
@@ -357,6 +396,7 @@ describe('runtime database privileges', () => {
       expect(access).toEqual({
         staff_email: true,
         password_hash: false,
+        mfa_secret: false,
         change_role: false,
         audit_access: false,
         sessions_access: false,
@@ -1549,12 +1589,16 @@ describe('real PostgreSQL catalog and requests', () => {
   });
   it('enforces IP limits even when forwarded headers are spoofed', async () => {
     const ip = 'rate-' + randomUUID();
-    for (let i = 0; i < 5; i++)
+    for (let i = 0; i < visitorLimits.requestsPerWindow; i++)
       expect(
         (
-          await submit(booking({ phone: '+20102000000' + i }), ip, {
-            'X-Forwarded-For': '198.51.100.' + i,
-          })
+          await submit(
+            booking({ phone: '+2010200000' + String(i).padStart(2, '0') }),
+            ip,
+            {
+              'X-Forwarded-For': '198.51.100.' + i,
+            },
+          )
         ).status,
       ).toBe(201);
     expect(
@@ -1564,32 +1608,46 @@ describe('real PostgreSQL catalog and requests', () => {
   });
 });
 describe('admin security and real mutations', () => {
-  it('signs in with email and password only and no longer serves two-step endpoints', async () => {
-    const client = await login('editor');
-    expect((await client.call('/v1/admin/trips')).status).toBe(200);
-    const me = await (await client.call('/v1/admin/me')).json();
-    expect(me).not.toHaveProperty('mfa_passed');
-    expect(me).not.toHaveProperty('totp_enabled');
-    for (const path of ['setup', 'enable', 'verify'])
+  it('prevents TOTP replay and consumes a recovery code once under concurrent requests', async () => {
+    const id = randomUUID(),
+      secret = generateSecret(),
+      email = 'mfa-' + nonce + '@example.test',
+      recovery = 'QA-' + randomBytes(16).toString('hex');
+    await connection.db.insert(s.adminUsers).values({
+      id,
+      email,
+      name: 'MFA QA',
+      role: 'editor',
+      passwordHash: await passwordHash(password),
+      totpEnabled: true,
+      totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, id),
+      recoveryCodesHash: [sha(recovery)],
+    });
+    const first = new Client(),
+      second = new Client();
+    for (const client of [first, second])
       expect(
-        (
-          await client.call('/v1/admin/auth/2fa/' + path, 'POST', {
-            code: '123456',
-          })
-        ).status,
-      ).toBe(404);
-    // Reauthentication takes the password alone.
+        (await client.call('/v1/admin/auth/login', 'POST', { email, password }))
+          .status,
+      ).toBe(200);
+    const code = generateSync({ secret });
     expect(
-      (
-        await client.call('/v1/admin/auth/reauth', 'POST', {
-          password,
-          code: '123456',
-        })
-      ).status,
-    ).toBe(422);
-    expect(
-      (await client.call('/v1/admin/auth/reauth', 'POST', { password })).status,
+      (await first.call('/v1/admin/auth/2fa/verify', 'POST', { code })).status,
     ).toBe(200);
+    expect(
+      (await second.call('/v1/admin/auth/2fa/verify', 'POST', { code })).status,
+    ).toBe(401);
+    const third = new Client();
+    expect(
+      (await third.call('/v1/admin/auth/login', 'POST', { email, password }))
+        .status,
+    ).toBe(200);
+    const results = await Promise.all(
+      [second, third].map((client) =>
+        client.call('/v1/admin/auth/2fa/verify', 'POST', { code: recovery }),
+      ),
+    );
+    expect(results.map((r) => r.status).sort()).toEqual([200, 401]);
   });
   it('uses secure host-only cookies and stores only session hashes', async () => {
     const client = await login('sales');
@@ -1667,6 +1725,45 @@ describe('admin security and real mutations', () => {
         })
       ).status,
     ).toBe(429);
+  });
+  it('slows guessing per account without locking staff out of known devices', async () => {
+    await login('sales');
+    const email = 'sales-' + nonce + '@example.test',
+      device = new Client();
+    // The staff member signs in once, so this browser becomes a known device.
+    expect(
+      (await device.call('/v1/admin/auth/login', 'POST', { email, password }))
+        .status,
+    ).toBe(200);
+    // A stranger fails six times: the per account+address bucket answers 429.
+    const stranger = new Client();
+    for (let i = 0; i < 6; i++)
+      await stranger.call('/v1/admin/auth/login', 'POST', {
+        email,
+        password: 'incorrect',
+      });
+    expect(
+      (await stranger.call('/v1/admin/auth/login', 'POST', { email, password }))
+        .status,
+    ).toBe(429);
+    // A brand-new device elsewhere is slowed too (independent of address)…
+    expect(
+      (
+        await new Client().call('/v1/admin/auth/login', 'POST', {
+          email,
+          password,
+        })
+      ).status,
+    ).toBe(401);
+    // …but the staff member's known device still signs in at once.
+    expect(
+      (await device.call('/v1/admin/auth/login', 'POST', { email, password }))
+        .status,
+    ).toBe(200);
+    await connection.db
+      .update(s.adminUsers)
+      .set({ failedLogins: 0, lockedUntil: null })
+      .where(eq(s.adminUsers.email, email));
   });
   it('checks the role matrix on protected endpoint families', async () => {
     const routes: Record<
@@ -2334,7 +2431,12 @@ describe('admin security and real mutations', () => {
       403,
     );
     expect(
-      (await owner.call('/v1/admin/auth/reauth', 'POST', { password })).status,
+      (
+        await owner.call('/v1/admin/auth/reauth', 'POST', {
+          password,
+          code: ownerRecovery[0],
+        })
+      ).status,
     ).toBe(200);
     const request = await submit(
       booking({ phone: '+201055500111', name: '=SUM(1,2)' }),
@@ -2602,7 +2704,8 @@ describe('security-session regression cases', () => {
       .delete(s.pageBlocks)
       .where(eq(s.pageBlocks.pageKey, 'privacy'));
   });
-  async function account(role: (typeof roles)[number] = 'editor') {
+  async function account(role: (typeof roles)[number] = 'editor', mfa = false) {
+    const secret = generateSecret();
     const [user] = await connection.db
       .insert(s.adminUsers)
       .values({
@@ -2610,8 +2713,14 @@ describe('security-session regression cases', () => {
         name: 'Security QA',
         role,
         passwordHash: await passwordHash(password),
+        totpEnabled: mfa,
       })
       .returning();
+    if (mfa)
+      await connection.db
+        .update(s.adminUsers)
+        .set({ totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, user!.id) })
+        .where(eq(s.adminUsers.id, user!.id));
     const client = new Client();
     expect(
       (
@@ -2621,10 +2730,20 @@ describe('security-session regression cases', () => {
         })
       ).status,
     ).toBe(200);
-    return { user: user!, client };
+    return { user: user!, secret, client };
   }
-  const dashboardAccount = (role: (typeof roles)[number] = 'owner') =>
-    account(role);
+  async function dashboardAccount(role: (typeof roles)[number] = 'owner') {
+    const result = await account(role, role === 'owner' || role === 'manager');
+    if (result.user.totpEnabled)
+      expect(
+        (
+          await result.client.call('/v1/admin/auth/2fa/verify', 'POST', {
+            code: generateSync({ secret: result.secret }),
+          })
+        ).status,
+      ).toBe(200);
+    return result;
+  }
   it('undoes new and duplicated trips by archiving and preserves seven-language translation provenance', async () => {
     const manager = await dashboardAccount('manager'),
       [collection] = await connection.db.select().from(s.collections).limit(1);
@@ -2955,9 +3074,16 @@ describe('security-session regression cases', () => {
       ).status,
     ).toBe(200);
   });
-  it('rejects the removed two-step requirement on staff accounts', async () => {
+  it('lets the owner require MFA for optional roles and immediately revokes their existing sessions', async () => {
     const owner = await dashboardAccount(),
       editor = await dashboardAccount('editor');
+    expect(
+      (
+        await owner.client.call('/v1/admin/users/' + editor.user.id, 'PATCH', {
+          mfaRequired: true,
+        })
+      ).status,
+    ).toBe(403);
     await connection.db
       .update(s.sessions)
       .set({ reauthAt: new Date() })
@@ -2968,8 +3094,14 @@ describe('security-session regression cases', () => {
           mfaRequired: true,
         })
       ).status,
-    ).toBe(422);
-    expect((await editor.client.call('/v1/admin/trips')).status).toBe(200);
+    ).toBe(200);
+    expect((await editor.client.call('/v1/admin/me')).status).toBe(401);
+    const response = await editor.client.call('/v1/admin/auth/login', 'POST', {
+      email: editor.user.email,
+      password,
+    });
+    expect((await response.json()).enrollment_required).toBe(true);
+    expect((await editor.client.call('/v1/admin/trips')).status).toBe(403);
   });
   it('keeps code-managed review rows read-only and blocks publication with incomplete core copy', async () => {
     const queue = await owner.call('/v1/admin/i18n/queue?locale=fr&entity=ui');
@@ -3487,6 +3619,48 @@ describe('security-session regression cases', () => {
       ).length,
     ).toBe(0);
   });
+  it('requires a recent password check before optional-MFA secret enrollment', async () => {
+    const { client } = await account();
+    expect(
+      (await client.call('/v1/admin/auth/2fa/setup', 'POST', {})).status,
+    ).toBe(403);
+    expect(
+      (await client.call('/v1/admin/auth/reauth', 'POST', { password })).status,
+    ).toBe(200);
+    expect(
+      (await client.call('/v1/admin/auth/2fa/setup', 'POST', {})).status,
+    ).toBe(200);
+  });
+  it('does not resurrect a revoked pending session while an MFA check waits for the user lock', async () => {
+    const { user, client, secret } = await account('manager', true);
+    const blocker = await connection.pool.connect();
+    let pending: Promise<Response> | undefined;
+    try {
+      await blocker.query('begin');
+      await blocker.query('select id from admin_users where id=$1 for update', [
+        user.id,
+      ]);
+      pending = client.call('/v1/admin/auth/2fa/verify', 'POST', {
+        code: generateSync({ secret }),
+      });
+      await blockedOnUser();
+      await blocker.query('delete from sessions where user_id=$1', [user.id]);
+      await blocker.query('commit');
+      expect((await pending).status).toBe(401);
+      expect(
+        (
+          await connection.db
+            .select()
+            .from(s.sessions)
+            .where(eq(s.sessions.userId, user.id))
+        ).length,
+      ).toBe(0);
+    } finally {
+      await blocker.query('rollback');
+      blocker.release();
+      await pending;
+    }
+  });
   it('does not complete a login checked against a password replaced concurrently', async () => {
     const { user } = await account();
     const changed = await passwordHash(randomBytes(24).toString('base64url'));
@@ -3524,8 +3698,23 @@ describe('security-session regression cases', () => {
       await pending;
     }
   });
-  it('registers a device at login, suppresses repeat alerts and supplies all seven email copies without raw secrets', async () => {
-    const { user, client } = await account('manager');
+  it('registers a device only after MFA, suppresses repeat alerts and supplies all seven email copies without raw secrets', async () => {
+    const { user, client, secret } = await account('manager', true);
+    expect(
+      (
+        await connection.db
+          .select()
+          .from(s.adminDevices)
+          .where(eq(s.adminDevices.userId, user.id))
+      ).length,
+    ).toBe(0);
+    expect(
+      (
+        await client.call('/v1/admin/auth/2fa/verify', 'POST', {
+          code: generateSync({ secret }),
+        })
+      ).status,
+    ).toBe(200);
     const raw = client.cookies.get('__Host-stella_device')!;
     const [device] = await connection.db
       .select()
@@ -3548,7 +3737,15 @@ describe('security-session regression cases', () => {
       );
       expect(messages).toHaveLength(1);
       expect(messages[0]!.text).not.toContain(raw);
+      expect(messages[0]!.text).not.toContain(secret);
     }
+    expect(
+      (
+        await client.call('/v1/admin/auth/2fa/verify', 'POST', {
+          code: generateSync({ secret }),
+        })
+      ).status,
+    ).toBe(409);
     const { user: editor, client: first } = await account();
     expect(
       (
@@ -3613,7 +3810,14 @@ describe('security-session regression cases', () => {
         })
       ).status,
     ).toBe(403);
-    const { client } = await account('manager');
+    const { client, user, secret } = await account('manager', true);
+    expect(
+      (
+        await client.call('/v1/admin/auth/2fa/verify', 'POST', {
+          code: generateSync({ secret }),
+        })
+      ).status,
+    ).toBe(200);
     expect(
       (
         await client.call('/v1/admin/privacy/requests/export', 'POST', {
@@ -3621,8 +3825,18 @@ describe('security-session regression cases', () => {
         })
       ).status,
     ).toBe(403);
+    const recovery = randomBytes(10).toString('hex');
+    await connection.db
+      .update(s.adminUsers)
+      .set({ recoveryCodesHash: [sha(recovery)] })
+      .where(eq(s.adminUsers.id, user.id));
     expect(
-      (await client.call('/v1/admin/auth/reauth', 'POST', { password })).status,
+      (
+        await client.call('/v1/admin/auth/reauth', 'POST', {
+          password,
+          code: recovery,
+        })
+      ).status,
     ).toBe(200);
     const exported = await client.call(
       '/v1/admin/privacy/requests/export',
@@ -3635,7 +3849,7 @@ describe('security-session regression cases', () => {
     expect(payload.requests[0].notes).toBe('private erasure note');
     expect(payload.requests[0].items).toHaveLength(1);
     expect(JSON.stringify(payload)).not.toMatch(
-      /ipHash|userAgent|passwordHash/,
+      /ipHash|userAgent|passwordHash|totpSecret/,
     );
     expect(
       (await client.call('/v1/admin/privacy/requests/erase', 'POST', { phone }))
@@ -3781,6 +3995,74 @@ describe('security-session regression cases', () => {
       ).status,
     ).toBe(409);
   });
+  it('operator 2FA reset: clears the authenticator, ends sessions, forces re-enrolment', async () => {
+    const email = 'reset-2fa-' + randomUUID() + '@example.test',
+      secret = generateSecret(),
+      [user] = await connection.db
+        .insert(s.adminUsers)
+        .values({
+          email,
+          name: 'QA reset',
+          role: 'manager',
+          passwordHash: await passwordHash(password),
+          totpEnabled: true,
+        })
+        .returning();
+    await connection.db
+      .update(s.adminUsers)
+      .set({
+        totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, user!.id),
+        recoveryCodesHash: [sha('lost-code')],
+      })
+      .where(eq(s.adminUsers.id, user!.id));
+    const before = new Client();
+    await before.call('/v1/admin/auth/login', 'POST', { email, password });
+    expect(
+      (
+        await before.call('/v1/admin/auth/2fa/verify', 'POST', {
+          code: generateSync({ secret }),
+        })
+      ).status,
+    ).toBe(200);
+    const run = (target: string) =>
+      new Promise<number>((done) =>
+        execFile(
+          process.execPath,
+          ['--import', 'tsx', 'scripts/admin-reset-2fa.ts', target],
+          { env: { ...process.env, MIGRATION_DATABASE_URL: migrationUrl } },
+        ).on('exit', (code) => done(code ?? 1)),
+      );
+    expect(await run('nobody-' + randomUUID() + '@example.test')).not.toBe(0);
+    expect(await run(email.toUpperCase())).toBe(0);
+    const [after] = await connection.db
+      .select()
+      .from(s.adminUsers)
+      .where(eq(s.adminUsers.id, user!.id));
+    expect(after!.totpEnabled).toBe(false);
+    expect(after!.totpSecretEnc).toBeNull();
+    expect(after!.recoveryCodesHash).toBeNull();
+    // Existing sessions are gone.
+    expect((await before.call('/v1/admin/me')).status).toBe(401);
+    // The audit log records the reset without secrets.
+    const [entry] = await connection.db
+      .select()
+      .from(s.auditLog)
+      .where(
+        and(
+          eq(s.auditLog.action, 'mfa.reset_by_operator'),
+          eq(s.auditLog.entityId, user!.id),
+        ),
+      );
+    expect(entry).toBeDefined();
+    // Password still works, but the admin stays closed until a new
+    // authenticator is enrolled.
+    const next = new Client();
+    expect(
+      (await next.call('/v1/admin/auth/login', 'POST', { email, password }))
+        .status,
+    ).toBe(200);
+    expect((await next.call('/v1/admin/requests')).status).toBe(403);
+  });
 });
 describe('media, notifications, jobs and translation privacy', () => {
   it('builds owner summaries in every core locale from aggregate data without customer details', async () => {
@@ -3904,7 +4186,7 @@ describe('media, notifications, jobs and translation privacy', () => {
       const publicRead = await app.request('/media/' + path);
       expect(publicRead.status).toBe(200);
       expect(publicRead.headers.get('cache-control')).toBe(
-        'public, max-age=3600',
+        'public, max-age=31536000, immutable',
       );
       await publicRead.arrayBuffer();
     }
@@ -4396,18 +4678,39 @@ describe('travel guides, verification answers and visibility records', () => {
   const ownerClient = async () => (ownerSession ??= await fresh('owner'));
   // Own sessions: earlier tests end some of the shared role sessions.
   const fresh = async (role: (typeof roles)[number]) => {
-    const email = role + '-p3-' + randomUUID() + '@example.test';
-    await connection.db.insert(s.adminUsers).values({
-      email,
-      name: 'QA phase 3 ' + role,
-      role,
-      passwordHash: await passwordHash(password),
-    });
+    const email = role + '-p3-' + randomUUID() + '@example.test',
+      secret = generateSecret(),
+      // Owner, manager and developer must use two-step verification.
+      mandatory =
+        role === 'owner' || role === 'manager' || role === 'developer',
+      [user] = await connection.db
+        .insert(s.adminUsers)
+        .values({
+          email,
+          name: 'QA phase 3 ' + role,
+          role,
+          passwordHash: await passwordHash(password),
+          totpEnabled: mandatory,
+        })
+        .returning();
+    if (mandatory)
+      await connection.db
+        .update(s.adminUsers)
+        .set({ totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, user!.id) })
+        .where(eq(s.adminUsers.id, user!.id));
     const client = new Client();
     expect(
       (await client.call('/v1/admin/auth/login', 'POST', { email, password }))
         .status,
     ).toBe(200);
+    if (mandatory)
+      expect(
+        (
+          await client.call('/v1/admin/auth/2fa/verify', 'POST', {
+            code: generateSync({ secret }),
+          })
+        ).status,
+      ).toBe(200);
     return client;
   };
 
@@ -4671,5 +4974,387 @@ describe('travel guides, verification answers and visibility records', () => {
       (await (await ownerClient()).call('/v1/admin/visibility/' + id, 'DELETE'))
         .status,
     ).toBe(404);
+  });
+});
+describe('rate limit proof (audit 2026-12)', () => {
+  const at = (ip: string, headers: Record<string, string> = {}) => ({
+    ip,
+    headers,
+  });
+  async function read(
+    target: ReturnType<typeof createApp>,
+    from: { ip: string; headers: Record<string, string> },
+  ) {
+    return target.request(
+      'http://localhost/v1/public/locales',
+      { headers: from.headers },
+      { remoteAddress: from.ip },
+    );
+  }
+  async function post(
+    path: string,
+    body: unknown,
+    ip: string,
+    origin = cfg.WEB_ORIGIN,
+  ) {
+    return app.request(
+      'http://localhost' + path,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: origin },
+        body: JSON.stringify(body),
+      },
+      { remoteAddress: ip },
+    );
+  }
+  /** Sends `limit` allowed calls, then expects 429 with Retry-After. */
+  async function proveLimit(limit: number, call: () => Promise<Response>) {
+    for (let i = 0; i < limit; i++)
+      expect((await call()).status, 'call ' + (i + 1)).not.toBe(429);
+    const blocked = await call();
+    expect(blocked.status).toBe(429);
+    expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0);
+  }
+  const expire = (prefix: string, ip: string) =>
+    connection.pool.query(
+      "update rate_buckets set expires_at = now() - interval '1 second' where key = $1",
+      [prefix + hashPrivate(ip, cfg.IP_HASH_SALT)],
+    );
+
+  it('public reads: per client, forged headers ignored, /64 shared, reset on restart', async () => {
+    const proxy = '10.9.9.9',
+      options = {
+        ...cfg,
+        PUBLIC_READS_PER_MINUTE: 3,
+        TRUSTED_PROXY_IPS: proxy,
+      },
+      limited = createApp(apiConnection.db, options),
+      a = '198.51.100.' + (10 + Math.floor(Math.random() * 200));
+    await proveLimit(3, () => read(limited, at(a)));
+    // Another visitor in the same minute is not affected.
+    expect((await read(limited, at('203.0.113.77'))).status).toBe(200);
+    // Forged forwarding headers from an untrusted source do not open a new bucket.
+    for (const forged of [
+      { 'X-Forwarded-For': '203.0.113.5' },
+      { 'CF-Connecting-IP': '203.0.113.6' },
+      { 'X-Real-IP': '203.0.113.7' },
+    ])
+      expect((await read(limited, at(a, forged))).status).toBe(429);
+    // Through the trusted proxy the forwarded client is what counts.
+    expect(
+      (await read(limited, at(proxy, { 'X-Forwarded-For': a }))).status,
+    ).toBe(429);
+    expect(
+      (await read(limited, at(proxy, { 'X-Forwarded-For': '203.0.113.8' })))
+        .status,
+    ).toBe(200);
+    // IPv6: one /64 is one client; another /64 is another.
+    await proveLimit(3, () => read(limited, at('2001:db8:aa:1::1')));
+    expect((await read(limited, at('2001:db8:aa:1:ffff::2'))).status).toBe(429);
+    expect((await read(limited, at('2001:db8:aa:2::1'))).status).toBe(200);
+    // In-memory buckets reset when the process restarts (accepted, SEC-04).
+    expect(
+      (await read(createApp(apiConnection.db, options), at(a))).status,
+    ).toBe(200);
+  });
+
+  it('quote: visitorLimits.quotePerMinute per client, kept across restarts, open again after the window', async () => {
+    const ip = 'quote-proof-' + randomUUID();
+    await proveLimit(visitorLimits.quotePerMinute, () =>
+      post('/v1/requests/quote', {}, ip),
+    );
+    expect(
+      (await post('/v1/requests/quote', {}, 'quote-other-' + randomUUID()))
+        .status,
+    ).not.toBe(429);
+    const restarted = createApp(apiConnection.db, cfg);
+    expect(
+      (
+        await restarted.request(
+          'http://localhost/v1/requests/quote',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Origin: cfg.WEB_ORIGIN,
+            },
+            body: '{}',
+          },
+          { remoteAddress: ip },
+        )
+      ).status,
+    ).toBe(429);
+    await expire('quote-ip:', ip);
+    expect((await post('/v1/requests/quote', {}, ip)).status).not.toBe(429);
+  });
+
+  it('booking submission: visitorLimits.requestsPerWindow per 10 minutes per client', async () => {
+    const ip = 'booking-proof-' + randomUUID();
+    await proveLimit(visitorLimits.requestsPerWindow, () =>
+      post('/v1/requests', {}, ip),
+    );
+    expect(
+      (await post('/v1/requests', {}, 'booking-other-' + randomUUID())).status,
+    ).not.toBe(429);
+    await expire('request-ip:', ip);
+    expect((await post('/v1/requests', {}, ip)).status).not.toBe(429);
+  });
+
+  it('one hotel address: 10 guests booking in the same minute are never blocked', async () => {
+    // Shared hotel Wi-Fi or carrier NAT: 10 guests each adjust the request
+    // sheet 10 times (quotes), send one request and check My Trip with 3 sent
+    // requests, all from one address within one minute.
+    const ip = 'hotel-proof-' + randomUUID();
+    for (let guest = 0; guest < 10; guest++) {
+      for (let change = 0; change < 10; change++)
+        expect(
+          (await post('/v1/requests/quote', {}, ip)).status,
+          'guest ' + guest + ' quote ' + change,
+        ).not.toBe(429);
+      expect(
+        (await post('/v1/requests', {}, ip)).status,
+        'guest ' + guest + ' request',
+      ).not.toBe(429);
+      for (let sent = 0; sent < 3; sent++)
+        expect(
+          (await post('/v1/requests/status', {}, ip)).status,
+          'guest ' + guest + ' status ' + sent,
+        ).not.toBe(429);
+    }
+  });
+
+  it('request status: visitorLimits.statusPerMinute per client', async () => {
+    const ip = 'status-proof-' + randomUUID();
+    await proveLimit(visitorLimits.statusPerMinute, () =>
+      post('/v1/requests/status', {}, ip),
+    );
+    expect(
+      (await post('/v1/requests/status', {}, 'status-other-' + randomUUID()))
+        .status,
+    ).not.toBe(429);
+  });
+
+  it('login: 20 per address across accounts; others unaffected', async () => {
+    const ip = 'login-proof-' + randomUUID();
+    await proveLimit(20, () =>
+      post(
+        '/v1/admin/auth/login',
+        { email: 'nobody-' + randomUUID() + '@example.test', password: 'x' },
+        ip,
+        cfg.ADMIN_ORIGIN,
+      ),
+    );
+    expect(
+      (
+        await post(
+          '/v1/admin/auth/login',
+          { email: 'nobody@example.test', password: 'x' },
+          'login-other-' + randomUUID(),
+          cfg.ADMIN_ORIGIN,
+        )
+      ).status,
+    ).toBe(401);
+  });
+
+  it('two-step codes: 5 per 15 minutes per user; other users unaffected', async () => {
+    async function pending() {
+      const secret = generateSecret(),
+        email = 'mfa-proof-' + randomUUID() + '@example.test',
+        [user] = await connection.db
+          .insert(s.adminUsers)
+          .values({
+            email,
+            name: 'QA two-step limit',
+            role: 'manager',
+            passwordHash: await passwordHash(password),
+            totpEnabled: true,
+          })
+          .returning();
+      await connection.db
+        .update(s.adminUsers)
+        .set({ totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, user!.id) })
+        .where(eq(s.adminUsers.id, user!.id));
+      const client = new Client();
+      expect(
+        (await client.call('/v1/admin/auth/login', 'POST', { email, password }))
+          .status,
+      ).toBe(200);
+      return { client, secret };
+    }
+    const a = await pending(),
+      b = await pending();
+    await proveLimit(5, () =>
+      a.client.call('/v1/admin/auth/2fa/verify', 'POST', { code: '000000' }),
+    );
+    expect(
+      (
+        await b.client.call('/v1/admin/auth/2fa/verify', 'POST', {
+          code: generateSync({ secret: b.secret }),
+        })
+      ).status,
+    ).toBe(200);
+  });
+
+  it('password reset request: 5 per address; token use: 10 per address', async () => {
+    const ip = 'reset-proof-' + randomUUID();
+    await proveLimit(5, () =>
+      post(
+        '/v1/admin/auth/password/reset-request',
+        { email: 'nobody-' + randomUUID() + '@example.test' },
+        ip,
+        cfg.ADMIN_ORIGIN,
+      ),
+    );
+    const tokenIp = 'token-proof-' + randomUUID();
+    await proveLimit(10, () =>
+      post(
+        '/v1/admin/auth/password/reset',
+        {
+          token: randomBytes(32).toString('base64url'),
+          password: 'Unused-' + randomBytes(12).toString('base64url'),
+        },
+        tokenIp,
+        cfg.ADMIN_ORIGIN,
+      ),
+    );
+  });
+});
+
+describe('public catalog cache (audit 2026-12 PERF-01)', () => {
+  const until = async (check: () => Promise<boolean>) => {
+    for (let i = 0; i < 100; i++) {
+      if (await check()) return;
+      await new Promise((done) => setTimeout(done, 50));
+    }
+    throw new Error('condition not met within 5 s');
+  };
+  it('serves repeat reads from memory; price edits and unpublishing show at once in every process', async () => {
+    const [trip] = await connection.db
+      .select()
+      .from(s.trips)
+      .where(eq(s.trips.status, 'published'))
+      .limit(1);
+    const target = trip!.slug;
+    const [price] = await connection.db
+      .select()
+      .from(s.tripPrices)
+      .where(eq(s.tripPrices.tripId, trip!.id))
+      .orderBy(s.tripPrices.sort)
+      .limit(1);
+    const before = price!.amountEur;
+    // Two API processes, each with its own cache and listener.
+    const caches = [createCatalogCache(), createCatalogCache()];
+    const listeners = caches.map((cache) =>
+      listenForCatalogChanges(apiConnection.pool, cache),
+    );
+    await Promise.all(listeners.map((l) => l.ready));
+    expect(caches.every((cache) => cache.active)).toBe(true);
+    const apps = caches.map((catalogCache) =>
+      createApp(apiConnection.db, cfg, undefined, { catalogCache }),
+    );
+    const amount = async (server: ReturnType<typeof createApp>) => {
+      const r = await server.request(
+        '/v1/public/trips/' + target + '?locale=en',
+      );
+      if (r.status === 404) return 'gone';
+      const body = (await r.json()) as {
+        prices: { id: string; amount_eur: number | null }[];
+      };
+      return body.prices.find((p) => p.id === price!.id)?.amount_eur;
+    };
+    try {
+      for (const a of apps) await amount(a);
+      const misses = caches[0]!.stats.misses;
+      for (let i = 0; i < 20; i++) await amount(apps[0]!);
+      expect(caches[0]!.stats.misses).toBe(misses);
+      expect(caches[0]!.stats.hits).toBeGreaterThanOrEqual(20);
+
+      // The edit lands in the database; the worker notifies before it asks the
+      // website to refresh. Both processes drop their copy.
+      await connection.db
+        .update(s.tripPrices)
+        .set({ amountEur: '987' })
+        .where(eq(s.tripPrices.id, price!.id));
+      await notifyCatalogChange(workerConnection.db);
+      for (const a of apps) await until(async () => (await amount(a)) === 987);
+
+      await connection.db
+        .update(s.trips)
+        .set({ status: 'draft' })
+        .where(eq(s.trips.id, trip!.id));
+      await notifyCatalogChange(workerConnection.db);
+      for (const a of apps)
+        await until(async () => (await amount(a)) === 'gone');
+
+      // A fresh process (restart) starts empty and reads the database.
+      const restarted = createCatalogCache();
+      const listener = listenForCatalogChanges(apiConnection.pool, restarted);
+      await listener.ready;
+      expect(
+        await amount(
+          createApp(apiConnection.db, cfg, undefined, {
+            catalogCache: restarted,
+          }),
+        ),
+      ).toBe('gone');
+      await listener.stop();
+
+      // Without a listener nothing is cached: no stale data after a lost link.
+      await listeners[1]!.stop();
+      expect(caches[1]!.active).toBe(false);
+      await connection.db
+        .update(s.trips)
+        .set({ status: 'published' })
+        .where(eq(s.trips.id, trip!.id));
+      expect(await amount(apps[1]!)).toBe(987);
+    } finally {
+      await connection.db
+        .update(s.tripPrices)
+        .set({ amountEur: before })
+        .where(eq(s.tripPrices.id, price!.id));
+      await connection.db
+        .update(s.trips)
+        .set({ status: 'published' })
+        .where(eq(s.trips.id, trip!.id));
+      await Promise.all(listeners.map((l) => l.stop()));
+    }
+  });
+});
+
+describe('published media links on real data (audit 2026-12 PERF-03)', () => {
+  it('archiving a photo removes its link at the next sync', async () => {
+    const keys = await publicStorageKeys(apiConnection.db);
+    expect(keys.size).toBeGreaterThan(0);
+    const [row] = await connection.db
+      .select({ id: s.media.id, key: s.publicMediaRenditions.storageKey })
+      .from(s.publicMediaRenditions)
+      .innerJoin(s.media, eq(s.media.id, s.publicMediaRenditions.mediaId))
+      .where(isNull(s.media.archivedAt))
+      .limit(1);
+    expect(keys.has(row!.key)).toBe(true);
+    const root = await mkdtemp(join(tmpdir(), 'stella-public-'));
+    try {
+      await mkdir(join(root, row!.key), { recursive: true });
+      await syncPublicMediaLinks(root, keys);
+      expect(
+        (await lstat(join(root, 'public', row!.key))).isSymbolicLink(),
+      ).toBe(true);
+      await connection.db
+        .update(s.media)
+        .set({ archivedAt: new Date() })
+        .where(eq(s.media.id, row!.id));
+      const after = await publicStorageKeys(apiConnection.db);
+      expect(after.has(row!.key)).toBe(false);
+      expect(await syncPublicMediaLinks(root, after)).toMatchObject({
+        removed: 1,
+      });
+      await expect(lstat(join(root, 'public', row!.key))).rejects.toThrow();
+    } finally {
+      await connection.db
+        .update(s.media)
+        .set({ archivedAt: null })
+        .where(eq(s.media.id, row!.id));
+      await rm(root, { recursive: true, force: true });
+    }
   });
 });
