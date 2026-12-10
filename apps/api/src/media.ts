@@ -27,9 +27,10 @@ export const PHONE_CLIP_BUDGET_BYTES = 1.4 * 1024 * 1024;
 export function videoMaxrateKbps(variant: 'mp4_v' | 'mp4_h', seconds: number) {
   const ceiling = 1500;
   if (variant !== 'mp4_v') return ceiling;
-  // 4% for the MP4 container and bitrate overshoot within the buffer.
+  // 10% for the MP4 container and overshoot within the 1 s buffer (a busy
+  // noise clip came out 5% over its rate with a 2 s buffer).
   const budget = Math.floor(
-    (PHONE_CLIP_BUDGET_BYTES * 8 * 0.96) / 1000 / seconds,
+    (PHONE_CLIP_BUDGET_BYTES * 8 * 0.9) / 1000 / seconds,
   );
   return Math.max(400, Math.min(ceiling, budget));
 }
@@ -653,7 +654,8 @@ async function renderMedia(
           '-maxrate',
           videoMaxrateKbps(name, duration) + 'k',
           '-bufsize',
-          videoMaxrateKbps(name, duration) * 2 + 'k',
+          // Phone clips: 1 s buffer, so the size budget holds; desktop as before.
+          videoMaxrateKbps(name, duration) * (name === 'mp4_v' ? 1 : 2) + 'k',
           '-preset',
           'slow',
           '-threads',
