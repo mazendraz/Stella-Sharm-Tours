@@ -4,6 +4,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import {
   createCspProxy,
+  createHashMemo,
   FALLBACK_CSP,
   HASH_PLACEHOLDER,
   inlineScriptHashes,
@@ -64,6 +65,21 @@ describe('hash-based CSP for static pages (audit 2026-12 PERF-02)', () => {
     expect(fallback).toMatch(/script-src 'self' *;/);
   });
 
+  it('remembers a page it scanned; a changed page gets its own hashes', () => {
+    const memo = createHashMemo(2);
+    const page = (n: number) =>
+      Buffer.from(`<script>self.__next_f.push([1,"p${n}"])</script>`);
+    const first = memo.hashesFor(page(1), () => {});
+    expect(memo.hashesFor(page(1), () => {})).toBe(first);
+    expect(memo.stats).toMatchObject({ hits: 1, misses: 1 });
+    expect(memo.hashesFor(page(2), () => {})).toEqual([
+      sha('self.__next_f.push([1,"p2"])'),
+    ]);
+    memo.hashesFor(page(3), () => {});
+    expect(memo.stats.size).toBe(2); // bounded: the oldest page dropped
+    memo.hashesFor(page(1), () => {});
+    expect(memo.stats.misses).toBe(4);
+  });
   describe('proxy', () => {
     const push = 'self.__next_f.push([1,"page"])';
     let upstream: http.Server,

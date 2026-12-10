@@ -78,7 +78,40 @@ export function policyFor(base, hashes) {
     : policy;
 }
 
-export function createCspProxy(target, log = console) {
+/**
+ * Hash lists of pages already scanned, by the page's own SHA-256. A cached
+ * (static) page is byte-identical on every request, so after the first scan
+ * it costs one checksum instead of a regex pass over the whole HTML. Any
+ * change to the page (new build, new content) is a new key. At most `size`
+ * pages are kept (least recently used dropped).
+ */
+export function createHashMemo(size = 512) {
+  const entries = new Map();
+  let hits = 0,
+    misses = 0;
+  return {
+    get stats() {
+      return { hits, misses, size: entries.size };
+    },
+    hashesFor(body, warn) {
+      const key = createHash('sha256').update(body).digest('base64');
+      const found = entries.get(key);
+      if (found) {
+        hits++;
+        entries.delete(key);
+        entries.set(key, found);
+        return found;
+      }
+      misses++;
+      const hashes = inlineScriptHashes(body.toString('utf8'), warn);
+      entries.set(key, hashes);
+      if (entries.size > size) entries.delete(entries.keys().next().value);
+      return hashes;
+    },
+  };
+}
+
+export function createCspProxy(target, log = console, memo = createHashMemo()) {
   const warned = new Set();
   const warn = (snippet) => {
     if (warned.size < 50 && !warned.has(snippet)) {
@@ -115,7 +148,7 @@ export function createCspProxy(target, log = console) {
           const hashes =
             headers['content-encoding'] || req.method === 'HEAD'
               ? []
-              : inlineScriptHashes(body.toString('utf8'), warn);
+              : memo.hashesFor(body, warn);
           headers['content-security-policy'] = policyFor(
             Array.isArray(base) ? base[0] : base,
             hashes,

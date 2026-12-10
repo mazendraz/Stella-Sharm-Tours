@@ -7,6 +7,7 @@ export default defineConfig({
     '**/handoff.spec.ts',
     '**/private-booking.spec.ts',
     '**/real-api/admin.spec.ts',
+    '**/real-api/freshness-admin.spec.ts',
   ],
   globalSetup: './tests/integration/setup.ts',
   globalTeardown: './tests/integration/teardown.ts',
