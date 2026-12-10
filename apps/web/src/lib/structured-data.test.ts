@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { formatPrice } from '@stella/shared/display-currency';
 import type { Site, Trip } from '@stella/shared/public-contract';
 import {
   breadcrumbs,
@@ -111,6 +112,31 @@ describe('structured data', () => {
       price: 35,
       priceCurrency: 'EUR',
       name: 'Adult',
+    });
+  });
+
+  it('prices offers in the currency and amount the visitor sees', () => {
+    // €35 at 1.0832 $/€ is 37.912 → rounded up to $38, as on the page.
+    const usd = offers(trip, origin + '/en/t/boat', origin, {
+      currency: 'USD',
+      rate: 1.0832,
+    });
+    expect(usd[0]).toMatchObject({ price: 38, priceCurrency: 'USD' });
+    expect(usd[0]!.priceSpecification).toMatchObject({
+      price: 38,
+      priceCurrency: 'USD',
+    });
+    expect(
+      formatPrice(35, 'en-US', { currency: 'USD', rate: 1.0832 }),
+    ).toContain('38');
+    const node = touristTrip(trip, origin + '/en/t/boat', origin, {
+      currency: 'GBP',
+      rate: 0.8312,
+    });
+    // €35 × 0.8312 = 29.092 → £30.
+    expect((node.offers as Record<string, unknown>[])[0]).toMatchObject({
+      price: 30,
+      priceCurrency: 'GBP',
     });
   });
 

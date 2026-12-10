@@ -24873,6 +24873,25 @@
                           "url"
                         ]
                       }
+                    },
+                    "exchange_rates": {
+                      "type": "object",
+                      "properties": {
+                        "USD": {
+                          "type": "number"
+                        },
+                        "GBP": {
+                          "type": "number"
+                        },
+                        "date": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "USD",
+                        "GBP",
+                        "date"
+                      ]
                     }
                   },
                   "required": [

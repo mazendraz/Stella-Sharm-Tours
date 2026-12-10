@@ -169,6 +169,10 @@ export const siteSchema = z.object({
   pickup_areas: z.array(z.string()),
   booking_min_days_ahead: z.number().int().min(1).max(30).optional(),
   social: z.array(z.object({ label: z.string(), url: z.url() })),
+  // ECB euro reference rates; absent until fetched or when too old.
+  exchange_rates: z
+    .object({ USD: z.number(), GBP: z.number(), date: z.string() })
+    .optional(),
 });
 export type Site = z.infer<typeof siteSchema>;
 export const collectionDetailSchema = z.object({

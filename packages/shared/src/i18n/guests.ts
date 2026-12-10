@@ -1,4 +1,4 @@
-import type { DisplayCurrency } from '../display-currency';
+import { convertFromEur, type DisplayCurrency } from '../display-currency';
 export function bookingArea(area: string, locale: string) {
   return area === 'Other'
     ? ((
@@ -47,6 +47,8 @@ export function bookingEstimate(
   known: number,
   locale: string,
   currency: DisplayCurrency = 'EUR',
+  /** Euro rate the customer saw; 1 for euros and older requests. */
+  rate = 1,
 ) {
   const labels: Record<string, readonly [string, string, string]> = {
     en: ['Estimated total', 'On request', 'Subtotal for tours with prices'],
@@ -78,11 +80,22 @@ export function bookingEstimate(
     ],
   };
   const [label, onRequest, subtotal] = labels[locale] ?? labels.en!;
-  const money = new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency,
-    maximumFractionDigits: 0,
-  });
+  const format = (code: DisplayCurrency, value: number) =>
+    new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: code,
+      maximumFractionDigits: 0,
+    }).format(value);
+  // Converted amounts also show the euro price staff work from: "$38 (€35)".
+  const money = {
+    format: (eur: number) =>
+      currency === 'EUR' || rate === 1
+        ? format(currency, eur)
+        : format(currency, convertFromEur(eur, { currency, rate })) +
+          ' (' +
+          format('EUR', eur) +
+          ')',
+  };
   if (amount !== null) return label + ': ' + money.format(amount);
   return [
     known > 0 ? subtotal + ': ' + money.format(known) : '',

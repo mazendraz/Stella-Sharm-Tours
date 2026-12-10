@@ -1,4 +1,6 @@
 import { TripView } from '@/components/trip-view';
+import { priceDisplay } from '@stella/shared/display-currency';
+import { getCurrency } from '@/lib/currency';
 import { TripGuides } from '@/components/trip-guides';
 import { tripData } from '@/lib/route-data';
 import { getSite, getCollections } from '@/lib/api';
@@ -51,7 +53,12 @@ export default async function TripPage({
       breadcrumb: { '@id': url + '#breadcrumb' },
       ...(trip.cover ? { primaryImageOfPage: trip.cover.url } : {}),
     }),
-    touristTrip(trip, url, siteOrigin),
+    touristTrip(
+      trip,
+      url,
+      siteOrigin,
+      priceDisplay(await getCurrency(), site.exchange_rates),
+    ),
     breadcrumbs(url, [
       { name: site.name, url: home },
       ...(inCollection
