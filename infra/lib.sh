@@ -60,3 +60,32 @@ record_release() {
   [[ "$value" =~ ^[a-f0-9]{40}$ ]] || return 1
   (umask 077; printf '%s\n' "$value" > "$file.tmp"; mv -- "$file.tmp" "$file")
 }
+# Admin front layer (audit 2026-12 SEC-01). A release whose Caddyfile carries
+# the `stella:admin-gate` marker serves the staff API through the admin host
+# (same origin) and asks for a browser password before the staff sign-in.
+# Point the admin app at the API origin this release's proxy expects; run it
+# before containers are (re)created, for deploys and rollbacks alike.
+set_admin_api_origin() {
+  local env_file="$ENV_DIR/admin.env" url
+  [[ -f "$env_file" ]] || return 0
+  if grep -q 'stella:admin-gate' "$PROXY_CONFIG_DIR/Caddyfile"; then url="https://$ADMIN_HOST"; else url="https://$API_HOST"; fi
+  if grep -q '^PUBLIC_API_URL=' "$env_file"; then
+    sed -i "s#^PUBLIC_API_URL=.*#PUBLIC_API_URL=$url#" "$env_file"
+  else
+    printf 'PUBLIC_API_URL=%s\n' "$url" >> "$env_file"
+  fi
+}
+# Create the admin gate password once, on the server, after Caddy is up. The
+# password goes to an owner-only file in the env directory (never Git, never
+# argv); Caddy keeps only the bcrypt hash in its private /config volume.
+ensure_admin_gate() {
+  grep -q 'stella:admin-gate' "$PROXY_CONFIG_DIR/Caddyfile" || return 0
+  if compose exec -T caddy test -s /config/stella-admin-auth.caddy; then return 0; fi
+  local password hash
+  password=$(openssl rand -base64 18 | tr '+/' 'xy')
+  hash=$(printf '%s\n' "$password" | compose exec -T caddy caddy hash-password)
+  [[ "$hash" == '$2a$'* ]] || { echo 'Admin gate password could not be hashed' >&2; return 1; }
+  (umask 077; printf 'Admin gate: browser sign-in before the staff login\nuser: stella\npassword: %s\nChange it with: infra/admin-gate.sh <environment> --rotate\n' "$password" > "$ENV_DIR/admin-gate.txt")
+  printf 'basic_auth {\n\tstella %s\n}\n' "$hash" | compose exec -T caddy sh -c 'umask 077; cat > /config/stella-admin-auth.caddy'
+  echo "Admin gate created; password in $ENV_DIR/admin-gate.txt (owner-only)."
+}

@@ -8,6 +8,7 @@ import { and, eq, sql, desc, inArray } from 'drizzle-orm';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { execFile } from 'node:child_process';
 import sourceCatalog from '../../../data/catalog.json';
 import { connectDatabase } from '../../../packages/db/src/index';
 import { seedCatalog } from '../../../packages/db/src/seed-data';
@@ -71,6 +72,7 @@ let container: StartedPostgreSqlContainer | undefined,
   apiConnection: ReturnType<typeof connectDatabase>,
   workerConnection: ReturnType<typeof connectDatabase>,
   workerUrl: string,
+  migrationUrl: string,
   cfg: Config,
   app: ReturnType<typeof createApp>,
   seed: Awaited<ReturnType<typeof seedCatalog>>;
@@ -217,6 +219,7 @@ beforeAll(async () => {
   }
   if (!new URL(url).pathname.endsWith('_test'))
     throw new Error('Integration tests require a disposable *_test database');
+  migrationUrl = url;
   connection = connectDatabase(url);
   await migrate(connection.db, {
     migrationsFolder: resolve('packages/db/drizzle'),
@@ -3979,6 +3982,74 @@ describe('security-session regression cases', () => {
         })
       ).status,
     ).toBe(409);
+  });
+  it('operator 2FA reset: clears the authenticator, ends sessions, forces re-enrolment', async () => {
+    const email = 'reset-2fa-' + randomUUID() + '@example.test',
+      secret = generateSecret(),
+      [user] = await connection.db
+        .insert(s.adminUsers)
+        .values({
+          email,
+          name: 'QA reset',
+          role: 'manager',
+          passwordHash: await passwordHash(password),
+          totpEnabled: true,
+        })
+        .returning();
+    await connection.db
+      .update(s.adminUsers)
+      .set({
+        totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, user!.id),
+        recoveryCodesHash: [sha('lost-code')],
+      })
+      .where(eq(s.adminUsers.id, user!.id));
+    const before = new Client();
+    await before.call('/v1/admin/auth/login', 'POST', { email, password });
+    expect(
+      (
+        await before.call('/v1/admin/auth/2fa/verify', 'POST', {
+          code: generateSync({ secret }),
+        })
+      ).status,
+    ).toBe(200);
+    const run = (target: string) =>
+      new Promise<number>((done) =>
+        execFile(
+          process.execPath,
+          ['--import', 'tsx', 'scripts/admin-reset-2fa.ts', target],
+          { env: { ...process.env, MIGRATION_DATABASE_URL: migrationUrl } },
+        ).on('exit', (code) => done(code ?? 1)),
+      );
+    expect(await run('nobody-' + randomUUID() + '@example.test')).not.toBe(0);
+    expect(await run(email.toUpperCase())).toBe(0);
+    const [after] = await connection.db
+      .select()
+      .from(s.adminUsers)
+      .where(eq(s.adminUsers.id, user!.id));
+    expect(after!.totpEnabled).toBe(false);
+    expect(after!.totpSecretEnc).toBeNull();
+    expect(after!.recoveryCodesHash).toBeNull();
+    // Existing sessions are gone.
+    expect((await before.call('/v1/admin/me')).status).toBe(401);
+    // The audit log records the reset without secrets.
+    const [entry] = await connection.db
+      .select()
+      .from(s.auditLog)
+      .where(
+        and(
+          eq(s.auditLog.action, 'mfa.reset_by_operator'),
+          eq(s.auditLog.entityId, user!.id),
+        ),
+      );
+    expect(entry).toBeDefined();
+    // Password still works, but the admin stays closed until a new
+    // authenticator is enrolled.
+    const next = new Client();
+    expect(
+      (await next.call('/v1/admin/auth/login', 'POST', { email, password }))
+        .status,
+    ).toBe(200);
+    expect((await next.call('/v1/admin/requests')).status).toBe(403);
   });
 });
 describe('media, notifications, jobs and translation privacy', () => {
