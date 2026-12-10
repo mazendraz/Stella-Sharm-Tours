@@ -1668,29 +1668,44 @@ describe('admin security and real mutations', () => {
       ).status,
     ).toBe(429);
   });
-  it('does not let a stranger lock a staff member out from another address', async () => {
-    const sales = await login('sales');
+  it('slows guessing per account without locking staff out of known devices', async () => {
+    await login('sales');
     const email = 'sales-' + nonce + '@example.test',
-      attacker = new Client();
+      device = new Client();
+    // The staff member signs in once, so this browser becomes a known device.
+    expect(
+      (await device.call('/v1/admin/auth/login', 'POST', { email, password }))
+        .status,
+    ).toBe(200);
+    // A stranger fails six times: the per account+address bucket answers 429.
+    const stranger = new Client();
     for (let i = 0; i < 6; i++)
-      await attacker.call('/v1/admin/auth/login', 'POST', {
+      await stranger.call('/v1/admin/auth/login', 'POST', {
         email,
         password: 'incorrect',
       });
     expect(
+      (await stranger.call('/v1/admin/auth/login', 'POST', { email, password }))
+        .status,
+    ).toBe(429);
+    // A brand-new device elsewhere is slowed too (independent of address)…
+    expect(
       (
-        await attacker.call('/v1/admin/auth/login', 'POST', {
+        await new Client().call('/v1/admin/auth/login', 'POST', {
           email,
           password,
         })
       ).status,
-    ).toBe(429);
-    const owner = new Client();
+    ).toBe(401);
+    // …but the staff member's known device still signs in at once.
     expect(
-      (await owner.call('/v1/admin/auth/login', 'POST', { email, password }))
+      (await device.call('/v1/admin/auth/login', 'POST', { email, password }))
         .status,
     ).toBe(200);
-    expect(sales).toBeDefined();
+    await connection.db
+      .update(s.adminUsers)
+      .set({ failedLogins: 0, lockedUntil: null })
+      .where(eq(s.adminUsers.email, email));
   });
   it('checks the role matrix on protected endpoint families', async () => {
     const routes: Record<

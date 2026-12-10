@@ -125,6 +125,25 @@ export function clientIp(c: Context<ApiEnv>, cfg: Config) {
 }
 export function authService(db: Database, cfg: Config) {
   type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+  // A device this user signed in from before (__Host-stella_device cookie,
+  // 90 days). Sign-ins from it skip the per-account slowdown, so a stranger
+  // cannot keep staff out of their own devices (audit 2026-12 SEC-01).
+  const knownDevice = async (c: Context<ApiEnv>, userId: string) => {
+    const supplied = getCookie(c, deviceCookie);
+    if (!supplied || !/^[A-Za-z0-9_-]{43}$/.test(supplied)) return false;
+    const [row] = await db
+      .select({ id: s.adminDevices.id })
+      .from(s.adminDevices)
+      .where(
+        and(
+          eq(s.adminDevices.userId, userId),
+          eq(s.adminDevices.tokenHash, sha(supplied)),
+          sql`${s.adminDevices.expiresAt} > now()`,
+        ),
+      )
+      .limit(1);
+    return !!row;
+  };
   const recognizeDevice = async (
     tx: Transaction,
     c: Context<ApiEnv>,
@@ -363,19 +382,21 @@ export function authService(db: Database, cfg: Config) {
         ? user.passwordHash
         : await dummy;
       const valid = await verifyPassword(stored, b.password).catch(() => false);
-      if (
-        !user ||
-        !valid ||
-        user.disabledAt ||
-        (user.lockedUntil && user.lockedUntil > new Date())
-      ) {
-        // No lockout on a developer machine (DEV_SIMPLE_ADMIN_LOGIN).
-        if (user && cfg.DEV_SIMPLE_ADMIN_LOGIN !== 'true')
+      // Progressive per-account slowdown, independent of the address: after
+      // 5 failures from unrecognized devices, each further failure waits
+      // 30 s, 1, 2, 4, 8 then at most 15 minutes. Recognized devices are
+      // exempt, so it slows guessing without locking the owner out.
+      const trusted = user ? await knownDevice(c, user.id) : false;
+      const slowed =
+        !trusted && !!user?.lockedUntil && user.lockedUntil > new Date();
+      if (!user || !valid || user.disabledAt || slowed) {
+        // No slowdown on a developer machine (DEV_SIMPLE_ADMIN_LOGIN).
+        if (user && !trusted && cfg.DEV_SIMPLE_ADMIN_LOGIN !== 'true')
           await db
             .update(s.adminUsers)
             .set({
               failedLogins: sql`${s.adminUsers.failedLogins}+1`,
-              lockedUntil: sql`case when ${s.adminUsers.failedLogins}>=4 then now()+least(3600,power(2,least(${s.adminUsers.failedLogins}-4,10))::int*60)*interval '1 second' else ${s.adminUsers.lockedUntil} end`,
+              lockedUntil: sql`case when ${s.adminUsers.failedLogins}>=4 then now()+least(900,power(2,least(${s.adminUsers.failedLogins}-4,10))::int*30)*interval '1 second' else ${s.adminUsers.lockedUntil} end`,
             })
             .where(eq(s.adminUsers.id, user.id));
         fail(401, 'INVALID_CREDENTIALS');
@@ -392,7 +413,7 @@ export function authService(db: Database, cfg: Config) {
           current.disabledAt ||
           current.passwordHash !== user.passwordHash ||
           current.role !== user.role ||
-          (current.lockedUntil && current.lockedUntil > new Date())
+          (!trusted && current.lockedUntil && current.lockedUntil > new Date())
         )
           fail(401, 'INVALID_CREDENTIALS');
         await tx.insert(s.sessions).values({
