@@ -4622,18 +4622,39 @@ describe('travel guides, verification answers and visibility records', () => {
   const ownerClient = async () => (ownerSession ??= await fresh('owner'));
   // Own sessions: earlier tests end some of the shared role sessions.
   const fresh = async (role: (typeof roles)[number]) => {
-    const email = role + '-p3-' + randomUUID() + '@example.test';
-    await connection.db.insert(s.adminUsers).values({
-      email,
-      name: 'QA phase 3 ' + role,
-      role,
-      passwordHash: await passwordHash(password),
-    });
+    const email = role + '-p3-' + randomUUID() + '@example.test',
+      secret = generateSecret(),
+      // Owner, manager and developer must use two-step verification.
+      mandatory =
+        role === 'owner' || role === 'manager' || role === 'developer',
+      [user] = await connection.db
+        .insert(s.adminUsers)
+        .values({
+          email,
+          name: 'QA phase 3 ' + role,
+          role,
+          passwordHash: await passwordHash(password),
+          totpEnabled: mandatory,
+        })
+        .returning();
+    if (mandatory)
+      await connection.db
+        .update(s.adminUsers)
+        .set({ totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, user!.id) })
+        .where(eq(s.adminUsers.id, user!.id));
     const client = new Client();
     expect(
       (await client.call('/v1/admin/auth/login', 'POST', { email, password }))
         .status,
     ).toBe(200);
+    if (mandatory)
+      expect(
+        (
+          await client.call('/v1/admin/auth/2fa/verify', 'POST', {
+            code: generateSync({ secret }),
+          })
+        ).status,
+      ).toBe(200);
     return client;
   };
 
