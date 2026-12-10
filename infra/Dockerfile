@@ -79,7 +79,7 @@ COPY --chown=1000:1000 data/journeys /app/data/journeys
 COPY --chown=1000:1000 assets/journeys /app/assets/journeys
 COPY --chown=1000:1000 assets/images/stock/sphinx.jpg assets/images/stock/sharm-bay.jpg /app/assets/images/stock/
 COPY --chown=1000:1000 assets/video-stock/stock-giza-pyramids-aerial.mp4 /app/assets/video-stock/
-COPY --chown=1000:1000 scripts/migrate.ts scripts/seed.ts scripts/seed-trip-stories.ts scripts/admin-grant-developer.ts scripts/reprocess-videos.ts /app/scripts/
+COPY --chown=1000:1000 scripts/migrate.ts scripts/seed.ts scripts/seed-trip-stories.ts scripts/admin-grant-developer.ts scripts/admin-reset-2fa.ts scripts/reprocess-videos.ts /app/scripts/
 ENV HOST=0.0.0.0 PORT=4000
 EXPOSE 4000
 CMD ["node", "--import", "tsx", "apps/api/src/server.ts"]

@@ -29,6 +29,7 @@
     "test:security:history": "node scripts/test-history-scan.mjs",
     "admin:messages": "node scripts/admin-messages.mjs",
     "admin:grant-developer": "tsx --env-file-if-exists=.env scripts/admin-grant-developer.ts",
+    "admin:reset-2fa": "tsx --env-file-if-exists=.env scripts/admin-reset-2fa.ts",
     "admin:setup-link": "tsx --env-file-if-exists=.env scripts/admin-setup-link.ts",
     "test:e2e:admin": "playwright test --config playwright.admin.config.ts",
     "security:baseline:local": "node scripts/security-baseline.mjs",
