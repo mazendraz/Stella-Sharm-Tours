@@ -1,5 +1,9 @@
 import { notFound } from 'next/navigation';
-import { getFormatter, getTranslations } from 'next-intl/server';
+import {
+  getFormatter,
+  getTranslations,
+  setRequestLocale,
+} from 'next-intl/server';
 import { parseBody } from '@stella/shared/content';
 import { ApiError, getContentPage, getSite, getTrip } from '@/lib/api';
 import { metadataFor, JsonLd } from '@/lib/seo';
@@ -28,6 +32,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale, slug } = await params,
     page = await load(slug, locale);
   return metadataFor(
@@ -44,6 +49,7 @@ export default async function GuidePage({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale, slug } = await params,
     page = await load(slug, locale),
     [t, format, site] = await Promise.all([

@@ -2,7 +2,8 @@
 import { WhatsAppIcon } from '@/components/whatsapp-icon';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   Clock,
@@ -53,7 +54,11 @@ export function TripView({
     : trip.cover
       ? [trip.cover]
       : [];
-  const privateMode = trip.format === 'private' || requestedPrivate;
+  // ?format=private (from a Private collection link) is read in the browser,
+  // so the trip page itself stays one static HTML for every visitor.
+  const [queryPrivate, setQueryPrivate] = useState(requestedPrivate);
+  const [enablePrivate] = useState(() => () => setQueryPrivate(true));
+  const privateMode = trip.format === 'private' || queryPrivate;
   const estimate = estimateTrip(trip, 1, 0, privateMode ? 'private' : 'group');
   const onRequest = estimate.onRequest;
   useEffect(() => {
@@ -107,6 +112,9 @@ export function TripView({
   ];
   return (
     <article className="trip-view">
+      <Suspense fallback={null}>
+        <PrivateFromQuery onPrivate={enablePrivate} />
+      </Suspense>
       <div
         className="gallery"
         // A horizontally scrolling region must be reachable by keyboard so
@@ -341,4 +349,13 @@ export function TripView({
       </div>
     </article>
   );
+}
+
+/** Reads ?format=private in the browser (router state), outside static HTML. */
+function PrivateFromQuery({ onPrivate }: { onPrivate: () => void }) {
+  const format = useSearchParams().get('format');
+  useEffect(() => {
+    if (format === 'private') onPrivate();
+  }, [format, onPrivate]);
+  return null;
 }

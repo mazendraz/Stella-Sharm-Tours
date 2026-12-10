@@ -4,10 +4,9 @@ import { ArrowUpRight } from 'lucide-react';
 import type { Collection } from '@stella/shared/public-contract';
 import { Media } from './media';
 import { Content } from './text';
-import { money } from '@/lib/links';
 export { TripCard } from './trip-card';
 import { StackMotion } from './stack-motion';
-import { getPriceDisplay } from '@/lib/currency';
+import { FromPrice } from './from-price';
 export async function CollectionCards({
   collections,
 }: {
@@ -15,7 +14,6 @@ export async function CollectionCards({
 }) {
   const locale = await getLocale(),
     t = await getTranslations();
-  const currency = await getPriceDisplay(locale);
   return (
     <StackMotion>
       <div className="collection-stack">
@@ -52,12 +50,7 @@ export async function CollectionCards({
                   {c.min_price_eur !== null && (
                     <>
                       {' '}
-                      ·{' '}
-                      <bdi>
-                        {t('from', {
-                          price: money(c.min_price_eur, locale, currency),
-                        })}
-                      </bdi>
+                      · <FromPrice eur={c.min_price_eur} />
                     </>
                   )}
                 </span>

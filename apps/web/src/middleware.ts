@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { locales } from '@stella/shared';
 import { analyticsConfig } from '@stella/shared/analytics';
-import { displayCurrencyFor } from '@stella/shared/display-currency';
 type Direction = 'ltr' | 'rtl';
 type LiveLocales = ReadonlyMap<string, Direction>;
 const core: LiveLocales = new Map(locales.map((code) => [code, 'ltr']));
@@ -55,11 +54,10 @@ async function liveLocales(): Promise<LiveLocales> {
   });
   return pendingLocales;
 }
+// Script hashes are added per HTML page by server-csp.mjs, which replaces this
+// placeholder (audit 2026-12 PERF-02: static pages cannot carry a nonce).
+const HASHES = "'stella-script-hashes'";
 export async function middleware(request: NextRequest) {
-  const nonce = btoa(
-    String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))),
-  );
-  const headers = new Headers(request.headers);
   const path = request.nextUrl.pathname;
   const media = process.env.MEDIA_PUBLIC_URL
     ? new URL(process.env.MEDIA_PUBLIC_URL).origin
@@ -72,9 +70,16 @@ export async function middleware(request: NextRequest) {
     process.env.UMAMI_WEBSITE_ID,
   );
   const dev = process.env.NODE_ENV !== 'production';
-  const csp = `default-src 'self'; script-src 'self' ${analytics?.origin ?? ''} 'nonce-${nonce}'${dev ? " 'unsafe-eval'" : ''}; style-src 'self' 'unsafe-inline'; img-src 'self' data: ${media}; media-src 'self' ${media}; font-src 'self'; connect-src 'self' ${api} ${analytics?.origin ?? ''}${dev ? ' ws:' : ''}; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://wa.me; object-src 'none'`;
-  headers.set('x-nonce', nonce);
-  headers.set('Content-Security-Policy', csp);
+  // Development has no hashing server (next dev): inline scripts and eval are
+  // allowed there only. Production: hashes only, never 'unsafe-inline'.
+  const scripts = dev ? "'unsafe-inline' 'unsafe-eval'" : HASHES;
+  const csp = `default-src 'self'; script-src 'self' ${analytics?.origin ?? ''} ${scripts}; style-src 'self' 'unsafe-inline'; img-src 'self' data: ${media}; media-src 'self' ${media}; font-src 'self'; connect-src 'self' ${api} ${analytics?.origin ?? ''}${dev ? ' ws:' : ''}; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://wa.me; object-src 'none'`;
+  // Production hands the policy to server-csp.mjs (which removes this header);
+  // without that server, Next's default `default-src 'none'` stays: fail closed.
+  const setCsp = (response: NextResponse) => {
+    response.headers.set(dev ? 'Content-Security-Policy' : 'X-Stella-CSP', csp);
+    return response;
+  };
   const live = await liveLocales();
   const segment = path.split('/')[1] ?? '';
   if (path === '/' || !segment) {
@@ -98,27 +103,11 @@ export async function middleware(request: NextRequest) {
       : saved && live.has(saved)
         ? saved
         : (preferences.find((p) => live.has(p.code) && p.q > 0)?.code ?? 'en');
-    const response = NextResponse.redirect(new URL('/' + locale, request.url));
-    response.headers.set('Content-Security-Policy', csp);
-    return response;
+    return setCsp(NextResponse.redirect(new URL('/' + locale, request.url)));
   }
-  const direction = live.get(segment);
-  if (!direction)
-    return new NextResponse(null, {
-      status: 404,
-      headers: { 'Content-Security-Policy': csp },
-    });
-  headers.set('x-stella-locale', segment);
-  headers.set('x-stella-dir', direction);
-  // Always overwrite: a client-sent x-stella-currency must never be trusted.
-  headers.set(
-    'x-stella-currency',
-    displayCurrencyFor(segment, request.headers.get('accept-language')),
-  );
-  const response = NextResponse.next({ request: { headers } });
-  response.headers.set('Content-Security-Policy', csp);
-  // English pages show £/$/€ from the device region, so caches must split on it.
-  if (segment === 'en') response.headers.append('Vary', 'Accept-Language');
+  if (!live.has(segment))
+    return setCsp(new NextResponse(null, { status: 404 }));
+  const response = setCsp(NextResponse.next());
   if (path.endsWith('/preview')) {
     response.headers.set('Cache-Control', 'private, no-store');
     response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');

@@ -203,7 +203,8 @@ not a full SDK, stack trace, replay or performance tracing deployment.
 
 Set `UMAMI_SCRIPT_URL=https://stats.REAL_DOMAIN/script.js` and the real
 `UMAMI_WEBSITE_ID` in web.env only after configuring self-hosted Umami. The
-runtime script gets a nonce; CSP permits only that matching stats origin.
+runtime script loads from that origin; CSP permits only that matching stats origin
+(public pages use script hashes, not nonces: they are static).
 The pre-send guard excludes previews, confirmations and My trip, strips queries,
 hashes and referrer paths and allowlists event data. Defaults load no tracker.
 Use `infra/caddy/tools.caddy.example` for public collection endpoints and an

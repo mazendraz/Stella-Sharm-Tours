@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CollectionView } from '@/components/collection-view';
 import { collectionData } from '@/lib/route-data';
 import { metadataFor, JsonLd } from '@/lib/seo';
@@ -9,6 +9,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale, slug } = await params;
   const [{ collection: c }, t] = await Promise.all([
     collectionData(slug, locale),
@@ -27,6 +28,7 @@ export default async function CollectionPage({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale, slug } = await params;
   const data = await collectionData(slug, locale);
   const home = siteOrigin + '/' + locale,

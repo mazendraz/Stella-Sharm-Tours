@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getPage, ApiError } from '@/lib/api';
 import { Content } from '@/components/text';
 import { Markdown } from '@/components/markdown';
@@ -10,6 +10,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; key: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale, key } = await params;
   if (!['terms', 'privacy', 'cancellation'].includes(key)) notFound();
   const t = await getTranslations();
@@ -28,6 +29,7 @@ export default async function LegalPage({
 }: {
   params: Promise<{ locale: string; key: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale, key } = await params;
   if (!['terms', 'privacy', 'cancellation'].includes(key)) notFound();
   const t = await getTranslations();

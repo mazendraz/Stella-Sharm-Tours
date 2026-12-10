@@ -6,7 +6,7 @@ import { cardTrip, navCollection } from '@stella/shared/card-trip';
 import type { Slide } from '@stella/shared/public-contract';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowUpRight, Car, UserRound, Clock, Route } from 'lucide-react';
 import { getSite, getCollections } from '@/lib/api';
 import { StoryHero } from '@/components/story-hero';
@@ -35,6 +35,7 @@ export default async function Home({
 }: {
   params: Promise<{ locale: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale } = await params,
     t = await getTranslations();
   let site, collections;

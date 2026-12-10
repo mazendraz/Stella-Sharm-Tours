@@ -1,46 +1,68 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { locales } from '../../packages/shared/src/index';
 
-test('nonce CSP protects successful, redirect and dotted HTML responses', async ({
+test('hash CSP protects static, redirect and dotted HTML responses', async ({
   request,
   page,
 }) => {
-  const nonces = new Set<string>();
+  const scriptSrc = (csp: string) =>
+    csp.split(';').find((v) => v.trim().startsWith('script-src')) ?? '';
   for (const path of ['/en', '/it', '/', '/untrusted.page']) {
     const response = await request.get(path, {
       maxRedirects: 0,
       headers: {
         'x-nonce': 'attacker-controlled',
+        'x-stella-csp': "script-src 'unsafe-inline'",
         'content-security-policy': "script-src 'unsafe-inline'",
       },
     });
-    const csp = response.headers()['content-security-policy'] ?? '';
-    const nonce = csp.match(/'nonce-([^']+)'/)?.[1];
-    expect(nonce).toBeTruthy();
-    expect(Buffer.from(nonce!, 'base64')).toHaveLength(16);
+    const headers = response.headers();
+    const csp = headers['content-security-policy'] ?? '';
+    expect(csp).toContain('script-src');
     expect(csp).not.toContain('attacker-controlled');
-    expect(
-      csp.split(';').find((value) => value.trim().startsWith('script-src')),
-    ).not.toMatch(/unsafe-inline|unsafe-eval/);
-    expect(csp).toContain("frame-ancestors 'none'");
-    nonces.add(nonce!);
+    expect(csp).not.toContain('nonce-');
+    expect(csp).not.toContain('stella-script-hashes');
+    expect(scriptSrc(csp)).not.toMatch(/unsafe-inline|unsafe-eval|\*/);
+    expect(headers['x-stella-csp']).toBeUndefined();
     if (path === '/en' || path === '/it') {
+      expect(csp).toContain("frame-ancestors 'none'");
+      // Every inline script the page runs is allowed by its exact hash.
       const html = await response.text();
-      const scripts = [...html.matchAll(/<script\b([^>]*)>/g)];
-      expect(scripts.length).toBeGreaterThan(0);
-      for (const script of scripts)
-        expect(script[1]).toContain(`nonce="${nonce}"`);
+      const inline = [
+        ...html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g),
+      ].filter(
+        (m) =>
+          !/\ssrc=/.test(m[1] ?? '') &&
+          !/type="application\/ld\+json"/.test(m[1] ?? '') &&
+          m[2]!.trim(),
+      );
+      expect(inline.length).toBeGreaterThan(0);
+      for (const m of inline)
+        expect(scriptSrc(csp)).toContain(
+          "'sha256-" +
+            createHash('sha256').update(m[2]!).digest('base64') +
+            "'",
+        );
+      // Static: the same HTML for the next visitor (no per-request nonce).
+      const again = await request.get(path);
+      expect(await again.text()).toBe(html);
     }
   }
-  expect(nonces.size).toBe(4);
   const errors: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
-  await page.goto('/en');
-  await expect(page.locator('h1')).toBeVisible();
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (e) =>
+      console.error(
+        'CSP violation: ' + e.violatedDirective + ' ' + e.blockedURI,
+      ),
+    );
+  });
+  for (const path of ['/en', '/ru'])
+    await page.goto(path).then(() => expect(page.locator('h1')).toBeVisible());
   expect(errors).toEqual([]);
 });
 test('production-like proxy, runtime URLs, sitemap, media negotiation and private boundaries', async ({

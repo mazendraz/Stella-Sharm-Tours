@@ -1,5 +1,4 @@
 import { getRequestConfig } from 'next-intl/server';
-import { headers } from 'next/headers';
 import en from '../../messages/en.json';
 import it from '../../messages/it.json';
 import es from '../../messages/es.json';
@@ -9,8 +8,10 @@ import de from '../../messages/de.json';
 import tr from '../../messages/tr.json';
 import { env } from '@/lib/env';
 const core: Record<string, typeof en> = { en, it, es, fr, de, ru, tr };
-export default getRequestConfig(async () => {
-  const locale = (await headers()).get('x-stella-locale') ?? 'en';
+// The locale comes from the [locale] route (setRequestLocale), never from a
+// request header, so pages render statically (audit 2026-12 PERF-02).
+export default getRequestConfig(async ({ requestLocale }) => {
+  const locale = (await requestLocale) ?? 'en';
   let messages = core[locale] ?? en;
   if (!core[locale]) {
     try {
