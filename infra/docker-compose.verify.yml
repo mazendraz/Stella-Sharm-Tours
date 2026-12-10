@@ -35,7 +35,3 @@ services:
     image: axllent/mailpit:v1.33.1
     networks: [edge]
     ports: ['127.0.0.1:4987:8025']
-networks:
-  gateway:
-    external: false
-    name: stella-integration-verify-unused

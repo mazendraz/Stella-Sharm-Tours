@@ -8,4 +8,4 @@ target=${2:?Supply an empty restore directory}
 mkdir -m 700 -- "$target"
 restic check
 restic restore "$snapshot" --target "$target" --verify
-echo 'Snapshot restored privately. Use restore-to-staging.sh before any production recovery.'
+echo 'Snapshot restored privately. Verify it in a local copy (infra/backup/scrub-local-copy.sql) before any production recovery.'

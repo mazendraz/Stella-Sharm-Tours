@@ -6,7 +6,7 @@ logger -p daemon.crit -- "Stella unit $unit failed; inspect journalctl"
 
 credential=${STELLA_ALERT_WEBHOOK_FILE:-/etc/stella/alerts/webhook-url}
 if [[ ! -s "$credential" ]]; then
-  # Staging may rely on the journal; production must reach an operator (audit INF-01).
+  # Production failures must reach an operator, not only the journal (audit INF-01).
   [[ "$unit" != *@production.* ]] || { logger -p daemon.crit -- 'Stella production alert webhook missing'; exit 1; }
   exit 0
 fi

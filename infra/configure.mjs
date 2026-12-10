@@ -5,13 +5,13 @@ import { fileURLToPath } from 'node:url';
 // Generates owner-only config; values are never printed. Existing credentials are preserved.
 const [target, domain, registry, root = '/srv/stella'] = process.argv.slice(2);
 if (
-  !['production', 'staging'].includes(target) ||
+  target !== 'production' ||
   !/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(domain ?? '') ||
   !/^ghcr\.io\/[a-z0-9][a-z0-9._-]*$/.test(registry ?? '') ||
   !isAbsolute(root)
 ) {
   throw new Error(
-    'Usage: node infra/configure.mjs production|staging domain ghcr.io/org [/absolute/root]',
+    'Usage: node infra/configure.mjs production domain ghcr.io/org [/absolute/root]',
   );
 }
 // First owner login — password reset links are sent to this address.
@@ -25,7 +25,6 @@ for (const path of [
   'env/web.env',
   'env/admin.env',
   'env/migration.env',
-  'env/staging-gate.env',
 ]) {
   if (
     await access(resolve(base, path))
@@ -53,14 +52,12 @@ const migration = hex(),
   session = hex(),
   salt = hex(),
   revalidate = hex();
-const dbName = target === 'production' ? 'stella_prod' : 'stella_staging';
-const web = target === 'production' ? domain : `staging.${domain}`;
-const admin =
-  target === 'production' ? `admin.${domain}` : `staging-admin.${domain}`;
-const apiHost =
-  target === 'production' ? `api.${domain}` : `staging-api.${domain}`;
-const media =
-  target === 'production' ? `media.${domain}` : `staging-media.${domain}`;
+// Production is the only environment (staging retired, audit 2026-12).
+const dbName = 'stella_prod';
+const web = domain;
+const admin = `admin.${domain}`;
+const apiHost = `api.${domain}`;
+const media = `media.${domain}`;
 const connection = (role, password) =>
   `postgresql://${role}:${password}@postgres:5432/${dbName}`;
 const quote = (v) => "'" + v.replaceAll("'", "'\\''") + "'";
@@ -122,8 +119,7 @@ await write(
     WEB_REVALIDATE_SECRET: revalidate,
     WEB_ORIGIN: `https://${web}`,
     ADMIN_ORIGIN: `https://${admin}`,
-    MEDIA_PUBLIC_URL:
-      target === 'staging' ? `https://${web}/media` : `https://${media}`,
+    MEDIA_PUBLIC_URL: `https://${media}`,
     SMTP_HOST: 'REPLACE_SMTP_HOST',
     SMTP_PORT: 587,
     SMTP_SECURE: 'false',
@@ -143,10 +139,8 @@ await write(
   'env/web.env',
   raw({
     SITE_URL: `https://${web}`,
-    PUBLIC_API_URL:
-      target === 'staging' ? `https://${web}` : `https://${apiHost}`,
-    MEDIA_PUBLIC_URL:
-      target === 'staging' ? `https://${web}/media` : `https://${media}`,
+    PUBLIC_API_URL: `https://${apiHost}`,
+    MEDIA_PUBLIC_URL: `https://${media}`,
     WEB_REVALIDATE_SECRET: revalidate,
   }),
 );
@@ -154,15 +148,9 @@ await write(
   'env/admin.env',
   raw({
     SITE_URL: `https://${web}`,
-    PUBLIC_API_URL:
-      target === 'staging' ? `https://${admin}` : `https://${apiHost}`,
+    PUBLIC_API_URL: `https://${apiHost}`,
   }),
 );
-if (target === 'staging')
-  await write(
-    'env/staging-gate.env',
-    'STAGING_USER=stella\nSTAGING_PASSWORD_HASH=REPLACE_WITH_CADDY_BCRYPT_HASH\n',
-  );
 const repo = fileURLToPath(new URL('../', import.meta.url));
 try {
   await copyFile(

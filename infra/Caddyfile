@@ -50,14 +50,3 @@ www.{$WEB_HOST} {
   import security
   import public_media
 }
-# Staging shares this VPS and has no published ports: its gateway (on
-# stella_gateway) authenticates every request and sends noindex headers.
-staging.{$WEB_HOST}, staging-admin.{$WEB_HOST}, staging-api.{$WEB_HOST}, staging-media.{$WEB_HOST} {
-  import security
-  request_body {
-    max_size 301MB
-  }
-  reverse_proxy stella-staging-gateway:8080 {
-    header_up X-Forwarded-For {remote_host}
-  }
-}
