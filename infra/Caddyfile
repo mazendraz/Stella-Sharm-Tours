@@ -52,6 +52,9 @@ www.{$WEB_HOST} {
 }
 {$API_HOST} {
   import security
+  # Public JSON only (site data is ~84 KB raw). Staff endpoints are not served
+  # here, so no secret-bearing response is compressed (BREACH).
+  encode zstd gzip
   request_body {
     max_size 301MB
   }
