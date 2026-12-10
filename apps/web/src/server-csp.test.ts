@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net';
 import {
   createCspProxy,
   createHashMemo,
+  upstreamHeaders,
   FALLBACK_CSP,
   HASH_PLACEHOLDER,
   inlineScriptHashes,
@@ -79,6 +80,23 @@ describe('hash-based CSP for static pages (audit 2026-12 PERF-02)', () => {
     expect(memo.stats.size).toBe(2); // bounded: the oldest page dropped
     memo.hashesFor(page(1), () => {});
     expect(memo.stats.misses).toBe(4);
+  });
+  it('never lets a page navigation become a body-less 304', () => {
+    const conditional = { 'if-none-match': '"abc"', 'if-modified-since': 'x' };
+    for (const page of [
+      { accept: 'text/html,application/xhtml+xml', ...conditional },
+      { 'sec-fetch-dest': 'document', ...conditional },
+    ]) {
+      const sent = upstreamHeaders(page);
+      expect(sent['if-none-match']).toBeUndefined();
+      expect(sent['if-modified-since']).toBeUndefined();
+    }
+    // RSC requests and images keep revalidation.
+    for (const other of [
+      { rsc: '1', accept: 'text/html', ...conditional },
+      { accept: 'image/avif,image/webp', ...conditional },
+    ])
+      expect(upstreamHeaders(other)['if-none-match']).toBe('"abc"');
   });
   describe('proxy', () => {
     const push = 'self.__next_f.push([1,"page"])';

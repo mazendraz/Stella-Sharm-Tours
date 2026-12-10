@@ -133,7 +133,8 @@ test('admin saves refresh cached trip pages in all seven languages', async ({}, 
 
     // 1. Price. RU/TR show dollars, so the euro amount is read from the
     // page's embedded trip data, the same in every language.
-    const price = 987;
+    // A small change: over 40 % needs an extra confirmation (by design).
+    const price = Number(prices.find((p) => p.is_primary)!.amount_eur) + 3;
     expect(
       (await call(`/trips/${trip.id}/prices`, 'PUT', priceBody(price))).status,
     ).toBe(200);

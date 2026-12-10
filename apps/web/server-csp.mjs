@@ -111,6 +111,25 @@ export function createHashMemo(size = 512) {
   };
 }
 
+/**
+ * A page navigation must always get its body: a 304 has none, so its CSP
+ * could not carry the page's hashes, and browsers replace the stored page's
+ * headers with the 304's (Next's closed default policy). That broke every
+ * revisited page in CI. Document requests therefore go upstream without
+ * If-None-Match / If-Modified-Since; images and other files keep them.
+ */
+export function upstreamHeaders(headers) {
+  const accept = String(headers.accept ?? '');
+  const document =
+    !headers.rsc &&
+    (headers['sec-fetch-dest'] === 'document' || accept.includes('text/html'));
+  if (!document) return headers;
+  const copy = { ...headers };
+  delete copy['if-none-match'];
+  delete copy['if-modified-since'];
+  return copy;
+}
+
 export function createCspProxy(target, log = console, memo = createHashMemo()) {
   const warned = new Set();
   const warn = (snippet) => {
@@ -125,7 +144,7 @@ export function createCspProxy(target, log = console, memo = createHashMemo()) {
         ...target,
         method: req.method,
         path: req.url,
-        headers: req.headers,
+        headers: upstreamHeaders(req.headers),
       },
       (up) => {
         const headers = { ...up.headers };

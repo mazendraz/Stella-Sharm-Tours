@@ -94,3 +94,32 @@ test('made-up trip addresses answer 404 and never come from the cache', async ({
       }
     }
 });
+
+test('a revisit never turns a page into a body-less 304 with the closed policy', async ({
+  page,
+  request,
+}, info) => {
+  test.skip(info.project.name !== 'mobile', 'once per run');
+  const first = await request.get('/en/t/quad-bike-safari');
+  const etag = first.headers()['etag'];
+  const again = await request.get('/en/t/quad-bike-safari', {
+    headers: {
+      Accept: 'text/html',
+      ...(etag ? { 'If-None-Match': etag } : {}),
+    },
+  });
+  expect(again.status()).toBe(200);
+  expect(
+    policyHashes(again.headers()['content-security-policy'] ?? ''),
+  ).toEqual(inlineHashes(await again.text()));
+  // The browser path that broke in CI: load, then load again from its cache.
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  for (let i = 0; i < 2; i++) {
+    await page.goto('/en');
+    await expect(page.locator('[data-enhanced=true]').first()).toBeAttached();
+  }
+  expect(errors.filter((e) => /Content Security Policy/i.test(e))).toEqual([]);
+});
