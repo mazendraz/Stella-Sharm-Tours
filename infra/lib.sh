@@ -60,3 +60,25 @@ record_release() {
   [[ "$value" =~ ^[a-f0-9]{40}$ ]] || return 1
   (umask 077; printf '%s\n' "$value" > "$file.tmp"; mv -- "$file.tmp" "$file")
 }
+# Keep the images of the newest $1 releases (default 3) plus current/previous;
+# remove older Stella release images and dangling layers. Never fatal: a failed
+# prune must not fail a healthy deploy (audit 2026-12 OPS-06: 67 GB of old
+# images had filled the disk to 79 %).
+prune_release_images() {
+  local keep_count=${1:-3} image tag
+  local -a keep=()
+  local sha
+  for sha in "$(read_release "$STATE_DIR/current" 2>/dev/null || true)" "$(read_release "$STATE_DIR/previous" 2>/dev/null || true)"; do
+    [[ -n "$sha" ]] && keep+=("$sha")
+  done
+  while IFS= read -r sha; do keep+=("$sha"); done < <(
+    find "$STATE_DIR" -mindepth 1 -maxdepth 1 -type d -regextype posix-extended -regex '.*/[a-f0-9]{40}' -printf '%T@ %f\n' |
+      sort -rn | head -n "$keep_count" | cut -d' ' -f2)
+  while IFS= read -r image; do
+    tag=${image##*:}
+    [[ "$tag" =~ ^[a-f0-9]{40}$ ]] || continue
+    printf '%s\n' "${keep[@]}" | grep -qx -- "$tag" && continue
+    docker image rm "$image" >/dev/null 2>&1 || true
+  done < <(docker image ls --format '{{.Repository}}:{{.Tag}}' | grep -E "^${IMAGE_PREFIX}/stella-(api|web|admin):" || true)
+  docker image prune -f >/dev/null 2>&1 || true
+}

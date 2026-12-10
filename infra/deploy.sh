@@ -88,3 +88,4 @@ fi
 if [[ -n "$previous" && "$previous" != "$requested" ]]; then record_release "$STATE_DIR/previous" "$previous"; fi
 record_release "$STATE_DIR/current" "$requested"
 echo "Healthy $ENVIRONMENT release: $requested"
+prune_release_images 3
