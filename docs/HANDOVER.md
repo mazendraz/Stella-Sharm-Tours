@@ -17,6 +17,7 @@ This file contains **no passwords or keys**. They live only on the server (`/srv
   - `postgres` 16: the database. It is never exposed to the internet.
 - **Addresses:** `stellasharmtours.com` (site), `admin.` (dashboard, behind a browser password **and** staff sign-in with 2-step verification), `api.` (public data), `media.` (photos and videos).
 - **Data on the server:** `/srv/stella/production/` → `media/` (public renditions), `originals/` (uploaded files), `backups/` (nightly database dumps), `env/` (settings and secrets, owner-only).
+- **Photos and videos** are kept by browsers for a year (their addresses change whenever the file changes). Withdrawing or archiving a photo in the dashboard stops the server from sending it at once; a visitor who already downloaded it may still have it in their browser. **If a CDN (e.g. Cloudflare) is ever added in front of `media.`, every withdrawal must also be purged from the CDN.**
 - **No online payments.** Bookings are requests: they are saved, staff are e-mailed, and the customer gets a WhatsApp message. Prices exist only in the database and are changed in the dashboard.
 
 ### 2. Changing content
@@ -90,6 +91,7 @@ Everything visible (trips, prices, photos, hero videos, FAQ, pages, languages) i
   - `originals/`: الملفات الأصلية.
   - `backups/`: النسخ الاحتياطية الليلية.
   - `env/`: الإعدادات والأسرار، يقرؤها المالك فقط.
+- **الصور والفيديو** تحتفظ بها المتصفحات لمدة سنة، ويتغير عنوان الملف كلما تغيّر محتواه. سحب صورة أو أرشفتها من اللوحة يوقف الخادم عن إرسالها فورًا، لكن الزائر الذي حمّلها من قبل قد تبقى لديه في المتصفح. **إذا أُضيفت شبكة CDN (مثل Cloudflare) أمام `media.` يجب حذف كل صورة مسحوبة من ذاكرة الـCDN أيضًا.**
 - **لا يوجد دفع إلكتروني.** الحجز طلب يُحفظ في قاعدة البيانات، ويُرسل بريد إلى الموظفين، ويصل العميل رسالة واتساب. الأسعار موجودة في قاعدة البيانات فقط، وتُعدَّل من اللوحة.
 
 ### ٢. تعديل المحتوى
