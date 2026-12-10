@@ -35,6 +35,9 @@ case "$*" in
     cat >/dev/null
     if [[ "${RELEASE:-}" == "${FAKE_STALE_RELEASE:-disabled}" ]]; then exit 1; fi
     exit 0 ;;
+  'image ls '*)
+    for t in ${FAKE_IMAGE_TAGS:-}; do printf 'ghcr.io/test/stella-api:%s\n' "$t"; done
+    printf 'postgres:16\n'; exit 0 ;;
   *' ps -q '*) echo test-container; exit 0 ;;
 esac
 exit 0
@@ -63,6 +66,8 @@ commit() {
 sha_b=$(commit b)
 sha_a=$(commit a)
 sha_c=$(commit c)
+sha_d=$(commit d)
+sha_e=$(commit e)
 git -C "$STELLA_GIT_REPO" push -q origin main
 git -C "$STELLA_GIT_REPO" checkout -q -b unmerged
 sha_x=$(commit unmerged)
@@ -135,6 +140,22 @@ grep -Fq 'was built from' "$STELLA_ROOT/result"
 if grep -qE 'up -d --wait postgres|run --rm --no-deps migrate|up -d --wait --wait-timeout' "$FAKE_TRACE"; then exit 1; fi
 [[ $(current) == "$sha_a" ]]
 echo 'PASS: images not built from the requested commit are refused before backup, migration or start.'
+
+new_case prune-after-deploy
+for d in $sha_a $sha_b $sha_d $sha_e; do mkdir -p "$STELLA_ROOT/production/releases/$d/proxy"; done
+touch -d '-4 days' "$STELLA_ROOT/production/releases/$sha_e"
+touch -d '-3 days' "$STELLA_ROOT/production/releases/$sha_d"
+touch -d '-2 days' "$STELLA_ROOT/production/releases/$sha_b"
+touch -d '-1 days' "$STELLA_ROOT/production/releases/$sha_a"
+export FAKE_IMAGE_TAGS="$sha_a $sha_b $sha_c $sha_d $sha_e"
+bash "$repo/infra/deploy.sh" production "$sha_c" > "$STELLA_ROOT/result" 2>&1
+[[ $(current) == "$sha_c" ]]
+grep -q "image rm ghcr.io/test/stella-api:$sha_d" "$FAKE_TRACE"
+grep -q "image rm ghcr.io/test/stella-api:$sha_e" "$FAKE_TRACE"
+for kept in $sha_a $sha_b $sha_c; do if grep -q "image rm ghcr.io/test/stella-api:$kept" "$FAKE_TRACE"; then echo "Pruned a kept release $kept"; exit 1; fi; done
+if grep -q 'image rm postgres' "$FAKE_TRACE"; then echo 'Pruned a non-release image'; exit 1; fi
+grep -q 'image prune -f' "$FAKE_TRACE"
+echo 'PASS: after a healthy deploy only the newest three releases (plus current and previous) keep their images.'
 
 new_case failed-migration
 export FAKE_MIGRATE_FAIL=1
@@ -217,4 +238,4 @@ grep -Fq 'stella-monitor@production.service' "$STELLA_ROOT/alert-journal"
 grep -Fq 'https://alerts.example.test/hooks/synthetic-token' "$STELLA_ROOT/alert-config"
 if grep -Fq 'synthetic-token' "$STELLA_ROOT/alert-argv" "$STELLA_ROOT/alert-journal"; then exit 1; fi
 echo 'PASS: the alert sends only the unit event and keeps the webhook credential out of argv and logs.'
-echo '12 operational safety scenarios passed (simulated Docker and alert transport).'
+echo '13 operational safety scenarios passed (simulated Docker and alert transport).'
