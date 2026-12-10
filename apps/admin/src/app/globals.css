@@ -1867,7 +1867,7 @@ a.simple-row:hover {
   padding-block-end: 90px;
 }
 .editor-head {
-  margin-block: 0 8px;
+  margin-block: 0 16px;
 }
 .editor-title-row {
   display: flex;
@@ -1879,6 +1879,23 @@ a.simple-row:hover {
 .editor-title {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+/* Title, optional thumbnail and the "All changes saved" line share one block,
+   so the status sits right under the title text instead of floating apart. */
+.editor-title-media {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+.editor-title-media .thumb {
+  flex: none;
+}
+.editor-title-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
 }
 .editor-actions {
   display: flex;
@@ -3027,6 +3044,11 @@ a.activity-link:hover .activity-text {
     justify-content: center;
     padding: 4px;
   }
+  /* The top bar is hidden from here up, so sticky bars start at the very top
+     instead of 56px down (which pushed them over the content below). */
+  :root {
+    --topbar: 0px;
+  }
   .topbar {
     display: none;
   }
@@ -3149,6 +3171,15 @@ a.activity-link:hover .activity-text {
     width: 100%;
     justify-content: space-between;
     min-height: 44px;
+    /* The column is 190px: long labels wrap instead of spilling into the form. */
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+    line-height: 1.3;
+    padding-block: 8px;
+  }
+  .section-nav a .nav-dot {
+    flex: none;
   }
   .section-nav a:hover {
     background: #e9ece3;
@@ -3994,8 +4025,9 @@ input:-webkit-autofill:focus {
   background: var(--surface);
 }
 .editor-save-state {
-  margin-block: 0 12px;
-  padding-inline: var(--page-pad, 16px);
+  margin: 0;
+  padding: 0;
+  line-height: 1.4;
 }
 html[dir='rtl'] body {
   font-family: Tahoma, Arial, sans-serif;
