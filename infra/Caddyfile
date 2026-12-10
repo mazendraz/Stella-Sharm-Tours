@@ -37,17 +37,25 @@ www.{$WEB_HOST} {
 {$ADMIN_HOST} {
   import security
   header X-Robots-Tag "noindex, nofollow"
-  import /config/stella-admin-auth*.caddy
-  handle /v1/* {
-    request_body {
-      max_size 301MB
-    }
-    reverse_proxy api:4000 {
-      header_up X-Forwarded-For {remote_host}
-    }
+  # The health check stays outside the gate: the release smoke test and
+  # uptime monitors call it without the password. It returns only
+  # {"status":"ok","service":"admin"}.
+  handle /healthz {
+    reverse_proxy admin:3001
   }
   handle {
-    reverse_proxy admin:3001
+    import /config/stella-admin-auth*.caddy
+    handle /v1/* {
+      request_body {
+        max_size 301MB
+      }
+      reverse_proxy api:4000 {
+        header_up X-Forwarded-For {remote_host}
+      }
+    }
+    handle {
+      reverse_proxy admin:3001
+    }
   }
 }
 {$API_HOST} {

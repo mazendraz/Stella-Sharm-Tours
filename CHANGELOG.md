@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Admin health check outside the admin gate** (fix for the 2026-12-10 release). The browser password covered `admin./healthz`, so the release smoke test got 401 and rolled the release back automatically. `/healthz` (it returns only the service name) now answers without the password; everything else on the admin host still asks for it. The release smoke test now also requires `admin./` to answer 401, so a deploy whose admin gate is missing fails and rolls back instead of leaving the dashboard open.
 - New booking requests now email every active owner, manager and sales admin together with the staff inbox, in one high-priority message.
 
 - Admin editors show "All changes saved" directly under the page title. Sticky editor headers no longer cover content on desktop, and long section names wrap inside the side navigation.
