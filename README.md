@@ -62,7 +62,7 @@ all seven core languages. First media processing takes several minutes.
 The new owner's one-use setup URL is saved to `.local/admin/owner-setup.txt`,
 not printed by this generated setup. Initial local email is `owner@example.test`;
 change `SEED_OWNER_EMAIL` in `.env` before the first seed if required. Use the
-setup screen and an authenticator; there is no default password. For an expired,
+setup screen; there is no default password. For an expired,
 unfinished development setup run `pnpm admin:setup-link`.
 
 Open [website](http://localhost:3000), [dashboard](http://localhost:3001)

@@ -169,6 +169,13 @@
       "when": 1796905295963,
       "tag": "0025_catalog_change_notify",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796915222541,
+      "tag": "0026_password_only_admin",
+      "breakpoints": true
     }
   ]
 }
