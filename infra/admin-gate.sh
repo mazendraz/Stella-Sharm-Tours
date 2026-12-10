@@ -5,7 +5,7 @@
 set -euo pipefail
 # shellcheck source=infra/lib.sh
 source "$(dirname -- "$0")/lib.sh"
-load_environment "${1:?Choose production or staging}"
+load_environment "${1:?Usage: infra/admin-gate.sh production [--rotate]}"
 lock_environment
 if [[ "${2:-}" == --rotate ]]; then
   compose exec -T caddy rm -f /config/stella-admin-auth.caddy
