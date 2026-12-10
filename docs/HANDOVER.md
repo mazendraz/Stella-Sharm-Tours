@@ -1,6 +1,6 @@
 # Stella Sharm Tours — Handover / تسليم المشروع
 
-This file contains **no passwords or keys**. They live only on the server (`/srv/stella/production/env/`, owner-only files) and in the accounts listed in §7.
+This file contains **no passwords or keys**. They live only on the server (`/srv/stella/production/env/`, owner-only files) and in the accounts listed in §8.
 هذا الملف **لا يحتوي على أي كلمة مرور أو مفتاح**. كلها موجودة فقط على الخادم وفي الحسابات المذكورة في القسم 7.
 
 ---
@@ -51,7 +51,18 @@ Everything visible (trips, prices, photos, hero videos, FAQ, pages, languages) i
   (full command in `docs/RUNBOOK.md` → _Admin gate and two-step verification_). This clears the authenticator, signs the person out everywhere and records it in the audit log. They enrol again at the next sign-in.
 - The admin browser password (first prompt on `admin.`) is in `/srv/stella/production/env/admin-gate.txt`. Change it with `infra/admin-gate.sh production --rotate`.
 
-### 7. Accounts the client must own (transfer them, then change every credential)
+### 7. Public pages and the security policy (CSP)
+
+- Public pages are **static**: each page is rendered once per language and served from memory. After a dashboard change the worker refreshes it (at most ~60 s). A restart empties this cache; pages are rendered again on their next visit.
+- Because one cached page is shared by every visitor, it cannot carry a per-visit "nonce". Instead, a small server in the `web` container (`apps/web/server-csp.mjs`) runs in front of Next. For every HTML page it sends, it allows exactly the inline scripts Next wrote as pure data (`self.__next_f.push(<JSON>)` and the script loader), each by its SHA-256 hash. Any other inline script, such as one injected by an attacker or a browser extension, is blocked. There is no `'unsafe-inline'` or `'unsafe-eval'`. The admin dashboard keeps its own nonce policy.
+- Hashes are computed for every response, so a new build or new content never needs a hash list to be updated.
+- **If something on a public page stops working after an update** (a button does nothing, a page stays blank):
+  1. In the browser: DevTools → Console. A CSP block reads _"Refused to execute inline script because it violates the following Content Security Policy directive"_ and names the hash it expected.
+  2. On the server: `docker compose … logs --since 1h web | grep 'CSP: inline script not allowed'` shows the first characters of every inline script the server refused to hash.
+  3. If that script is Next's own (for example a new Next version writes a new kind of inline script), extend `isDataPush` in `apps/web/server-csp.mjs`. Only add shapes that **cannot run code** (pure JSON data), add a case to `apps/web/src/server-csp.test.ts`, and release normally. **Never** add `'unsafe-inline'`. A quick fix is a rollback to the previous release.
+  4. CI guards this: `tests/e2e/csp.spec.ts` opens the home page, a collection and a trip in all 7 languages on the production build. It fails on any CSP violation, and if the policy's hashes differ from the scripts in the page.
+
+### 8. Accounts the client must own (transfer them, then change every credential)
 
 | Account                               | Used for                | After handover                                                                                                                          |
 | ------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,7 +76,7 @@ Everything visible (trips, prices, photos, hero videos, FAQ, pages, languages) i
 **Change every password and key after handover.** On the server, generate new values for `SESSION_SECRET`, `IP_HASH_SALT`, `WEB_REVALIDATE_SECRET`, `TOTP_ENC_KEY`* and the database passwords, then restart. See `docs/RUNBOOK.md`. Never paste them into chat or e-mail.
 \* Rotating `TOTP_ENC_KEY` means every staff member re-enrols their authenticator. Plan it.
 
-### 8. Where to read more
+### 9. Where to read more
 
 `docs/RUNBOOK.md` (operations) · `docs/04-security-plan.md` (security rules) · `CHANGELOG.md` (what changed) · `docs/DECISIONS.md` (decisions).
 
@@ -121,7 +132,18 @@ Everything visible (trips, prices, photos, hero videos, FAQ, pages, languages) i
 - عند فقدان الهاتف **والرموز معًا**: يشغّل مسؤول الخادم الأمر `scripts/admin-reset-2fa.ts <email>`، والأمر الكامل في `docs/RUNBOOK.md`. يمسح الأمر المصادقة ويُخرج الشخص من كل الأجهزة ويسجّل العملية، ثم يفعّل الشخص المصادقة من جديد عند الدخول التالي.
 - كلمة مرور المتصفح لعنوان `admin.` موجودة في `/srv/stella/production/env/admin-gate.txt`. تُغيَّر بالأمر `infra/admin-gate.sh production --rotate`.
 
-### ٧. الحسابات التي يجب أن يملكها العميل
+### ٧. الصفحات العامة وسياسة الأمان (CSP)
+
+- الصفحات العامة **ثابتة**: كل صفحة تُنشأ مرة واحدة لكل لغة وتُخدَم من الذاكرة، ويحدّثها العامل بعد أي تعديل في لوحة التحكم (خلال ~60 ثانية تقريبًا). إعادة التشغيل تفرغ هذه الذاكرة، فتُنشأ الصفحات من جديد عند أول زيارة.
+- لأن الصفحة الواحدة يشاركها كل الزوار، لا يمكن أن تحمل رمز "nonce" لكل زيارة. لذلك يعمل خادم صغير داخل حاوية `web` (`apps/web/server-csp.mjs`) أمام Next، ويسمح في كل صفحة HTML فقط بالسكربتات المضمّنة التي كتبها Next كبيانات خالصة (`self.__next_f.push(<JSON>)` ومحمّل السكربتات)، كلٌّ ببصمة SHA-256 الخاصة به. أي سكربت مضمّن آخر (حقنه مهاجم أو إضافة متصفح) يُمنع. لا يوجد `'unsafe-inline'` ولا `'unsafe-eval'`. لوحة التحكم تحتفظ بسياسة الـ nonce الخاصة بها.
+- البصمات تُحسب لكل استجابة، فلا يحتاج أي إصدار جديد أو محتوى جديد إلى تحديث قائمة بصمات.
+- **إذا توقف شيء في صفحة عامة بعد تحديث** (زر لا يعمل، صفحة فارغة):
+  1. في المتصفح: DevTools ← Console. الحجب يظهر كرسالة _"Refused to execute inline script because it violates the following Content Security Policy directive"_ مع البصمة المتوقعة.
+  2. على الخادم: `docker compose … logs --since 1h web | grep 'CSP: inline script not allowed'` يعرض بداية كل سكربت مضمّن رفض الخادم حساب بصمته.
+  3. إذا كان السكربت من Next نفسه (مثلًا إصدار جديد من Next يكتب نوعًا جديدًا)، تُوسَّع الدالة `isDataPush` في `apps/web/server-csp.mjs` بأشكال **لا يمكنها تشغيل كود** فقط (بيانات JSON خالصة)، مع إضافة حالة في `apps/web/src/server-csp.test.ts`، ثم يُنشر الإصدار بالطريقة المعتادة. **لا تُضف أبدًا** `'unsafe-inline'`. الحل السريع هو التراجع إلى الإصدار السابق.
+  4. الـ CI يحمي ذلك: `tests/e2e/csp.spec.ts` يفتح الصفحة الرئيسية ومجموعة ورحلة بكل اللغات السبع على نسخة الإنتاج، ويفشل عند أي حجب، أو إذا اختلفت بصمات السياسة عن سكربتات الصفحة.
+
+### ٨. الحسابات التي يجب أن يملكها العميل
 
 | الحساب             | الاستخدام              | بعد التسليم                                                            |
 | ------------------ | ---------------------- | ---------------------------------------------------------------------- |
