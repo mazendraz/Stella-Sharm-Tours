@@ -13,6 +13,7 @@ export function FilterBar({
   active = 0,
   pinned,
   children,
+  guide,
 }: {
   search?: ReactNode;
   /** Number of filters that differ from their default. */
@@ -20,6 +21,7 @@ export function FilterBar({
   /** Always visible (e.g. a removable filter chip). */
   pinned?: ReactNode;
   children: ReactNode;
+  guide?: string;
 }) {
   const { t } = useAdmin(),
     [open, setOpen] = useState(false),
@@ -32,6 +34,7 @@ export function FilterBar({
         className="btn filter-toggle"
         aria-expanded={open}
         aria-controls={id}
+        data-guide={guide}
         onClick={() => setOpen((v) => !v)}
       >
         <Filter size={16} aria-hidden />

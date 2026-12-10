@@ -42,6 +42,7 @@
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "db:seed-stories": "tsx --env-file-if-exists=.env scripts/seed-trip-stories.ts",
     "db:seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
+    "media:reprocess-videos": "tsx --env-file-if-exists=.env scripts/reprocess-videos.ts",
     "db:sync-media": "tsx --env-file-if-exists=.env scripts/sync-catalog-media.ts",
     "privacy:prepare": "tsx --env-file-if-exists=.env scripts/prepare-privacy-draft.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",

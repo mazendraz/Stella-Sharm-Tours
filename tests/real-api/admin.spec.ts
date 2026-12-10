@@ -115,6 +115,9 @@ test('authenticated API price and hero edits invalidate web caches, and Undo res
         { timeout: 60000 },
       )
       .toContain('35');
+    // The owner-set first slide, restored by Undo below.
+    const original = (await (await fetch(apiOrigin + '/v1/public/site')).json())
+      .hero_slides[0].title.text as string;
     const ids = slides.map((s) => s.id),
       moved = [ids[2], ...ids.filter((v) => v !== ids[2])];
     expect(
@@ -149,7 +152,7 @@ test('authenticated API price and hero edits invalidate web caches, and Undo res
         },
         { timeout: 60000 },
       )
-      .toBe('Your trip, your way.');
+      .toBe(original);
   } finally {
     for (const price of prices)
       await pool.query('update trip_prices set amount_eur=$1 where id=$2', [

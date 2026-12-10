@@ -103,6 +103,7 @@ export function StatusMenu({
   )
     items.push({
       label: t('publish'),
+      guide: 'status-publish',
       onSelect: async () => {
         if (
           await confirm({
@@ -111,6 +112,7 @@ export function StatusMenu({
               ? t('publishBodyMissing', { langs: missingLocales.join(', ') })
               : t('publishBody'),
             confirmLabel: t('publish'),
+            guide: 'status-publish-confirm',
           })
         )
           await run(onPublish);
@@ -119,12 +121,14 @@ export function StatusMenu({
   if (status === 'published' && onUnpublish && canPublish)
     items.push({
       label: t('unpublish'),
+      guide: 'status-unpublish',
       onSelect: async () => {
         if (
           await confirm({
             title: t('unpublishTitle', { name }),
             body: t('unpublishBody'),
             confirmLabel: t('unpublish'),
+            guide: 'status-unpublish-confirm',
           })
         )
           await run(onUnpublish);

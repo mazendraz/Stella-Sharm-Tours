@@ -8,12 +8,14 @@ import { Homepage } from './homepage';
 import { PagesIndex, staticPages, useStaticPageBlocks } from './pages';
 import { SettingsScreen } from './settings';
 import { EmptyState } from '../components/ui/states';
+import { WebsiteSetup } from './website-setup';
 
 const panels = [
   { id: 'slides', label: 'websiteSlides', Screen: HeroList },
   { id: 'sections', label: 'websiteSections', Screen: Homepage },
   { id: 'pages', label: 'websitePages', Screen: PagesIndex },
   { id: 'contact', label: 'websiteContact', Screen: ContactPanel },
+  { id: 'setup', label: 'websiteSetup', Screen: WebsiteSetup },
 ];
 
 export function Website() {
@@ -36,6 +38,7 @@ export function Website() {
           <AppLink
             key={id}
             className="btn"
+            data-guide={'website-' + id}
             href={'/website?tab=' + id}
             aria-current={id === selected.id ? 'page' : undefined}
           >

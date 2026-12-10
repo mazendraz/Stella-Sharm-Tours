@@ -61,9 +61,9 @@ export function estimateTrip(
     people = adults + children;
   let total = 0;
   if (row.unit === 'person') {
-    const child = trip.prices.find((p) => p.unit === 'child');
-    if (children > 0 && child?.amount_eur === null)
-      return { amount: 0, onRequest: true };
+    const child = trip.prices.find(
+      (p) => p.unit === 'child' && p.amount_eur !== null,
+    );
     total =
       cents * adults +
       Math.round((child?.amount_eur ?? row.amount_eur) * 100) * children;

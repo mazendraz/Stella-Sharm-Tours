@@ -538,6 +538,7 @@
 }
 /* Full-screen photo viewer */
 .gallery-dialog {
+  touch-action: pan-y pinch-zoom;
   inline-size: 100vw;
   block-size: 100dvh;
   max-inline-size: none;

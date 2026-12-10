@@ -53,6 +53,7 @@ The sidebar and mobile tab bar show Overview, Requests (with the new-request bad
   1. Basics — title, summary (language tabs), collection, **format (Group / Private only / Group + private on request)**, private surcharge % (empty = "on request"), family-friendly, featured order, "show in Private section" toggle.
   2. Schedule — run days (weekday chips), departure/return labels, duration, overnight/flight switches.
   3. Prices — rows (label, amount, unit, primary), add/remove row, "On request" switch.
+     - [x] Show an optional child price field for every trip in the editor and in Trips & prices. Staff can set it to zero for free or clear it to use the adult rate on per-person bookings.
   4. Day plan — itinerary rows (time + text), reorder by drag.
   5. Included / Not included / Optional / Bring — chip lists, tap to add.
   6. Photos & video — pick from Media or upload from camera; set cover; reorder gallery; set focal point by tapping the photo.

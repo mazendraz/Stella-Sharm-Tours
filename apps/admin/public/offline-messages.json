@@ -54,5 +54,13 @@
     "prices": "Fiyatlar",
     "media": "Medya",
     "more": "Diğer"
+  },
+  "ar": {
+    "offline": "الاتصال مقطوع. التعديلات ما اتحفظتش.",
+    "requests": "الطلبات",
+    "trips": "الرحلات",
+    "prices": "الأسعار",
+    "media": "الصور والفيديو",
+    "more": "المزيد"
   }
 }

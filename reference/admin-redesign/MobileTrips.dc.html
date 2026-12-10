@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stella admin — Edit a price on phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Manrope,system-ui,sans-serif;color:#173d3a}
+a{color:#173d3a}a:hover{color:#24524e}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f7f6f0; display: flex; flex-direction: column; overflow: hidden; position: relative; font-family: Manrope, system-ui, sans-serif">
+<header style="height: 60px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; background: #fffdf8; border-bottom: 1px solid #dbe2da">
+<span style="font-weight: 800; font-size: 18px">Trips &amp; prices</span>
+<button type="button" aria-label="New trip" style="width: 40px; height: 40px; border-radius: 10px; border: 0; background: #173d3a; color: #fff; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></button>
+</header>
+<div style="flex: 1; overflow: hidden; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 6px; background: #f1f2ea; border-radius: 12px; padding: 4px">
+<span style="flex: 1; text-align: center; padding: 9px 0; border-radius: 9px; background: #fffdf8; font-weight: 700; font-size: 14px">Trips 38</span>
+<span style="flex: 1; text-align: center; padding: 9px 0; font-weight: 600; font-size: 14px; color: #53655f">Packages 4</span>
+<span style="flex: 1; text-align: center; padding: 9px 0; font-weight: 600; font-size: 14px; color: #53655f">Collections</span>
+</div>
+<div style="display: flex; gap: 8px; overflow: hidden; white-space: nowrap">
+<span style="padding: 8px 14px; border-radius: 30px; background: #173d3a; color: #fff; font-weight: 600; font-size: 13px">All</span>
+<span style="padding: 8px 14px; border-radius: 30px; border: 1px solid #a7b7ac; font-weight: 600; font-size: 13px">Pharaohs · 9</span>
+<span style="padding: 8px 14px; border-radius: 30px; border: 1px solid #a7b7ac; font-weight: 600; font-size: 13px">Red Sea · 8</span>
+<span style="padding: 8px 14px; border-radius: 30px; border: 1px solid #a7b7ac; font-weight: 600; font-size: 13px">Desert · 12</span>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 12px; background: #fffdf8; border: 1px solid #dbe2da; border-radius: 14px; padding: 10px 12px">
+<div style="width: 46px; height: 46px; border-radius: 10px; flex: none; background: {{r.tint}}"></div>
+<div style="flex: 1; min-width: 0; font-weight: 700; font-size: 14px; line-height: 1.3">{{r.title}}</div>
+<span style="padding: 8px 10px; border: 1px dashed #a7b7ac; border-radius: 10px; font-weight: 800; font-size: 15px; background: #fff">{{r.price}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="position: absolute; inset: 0; background: rgba(23, 61, 58, 0.45)"></div>
+<section aria-label="Change price" style="position: absolute; left: 0; right: 0; bottom: 0; background: #fffdf8; border-radius: 22px 22px 0 0; padding: 12px 20px 30px; display: flex; flex-direction: column; gap: 16px">
+<span style="align-self: center; width: 40px; height: 5px; border-radius: 4px; background: #a7b7ac"></span>
+<div><p style="margin: 0; font-size: 13px; color: #53655f">Change price</p><h2 style="margin: 4px 0 0; font-size: 19px; font-weight: 800">Cairo by Bus — One Day (Old Egyptian Museum)</h2></div>
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" aria-label="Lower by 5" style="width: 56px; height: 56px; border-radius: 14px; border: 1px solid #a7b7ac; background: #fff; font: inherit; font-size: 24px; font-weight: 700; color: #173d3a">−</button>
+<label style="flex: 1; height: 56px; display: flex; align-items: center; justify-content: center; gap: 4px; border: 2px solid #173d3a; border-radius: 14px; background: #fff; font-size: 26px; font-weight: 800"><span>€</span><span style="position: absolute; left: -9999px">Price per person</span><input value="60" style="width: 60px; border: 0; outline: 0; font: inherit; color: #173d3a; text-align: center"></label>
+<button type="button" aria-label="Raise by 5" style="width: 56px; height: 56px; border-radius: 14px; border: 1px solid #a7b7ac; background: #fff; font: inherit; font-size: 24px; font-weight: 700; color: #173d3a">+</button>
+</div>
+<p style="margin: -6px 0 0; text-align: center; font-size: 13px; color: #53655f">per person · was €55</p>
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #f1f2ea; border-radius: 12px">
+<span style="font-size: 14px; font-weight: 600">Private trip price</span><span style="font-size: 14px; font-weight: 700">On request ›</span>
+</div>
+<button type="button" style="height: 54px; border: 0; border-radius: 14px; background: #173d3a; color: #fff; font: inherit; font-size: 16px; font-weight: 800">Save — website updates now</button>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+  return { rows: [
+    { title: 'Cairo by Bus — One Day (Old Egyptian Museum)', price: '€55', tint: '#e9d6b0' },
+    { title: 'Cairo by Bus — One Day (Grand Egyptian Museum)', price: '€90', tint: '#e2c48f' },
+    { title: 'Cairo by Plane — One Day', price: '€250', tint: '#c9b48c' },
+    { title: 'Cairo by Bus — 2 Days', price: '€195', tint: '#e8b45a' },
+    { title: 'Luxor by Plane — One Day', price: '€260', tint: '#5b4a3a' }
+  ] };
+}
+}
+</script>
+</body>
+</html>

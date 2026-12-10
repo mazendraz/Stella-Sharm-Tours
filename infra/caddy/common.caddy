@@ -36,7 +36,8 @@
         uri /internal/media-access
         header_up X-Stella-Media-Key {re.variant.1}
       }
-      header Cache-Control "public, no-cache, must-revalidate"
+      # Same policy as PUBLIC_MEDIA_CACHE_CONTROL in apps/api/src/serve-media.ts.
+      header Cache-Control "public, max-age=3600"
       header Cross-Origin-Resource-Policy cross-origin
       header @jpeg Vary Accept
       rewrite @avif /{re.variant.1}/{re.variant.2}.avif

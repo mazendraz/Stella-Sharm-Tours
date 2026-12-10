@@ -1,0 +1,1032 @@
+{
+  "guideViewNewRequests": [
+    "View new customer requests",
+    "Vedi le nuove richieste dei clienti",
+    "Ver las nuevas solicitudes de clientes",
+    "Voir les nouvelles demandes des clients",
+    "Neue Kundenanfragen ansehen",
+    "Посмотреть новые заявки клиентов",
+    "Yeni müşteri taleplerini görüntüle",
+    "شوف طلبات العملاء الجديدة"
+  ],
+  "guideWhatsAppCustomer": [
+    "Contact a customer on WhatsApp",
+    "Contatta un cliente su WhatsApp",
+    "Contactar con un cliente por WhatsApp",
+    "Contacter un client sur WhatsApp",
+    "Kunden per WhatsApp kontaktieren",
+    "Связаться с клиентом в WhatsApp",
+    "Müşteriye WhatsApp’tan ulaş",
+    "كلم العميل على واتساب"
+  ],
+  "guideCallCustomer": [
+    "Call a customer",
+    "Chiama un cliente",
+    "Llamar a un cliente",
+    "Appeler un client",
+    "Einen Kunden anrufen",
+    "Позвонить клиенту",
+    "Müşteriyi ara",
+    "اتصل بالعميل"
+  ],
+  "guideConfirmRequest": [
+    "Confirm a request",
+    "Conferma una richiesta",
+    "Confirmar una solicitud",
+    "Confirmer une demande",
+    "Eine Anfrage bestätigen",
+    "Подтвердить заявку",
+    "Talebi onayla",
+    "أكد الطلب"
+  ],
+  "guideCancelRequest": [
+    "Cancel a request",
+    "Annulla una richiesta",
+    "Cancelar una solicitud",
+    "Annuler une demande",
+    "Eine Anfrage stornieren",
+    "Отменить заявку",
+    "Talebi iptal et",
+    "الغي الطلب"
+  ],
+  "guideNoteRequest": [
+    "Add an internal note",
+    "Aggiungi una nota interna",
+    "Añadir una nota interna",
+    "Ajouter une note interne",
+    "Eine interne Notiz hinzufügen",
+    "Добавить внутреннюю заметку",
+    "Dahili not ekle",
+    "ضيف ملاحظة داخلية"
+  ],
+  "guideCompleteRequest": [
+    "Mark a request as completed",
+    "Segna una richiesta come completata",
+    "Marcar una solicitud como completada",
+    "Marquer une demande comme terminée",
+    "Eine Anfrage als erledigt markieren",
+    "Отметить заявку как выполненную",
+    "Talebi tamamlandı olarak işaretle",
+    "علّم الطلب كمكتمل"
+  ],
+  "guideEmailCustomer": [
+    "Email a customer",
+    "Invia un’e-mail a un cliente",
+    "Enviar un correo a un cliente",
+    "Envoyer un e-mail à un client",
+    "Einem Kunden eine E-Mail schreiben",
+    "Написать клиенту по почте",
+    "Müşteriye e-posta yaz",
+    "ابعت إيميل للعميل"
+  ],
+  "guideAddTrip": [
+    "Add a new trip and save a draft",
+    "Aggiungi una nuova escursione e salva una bozza",
+    "Añadir una excursión nueva y guardar un borrador",
+    "Ajouter une nouvelle excursion et enregistrer un brouillon",
+    "Einen neuen Ausflug als Entwurf speichern",
+    "Добавить новую экскурсию и сохранить черновик",
+    "Yeni tur ekle ve taslak olarak kaydet",
+    "ضيف رحلة جديدة واحفظ مسودة"
+  ],
+  "guideEditTrip": [
+    "Edit an existing trip",
+    "Modifica un’escursione esistente",
+    "Editar una excursión existente",
+    "Modifier une excursion existante",
+    "Einen vorhandenen Ausflug bearbeiten",
+    "Изменить существующую экскурсию",
+    "Mevcut turu düzenle",
+    "عدّل رحلة موجودة"
+  ],
+  "guideDuplicateTrip": [
+    "Duplicate a trip",
+    "Duplica un’escursione",
+    "Duplicar una excursión",
+    "Dupliquer une excursion",
+    "Einen Ausflug duplizieren",
+    "Дублировать экскурсию",
+    "Turu çoğalt",
+    "اعمل نسخة من رحلة"
+  ],
+  "guidePublishTrip": [
+    "Publish a trip",
+    "Pubblica un’escursione",
+    "Publicar una excursión",
+    "Publier une excursion",
+    "Einen Ausflug veröffentlichen",
+    "Опубликовать экскурсию",
+    "Turu yayımla",
+    "انشر رحلة"
+  ],
+  "guideHideTrip": [
+    "Hide a trip from the website",
+    "Nascondi un’escursione dal sito",
+    "Ocultar una excursión del sitio",
+    "Masquer une excursion sur le site",
+    "Einen Ausflug auf der Website ausblenden",
+    "Скрыть экскурсию с сайта",
+    "Turu sitede gizle",
+    "اخفي رحلة من الموقع"
+  ],
+  "guideRestoreHiddenTrip": [
+    "Show a hidden trip on the website",
+    "Mostra sul sito un’escursione nascosta",
+    "Volver a mostrar una excursión oculta en el sitio",
+    "Afficher à nouveau une excursion masquée",
+    "Einen ausgeblendeten Ausflug wieder anzeigen",
+    "Вернуть скрытую экскурсию на сайт",
+    "Gizli turu sitede tekrar göster",
+    "اظهر رحلة مخفية على الموقع"
+  ],
+  "guideRestoreArchivedTrip": [
+    "Restore an archived trip",
+    "Ripristina un’escursione archiviata",
+    "Restaurar una excursión archivada",
+    "Restaurer une excursion archivée",
+    "Einen archivierten Ausflug wiederherstellen",
+    "Восстановить архивную экскурсию",
+    "Arşivlenmiş turu geri yükle",
+    "رجّع رحلة من الأرشيف"
+  ],
+  "guideChangeTripDescription": [
+    "Change a trip description",
+    "Modifica la descrizione di un’escursione",
+    "Cambiar la descripción de una excursión",
+    "Modifier la description d’une excursion",
+    "Ausflugsbeschreibung ändern",
+    "Изменить описание экскурсии",
+    "Tur açıklamasını değiştir",
+    "غيّر وصف الرحلة"
+  ],
+  "guideChangeTripInclusions": [
+    "Change what a trip includes",
+    "Modifica cosa include un’escursione",
+    "Cambiar lo que incluye una excursión",
+    "Modifier les prestations incluses",
+    "Ändern, was im Ausflug enthalten ist",
+    "Изменить, что входит в экскурсию",
+    "Tura nelerin dahil olduğunu değiştir",
+    "غيّر اللي الرحلة بتشمله"
+  ],
+  "guideChangeTripPrice": [
+    "Change a trip price",
+    "Modifica il prezzo di un’escursione",
+    "Cambiar el precio de una excursión",
+    "Modifier le prix d’une excursion",
+    "Einen Ausflugspreis ändern",
+    "Изменить цену экскурсии",
+    "Tur fiyatını değiştir",
+    "غيّر سعر رحلة"
+  ],
+  "guideChangeAdultChildPrices": [
+    "Change adult and child prices",
+    "Modifica i prezzi per adulti e bambini",
+    "Cambiar los precios de adultos y niños",
+    "Modifier les tarifs adultes et enfants",
+    "Preise für Erwachsene und Kinder ändern",
+    "Изменить цены для взрослых и детей",
+    "Yetişkin ve çocuk fiyatlarını değiştir",
+    "غيّر أسعار الكبار والأطفال"
+  ],
+  "guideChangePrivatePrice": [
+    "Change the private option price",
+    "Modifica il prezzo dell’opzione privata",
+    "Cambiar el precio de la opción privada",
+    "Modifier le prix de l’option privée",
+    "Preis für die private Option ändern",
+    "Изменить цену частного формата",
+    "Özel tur seçeneğinin fiyatını değiştir",
+    "غيّر سعر الاختيار الخاص"
+  ],
+  "guideChangePrivateOnlyPrice": [
+    "Change the price of a private-only trip",
+    "Modifica il prezzo di un’escursione solo privata",
+    "Cambiar el precio de una excursión exclusivamente privada",
+    "Modifier le prix d’une excursion uniquement privée",
+    "Preis eines ausschließlich privaten Ausflugs ändern",
+    "Изменить цену экскурсии только для частных групп",
+    "Yalnızca özel düzenlenen turun fiyatını değiştir",
+    "غيّر سعر رحلة خاصة بس"
+  ],
+  "guideBulkPrices": [
+    "Update several trip prices together",
+    "Aggiorna più prezzi insieme",
+    "Actualizar varios precios de excursiones a la vez",
+    "Mettre à jour plusieurs prix en même temps",
+    "Mehrere Ausflugspreise auf einmal ändern",
+    "Изменить цены нескольких экскурсий сразу",
+    "Birden fazla turun fiyatını birlikte güncelle",
+    "عدّل أسعار كذا رحلة مع بعض"
+  ],
+  "guideTripDays": [
+    "Change trip operating days",
+    "Modifica i giorni dell’escursione",
+    "Cambiar los días de operación de una excursión",
+    "Modifier les jours de départ d’une excursion",
+    "Die Wochentage eines Ausflugs ändern",
+    "Изменить дни проведения экскурсии",
+    "Turun düzenlendiği günleri değiştir",
+    "غيّر أيام تشغيل الرحلة"
+  ],
+  "guideTripDeparture": [
+    "Change trip departure times",
+    "Modifica gli orari di partenza",
+    "Cambiar los horarios de salida",
+    "Modifier les horaires de départ",
+    "Abfahrtszeiten ändern",
+    "Изменить время отправления",
+    "Turun kalkış saatini değiştir",
+    "غيّر مواعيد التحرك"
+  ],
+  "guideTripDuration": [
+    "Change trip duration",
+    "Modifica la durata dell’escursione",
+    "Cambiar la duración de una excursión",
+    "Modifier la durée d’une excursion",
+    "Ausflugsdauer ändern",
+    "Изменить продолжительность экскурсии",
+    "Tur süresini değiştir",
+    "غيّر مدة الرحلة"
+  ],
+  "guideTripAvailability": [
+    "Update trip availability",
+    "Aggiorna la disponibilità dell’escursione",
+    "Actualizar la disponibilidad de una excursión",
+    "Mettre à jour la disponibilité d’une excursion",
+    "Verfügbarkeit eines Ausflugs ändern",
+    "Изменить доступность экскурсии",
+    "Turun müsaitliğini güncelle",
+    "حدّث إتاحة الرحلة"
+  ],
+  "guideCreatePackage": [
+    "Create a tour package",
+    "Crea un pacchetto di escursioni",
+    "Crear un paquete de excursiones",
+    "Créer un forfait d’excursions",
+    "Ein Ausflugspaket erstellen",
+    "Создать пакет экскурсий",
+    "Tur paketi oluştur",
+    "اعمل باقة رحلات"
+  ],
+  "guidePackageAddTrip": [
+    "Add a trip to a package",
+    "Aggiungi un’escursione a un pacchetto",
+    "Añadir una excursión a un paquete",
+    "Ajouter une excursion à un forfait",
+    "Einen Ausflug zu einem Paket hinzufügen",
+    "Добавить экскурсию в пакет",
+    "Pakete tur ekle",
+    "ضيف رحلة لباقة"
+  ],
+  "guidePackageReorder": [
+    "Change the order of package activities",
+    "Cambia l’ordine delle attività del pacchetto",
+    "Cambiar el orden de las actividades del paquete",
+    "Réorganiser les activités d’un forfait",
+    "Reihenfolge der Aktivitäten im Paket ändern",
+    "Изменить порядок мероприятий в пакете",
+    "Paketteki etkinlikleri yeniden sırala",
+    "غيّر ترتيب أنشطة الباقة"
+  ],
+  "guidePackagePrice": [
+    "Change the package price",
+    "Modifica il prezzo del pacchetto",
+    "Cambiar el precio del paquete",
+    "Modifier le prix du forfait",
+    "Paketpreis ändern",
+    "Изменить цену пакета",
+    "Paket fiyatını değiştir",
+    "غيّر سعر الباقة"
+  ],
+  "guidePublishPackage": [
+    "Publish a package",
+    "Pubblica un pacchetto",
+    "Publicar un paquete",
+    "Publier un forfait",
+    "Ein Paket veröffentlichen",
+    "Опубликовать пакет",
+    "Paketi yayımla",
+    "انشر باقة"
+  ],
+  "guideHidePackage": [
+    "Hide a package",
+    "Nascondi un pacchetto",
+    "Ocultar un paquete",
+    "Masquer un forfait",
+    "Ein Paket ausblenden",
+    "Скрыть пакет",
+    "Paketi gizle",
+    "اخفي باقة"
+  ],
+  "guideUploadPhoto": [
+    "Upload a photo",
+    "Carica una foto",
+    "Subir una foto",
+    "Importer une photo",
+    "Ein Foto hochladen",
+    "Загрузить фотографию",
+    "Fotoğraf yükle",
+    "ارفع صورة"
+  ],
+  "guideUploadVideo": [
+    "Upload a video",
+    "Carica un video",
+    "Subir un vídeo",
+    "Importer une vidéo",
+    "Ein Video hochladen",
+    "Загрузить видео",
+    "Video yükle",
+    "ارفع فيديو"
+  ],
+  "guideTripCover": [
+    "Change a trip’s cover image",
+    "Cambia la foto di copertina di un’escursione",
+    "Cambiar la imagen de portada de una excursión",
+    "Changer l’image de couverture d’une excursion",
+    "Titelbild eines Ausflugs ändern",
+    "Изменить обложку экскурсии",
+    "Tur kapak görselini değiştir",
+    "غيّر صورة غلاف الرحلة"
+  ],
+  "guideTripGallery": [
+    "Add photos to a trip gallery",
+    "Aggiungi foto alla galleria dell’escursione",
+    "Añadir fotos a la galería de una excursión",
+    "Ajouter des photos à la galerie d’une excursion",
+    "Fotos zur Ausflugsgalerie hinzufügen",
+    "Добавить фотографии в галерею экскурсии",
+    "Tur galerisine fotoğraf ekle",
+    "ضيف صور لمعرض الرحلة"
+  ],
+  "guideRemoveTripPhoto": [
+    "Remove a photo from a trip gallery",
+    "Rimuovi una foto dalla galleria dell’escursione",
+    "Quitar una foto de la galería de una excursión",
+    "Retirer une photo de la galerie d’une excursion",
+    "Ein Foto aus der Ausflugsgalerie entfernen",
+    "Удалить фотографию из галереи экскурсии",
+    "Tur galerisinden fotoğraf kaldır",
+    "شيل صورة من معرض الرحلة"
+  ],
+  "guideArchiveImage": [
+    "Archive an unused image",
+    "Archivia un’immagine inutilizzata",
+    "Archivar una imagen sin usar",
+    "Archiver une image inutilisée",
+    "Ein ungenutztes Bild archivieren",
+    "Архивировать неиспользуемое изображение",
+    "Kullanılmayan görseli arşivle",
+    "أرشف صورة مش مستخدمة"
+  ],
+  "guideTripVideo": [
+    "Add a video to a trip",
+    "Aggiungi un video a un’escursione",
+    "Añadir un vídeo a una excursión",
+    "Ajouter une vidéo à une excursion",
+    "Ein Video zu einem Ausflug hinzufügen",
+    "Добавить видео к экскурсии",
+    "Tura video ekle",
+    "ضيف فيديو لرحلة"
+  ],
+  "guideTripStoryMedia": [
+    "Manage trip story photos and videos",
+    "Gestisci foto e video del racconto dell’escursione",
+    "Gestionar fotos y vídeos de la historia de una excursión",
+    "Gérer les photos et vidéos du récit d’une excursion",
+    "Fotos und Videos der Ausflugsgeschichte verwalten",
+    "Управлять фото и видео в рассказе об экскурсии",
+    "Tur hikâyesinin fotoğraf ve videolarını yönet",
+    "عدّل صور وفيديوهات قصة الرحلة"
+  ],
+  "guideAddCategory": [
+    "Add a category",
+    "Aggiungi una categoria",
+    "Añadir una categoría",
+    "Ajouter une catégorie",
+    "Eine Kategorie hinzufügen",
+    "Добавить категорию",
+    "Kategori ekle",
+    "ضيف فئة"
+  ],
+  "guideEditCategory": [
+    "Edit a category",
+    "Modifica una categoria",
+    "Editar una categoría",
+    "Modifier une catégorie",
+    "Eine Kategorie bearbeiten",
+    "Изменить категорию",
+    "Kategoriyi düzenle",
+    "عدّل فئة"
+  ],
+  "guideMoveTripCategory": [
+    "Move a trip to another category",
+    "Sposta un’escursione in un’altra categoria",
+    "Mover una excursión a otra categoría",
+    "Déplacer une excursion vers une autre catégorie",
+    "Einen Ausflug in eine andere Kategorie verschieben",
+    "Перенести экскурсию в другую категорию",
+    "Turu başka kategoriye taşı",
+    "انقل رحلة لفئة تانية"
+  ],
+  "guideReorderCategories": [
+    "Reorder trip categories",
+    "Riordina le categorie di escursioni",
+    "Reordenar las categorías de excursiones",
+    "Réorganiser les catégories d’excursions",
+    "Ausflugskategorien neu anordnen",
+    "Изменить порядок категорий экскурсий",
+    "Tur kategorilerini yeniden sırala",
+    "غيّر ترتيب فئات الرحلات"
+  ],
+  "guideEditTranslation": [
+    "Edit a translation",
+    "Modifica una traduzione",
+    "Editar una traducción",
+    "Modifier une traduction",
+    "Eine Übersetzung bearbeiten",
+    "Изменить перевод",
+    "Çeviriyi düzenle",
+    "عدّل ترجمة"
+  ],
+  "guideMissingTranslations": [
+    "Review missing translations",
+    "Controlla le traduzioni mancanti",
+    "Revisar las traducciones pendientes",
+    "Examiner les traductions manquantes",
+    "Fehlende Übersetzungen prüfen",
+    "Проверить недостающие переводы",
+    "Eksik çevirileri incele",
+    "راجع الترجمات الناقصة"
+  ],
+  "guideUpdateTranslation": [
+    "Update a translation after the source changes",
+    "Aggiorna una traduzione dopo la modifica dell’originale",
+    "Actualizar una traducción cuando cambia el original",
+    "Actualiser une traduction après modification du texte source",
+    "Eine Übersetzung nach Änderung des Ausgangstexts aktualisieren",
+    "Обновить перевод после изменения оригинала",
+    "Kaynak metin değişince çeviriyi güncelle",
+    "حدّث الترجمة بعد تغيير النص الأصلي"
+  ],
+  "guideDashboardLanguage": [
+    "Change the dashboard language",
+    "Cambia la lingua del pannello",
+    "Cambiar el idioma del panel",
+    "Changer la langue du tableau de bord",
+    "Sprache des Dashboards ändern",
+    "Изменить язык панели управления",
+    "Panel dilini değiştir",
+    "غيّر لغة لوحة التحكم"
+  ],
+  "guideCompanyInfo": [
+    "Update company information",
+    "Aggiorna i dati dell’azienda",
+    "Actualizar los datos de la empresa",
+    "Mettre à jour les informations de l’entreprise",
+    "Unternehmensinformationen aktualisieren",
+    "Обновить информацию о компании",
+    "Şirket bilgilerini güncelle",
+    "حدّث بيانات الشركة"
+  ],
+  "guideCompanyPhone": [
+    "Change the company phone number",
+    "Cambia il numero di telefono dell’azienda",
+    "Cambiar el número de teléfono de la empresa",
+    "Changer le numéro de téléphone de l’entreprise",
+    "Telefonnummer des Unternehmens ändern",
+    "Изменить номер телефона компании",
+    "Şirketin telefon numarasını değiştir",
+    "غيّر رقم تليفون الشركة"
+  ],
+  "guideCompanyWhatsApp": [
+    "Change the company WhatsApp number",
+    "Cambia il numero WhatsApp dell’azienda",
+    "Cambiar el número de WhatsApp de la empresa",
+    "Changer le numéro WhatsApp de l’entreprise",
+    "WhatsApp-Nummer des Unternehmens ändern",
+    "Изменить номер WhatsApp компании",
+    "Şirketin WhatsApp numarasını değiştir",
+    "غيّر رقم واتساب الشركة"
+  ],
+  "guideHomepageContent": [
+    "Update homepage content",
+    "Aggiorna i contenuti della home page",
+    "Actualizar el contenido de la página de inicio",
+    "Mettre à jour le contenu de la page d’accueil",
+    "Inhalte der Startseite aktualisieren",
+    "Обновить содержание главной страницы",
+    "Ana sayfa içeriğini güncelle",
+    "حدّث محتوى الصفحة الرئيسية"
+  ],
+  "guidePublishHomepage": [
+    "Publish homepage changes",
+    "Pubblica le modifiche alla home page",
+    "Publicar cambios en la página de inicio",
+    "Publier les modifications de la page d’accueil",
+    "Änderungen an der Startseite veröffentlichen",
+    "Опубликовать изменения главной страницы",
+    "Ana sayfa değişikliklerini yayımla",
+    "انشر تعديلات الصفحة الرئيسية"
+  ],
+  "guideHeroReorder": [
+    "Reorder the homepage slides",
+    "Riordina le slide della home page",
+    "Reordenar las diapositivas de inicio",
+    "Réorganiser les diapositives de la page d’accueil",
+    "Startseiten-Slides neu anordnen",
+    "Изменить порядок слайдов на главной странице",
+    "Ana sayfa slaytlarını yeniden sırala",
+    "غيّر ترتيب شرائح الصفحة الرئيسية"
+  ],
+  "guideLiveWebsite": [
+    "Open the live website",
+    "Apri il sito pubblico",
+    "Abrir el sitio web público",
+    "Ouvrir le site public",
+    "Die öffentliche Website öffnen",
+    "Открыть публичный сайт",
+    "Yayındaki siteyi aç",
+    "افتح الموقع المنشور"
+  ],
+  "guideChooseRequest": [
+    "Open the customer request you want to work on.",
+    "Apri la richiesta del cliente su cui vuoi lavorare.",
+    "Abre la solicitud del cliente que quieres gestionar.",
+    "Ouvrez la demande du client que vous souhaitez traiter.",
+    "Öffne die Kundenanfrage, die du bearbeiten möchtest.",
+    "Откройте заявку клиента, с которой хотите работать.",
+    "İşlem yapmak istediğiniz müşteri talebini açın.",
+    "افتح طلب العميل اللي عايز تشتغل عليه."
+  ],
+  "guideShowNewRequests": [
+    "Select New to show requests that still need a first response.",
+    "Seleziona Nuove per vedere le richieste ancora in attesa di una prima risposta.",
+    "Selecciona Nuevas para ver las solicitudes que aún necesitan una primera respuesta.",
+    "Sélectionnez Nouvelles pour voir les demandes en attente d’une première réponse.",
+    "Wähle Neu, um Anfragen zu sehen, die noch auf eine erste Antwort warten.",
+    "Выберите «Новые», чтобы увидеть заявки, на которые ещё не ответили.",
+    "İlk yanıtı bekleyen talepleri görmek için Yeni’yi seçin.",
+    "اختار «الجديدة» عشان تشوف الطلبات اللي لسه محتاجة رد."
+  ],
+  "guideReadNewRequests": [
+    "Review the new requests shown under this tab.",
+    "Controlla le nuove richieste in questa scheda.",
+    "Revisa las solicitudes nuevas de esta pestaña.",
+    "Consultez les nouvelles demandes de cet onglet.",
+    "Prüfe die neuen Anfragen auf diesem Tab.",
+    "Просмотрите новые заявки на этой вкладке.",
+    "Bu sekmedeki yeni talepleri inceleyin.",
+    "راجع الطلبات الجديدة اللي ظاهرة في التبويب ده."
+  ],
+  "guideOpenWhatsApp": [
+    "Open WhatsApp with the customer’s number. Check the message there before sending.",
+    "Apri WhatsApp con il numero del cliente. Controlla il messaggio prima di inviarlo.",
+    "Abre WhatsApp con el número del cliente. Revisa el mensaje antes de enviarlo.",
+    "Ouvrez WhatsApp avec le numéro du client. Vérifiez le message avant de l’envoyer.",
+    "Öffne WhatsApp mit der Kundennummer. Prüfe dort die Nachricht vor dem Senden.",
+    "Откройте WhatsApp с номером клиента. Проверьте сообщение перед отправкой.",
+    "Müşterinin numarasıyla WhatsApp’ı açın. Göndermeden önce mesajı kontrol edin.",
+    "افتح واتساب برقم العميل. راجع الرسالة هناك قبل ما تبعتها."
+  ],
+  "guideOpenDialer": [
+    "Open the customer’s number in your calling app.",
+    "Apri il numero del cliente nell’app per le chiamate.",
+    "Abre el número del cliente en tu aplicación de llamadas.",
+    "Ouvrez le numéro du client dans votre application d’appel.",
+    "Öffne die Kundennummer in deiner Telefon-App.",
+    "Откройте номер клиента в приложении для звонков.",
+    "Müşterinin numarasını arama uygulamanızda açın.",
+    "افتح رقم العميل في تطبيق الاتصال."
+  ],
+  "guideOpenEmail": [
+    "Open a new message to the customer in your email app.",
+    "Apri un nuovo messaggio per il cliente nella tua app di posta.",
+    "Abre un mensaje nuevo para el cliente en tu aplicación de correo.",
+    "Ouvrez un nouveau message destiné au client dans votre messagerie.",
+    "Öffne eine neue Nachricht an den Kunden in deinem E-Mail-Programm.",
+    "Откройте новое письмо клиенту в почтовом приложении.",
+    "E-posta uygulamanızda müşteriye yeni bir mesaj açın.",
+    "افتح رسالة جديدة للعميل في تطبيق الإيميل."
+  ],
+  "guideWriteNote": [
+    "Enter the note you want your team to see.",
+    "Inserisci la nota che vuoi mostrare al tuo team.",
+    "Escribe la nota que quieres que vea tu equipo.",
+    "Saisissez la note que vous souhaitez partager avec votre équipe.",
+    "Gib die Notiz ein, die dein Team sehen soll.",
+    "Введите заметку, которую должна увидеть ваша команда.",
+    "Ekibinizin görmesini istediğiniz notu yazın.",
+    "اكتب الملاحظة اللي عايز فريقك يشوفها."
+  ],
+  "guideFillTripBasics": [
+    "Enter a title, choose a category and trip format, then save a draft you can return to.",
+    "Inserisci un titolo, scegli categoria e formato, poi salva una bozza da riprendere in seguito.",
+    "Escribe un título, elige una categoría y un formato y guarda un borrador para continuar después.",
+    "Saisissez un titre, choisissez une catégorie et un format, puis enregistrez un brouillon à reprendre plus tard.",
+    "Gib einen Titel ein, wähle Kategorie und Format und speichere einen Entwurf, den du später weiterbearbeiten kannst.",
+    "Введите название, выберите категорию и формат, затем сохраните черновик, к которому сможете вернуться.",
+    "Başlık girip kategori ve tur biçimini seçin, ardından daha sonra devam etmek için taslağı kaydedin.",
+    "اكتب الاسم، واختار الفئة ونوع الرحلة، وبعدها احفظ مسودة تقدر ترجع لها."
+  ],
+  "guideChooseTrip": [
+    "Find the trip you want and open its editor.",
+    "Trova l’escursione che cerchi e apri la modifica.",
+    "Busca la excursión y abre su editor.",
+    "Trouvez l’excursion voulue et ouvrez son éditeur.",
+    "Finde den gewünschten Ausflug und öffne den Editor.",
+    "Найдите нужную экскурсию и откройте редактор.",
+    "İstediğiniz turu bulun ve düzenleyicisini açın.",
+    "دور على الرحلة اللي عايزها وافتح التعديل."
+  ],
+  "guideChooseTripMenu": [
+    "Open the action menu for the trip you want.",
+    "Apri il menu delle azioni dell’escursione interessata.",
+    "Abre el menú de acciones de la excursión que buscas.",
+    "Ouvrez le menu des actions de l’excursion voulue.",
+    "Öffne das Aktionsmenü des gewünschten Ausflugs.",
+    "Откройте меню действий нужной экскурсии.",
+    "İstediğiniz turun işlem menüsünü açın.",
+    "افتح قائمة الإجراءات للرحلة اللي عايزها."
+  ],
+  "guideChooseDraftTrip": [
+    "Find the draft you want to publish.",
+    "Trova la bozza che vuoi pubblicare.",
+    "Busca el borrador que quieres publicar.",
+    "Trouvez le brouillon à publier.",
+    "Finde den Entwurf, den du veröffentlichen möchtest.",
+    "Найдите черновик, который хотите опубликовать.",
+    "Yayımlamak istediğiniz taslağı bulun.",
+    "اختار مسودة الرحلة اللي عايز تنشرها."
+  ],
+  "guideChooseHiddenTrip": [
+    "Find the hidden trip and select Publish to review making it visible again.",
+    "Trova l’escursione nascosta e seleziona Pubblica per renderla di nuovo visibile.",
+    "Busca la excursión oculta y selecciona Publicar para volver a mostrarla.",
+    "Trouvez l’excursion masquée et sélectionnez Publier pour la rendre à nouveau visible.",
+    "Finde den ausgeblendeten Ausflug und wähle Veröffentlichen, um ihn wieder anzuzeigen.",
+    "Найдите скрытую экскурсию и нажмите «Опубликовать», чтобы снова показать её.",
+    "Gizli turu bulun ve tekrar görünür yapmak için Yayımla’yı seçin.",
+    "اختار الرحلة المخفية واضغط «انشر» عشان تراجع إظهارها تاني."
+  ],
+  "guideEditTripBasics": [
+    "Update the title or other details here.",
+    "Aggiorna qui il titolo o gli altri dati.",
+    "Actualiza aquí el título u otros datos.",
+    "Modifiez ici le titre ou les autres informations.",
+    "Ändere hier den Titel oder weitere Angaben.",
+    "Обновите здесь название или другие сведения.",
+    "Başlığı veya diğer bilgileri buradan güncelleyin.",
+    "عدّل اسم الرحلة أو أي تفاصيل تانية هنا."
+  ],
+  "guideEditInclusions": [
+    "Edit the included, excluded or optional items, then save your changes.",
+    "Modifica le voci incluse, escluse o facoltative, poi salva.",
+    "Modifica los elementos incluidos, excluidos u opcionales y guarda los cambios.",
+    "Modifiez les prestations incluses, exclues ou facultatives, puis enregistrez.",
+    "Bearbeite enthaltene, ausgeschlossene oder optionale Leistungen und speichere.",
+    "Измените включённые, исключённые или дополнительные услуги и сохраните изменения.",
+    "Dahil olan, hariç tutulan veya isteğe bağlı öğeleri düzenleyip kaydedin.",
+    "عدّل الحاجات المشمولة أو غير المشمولة أو الاختيارية، وبعدها احفظ."
+  ],
+  "guideChooseTripPrice": [
+    "Find the trip and choose Edit price.",
+    "Trova l’escursione e scegli Modifica prezzo.",
+    "Busca la excursión y selecciona Editar precio.",
+    "Trouvez l’excursion et choisissez Modifier le prix.",
+    "Finde den Ausflug und wähle Preis bearbeiten.",
+    "Найдите экскурсию и нажмите «Изменить цену».",
+    "Turu bulun ve Fiyatı düzenle’yi seçin.",
+    "اختار الرحلة واضغط «تعديل السعر»."
+  ],
+  "guideFillPrice": [
+    "Enter the new amount.",
+    "Inserisci il nuovo importo.",
+    "Introduce el importe nuevo.",
+    "Saisissez le nouveau montant.",
+    "Gib den neuen Betrag ein.",
+    "Введите новую сумму.",
+    "Yeni tutarı girin.",
+    "اكتب السعر الجديد."
+  ],
+  "guideFillAdultChildPrices": [
+    "Check the price unit and enter the new amounts for adults and children.",
+    "Controlla l’unità del prezzo e inserisci i nuovi importi per adulti e bambini.",
+    "Comprueba la unidad de precio e introduce los importes para adultos y niños.",
+    "Vérifiez l’unité de prix et saisissez les nouveaux montants adulte et enfant.",
+    "Prüfe die Preiseinheit und gib die neuen Beträge für Erwachsene und Kinder ein.",
+    "Проверьте единицу расчёта и введите новые цены для взрослых и детей.",
+    "Fiyat birimini kontrol edin ve yetişkin ile çocuk için yeni tutarları girin.",
+    "راجع وحدة السعر واكتب المبالغ الجديدة للكبار والأطفال."
+  ],
+  "guideEnterPrivatePrice": [
+    "Choose On request or enter a private supplement, then save.",
+    "Scegli Su richiesta oppure inserisci un supplemento per il privato, poi salva.",
+    "Elige Bajo petición o introduce un suplemento privado y guarda.",
+    "Choisissez Sur demande ou saisissez un supplément pour l’option privée, puis enregistrez.",
+    "Wähle Auf Anfrage oder gib einen Aufpreis für die private Option ein und speichere.",
+    "Выберите «По запросу» или укажите доплату за частный формат и сохраните.",
+    "Talep üzerine seçeneğini belirleyin veya özel tur farkını girip kaydedin.",
+    "اختار «حسب الطلب» أو اكتب نسبة الزيادة للرحلة الخاصة، وبعدها احفظ."
+  ],
+  "guideChooseBulkChanges": [
+    "Select the trips and adjustment. Review the results before applying them.",
+    "Seleziona le escursioni e la modifica. Controlla l’anteprima prima di applicarla.",
+    "Selecciona las excursiones y el ajuste. Revisa el resultado antes de aplicarlo.",
+    "Sélectionnez les excursions et l’ajustement. Vérifiez l’aperçu avant de l’appliquer.",
+    "Wähle die Ausflüge und die Anpassung. Prüfe das Ergebnis vor dem Anwenden.",
+    "Выберите экскурсии и настройте изменение. Проверьте результат перед применением.",
+    "Turları ve fiyat değişikliğini seçin. Uygulamadan önce sonuçları inceleyin.",
+    "اختار الرحلات والتعديل. راجع النتيجة قبل ما تطبّقه."
+  ],
+  "guideChooseOperatingDays": [
+    "Select the days this trip runs, then save your changes.",
+    "Seleziona i giorni in cui si svolge l’escursione, poi salva.",
+    "Selecciona los días en que se realiza la excursión y guarda los cambios.",
+    "Sélectionnez les jours de départ de cette excursion, puis enregistrez.",
+    "Wähle die Tage, an denen der Ausflug stattfindet, und speichere.",
+    "Выберите дни проведения экскурсии и сохраните изменения.",
+    "Turun yapılacağı günleri seçip kaydedin.",
+    "اختار الأيام اللي الرحلة بتطلع فيها، وبعدها احفظ."
+  ],
+  "guideChooseDeparture": [
+    "Enter the departure time shown to customers.",
+    "Inserisci l’orario di partenza mostrato ai clienti.",
+    "Introduce la hora de salida que verán los clientes.",
+    "Saisissez l’heure de départ affichée aux clients.",
+    "Gib die Abfahrtszeit ein, die Kunden sehen sollen.",
+    "Введите время отправления, которое увидят клиенты.",
+    "Müşterilere gösterilecek kalkış saatini girin.",
+    "اكتب ميعاد التحرك اللي هيظهر للعملاء."
+  ],
+  "guideChooseDuration": [
+    "Set how long the trip lasts.",
+    "Imposta la durata dell’escursione.",
+    "Indica cuánto dura la excursión.",
+    "Indiquez la durée de l’excursion.",
+    "Lege die Dauer des Ausflugs fest.",
+    "Укажите продолжительность экскурсии.",
+    "Turun ne kadar süreceğini belirtin.",
+    "حدّد مدة الرحلة."
+  ],
+  "guideChooseAvailability": [
+    "Choose whether customers can request the trip for scheduled days or on request, then save.",
+    "Scegli se i clienti possono richiedere l’escursione nei giorni previsti o su richiesta, poi salva.",
+    "Elige si los clientes pueden solicitar la excursión en días programados o bajo petición y guarda.",
+    "Choisissez si les clients peuvent demander l’excursion aux jours prévus ou sur demande, puis enregistrez.",
+    "Lege fest, ob Kunden den Ausflug an bestimmten Tagen oder auf Anfrage anfragen können, und speichere.",
+    "Выберите, доступна экскурсия по расписанию или по запросу, и сохраните.",
+    "Turun belirli günlerde mi yoksa talep üzerine mi düzenleneceğini seçip kaydedin.",
+    "اختار الرحلة متاحة في أيام محددة ولا حسب الطلب، وبعدها احفظ."
+  ],
+  "guideFillPackageBasics": [
+    "Name the package and choose its first trip, then create it.",
+    "Dai un nome al pacchetto, scegli la prima escursione e crealo.",
+    "Ponle un nombre al paquete, elige su primera excursión y créalo.",
+    "Nommez le forfait, choisissez sa première excursion, puis créez-le.",
+    "Benenne das Paket, wähle den ersten Ausflug und erstelle es.",
+    "Укажите название пакета, выберите первую экскурсию и создайте его.",
+    "Pakete ad verip ilk turu seçin, ardından paketi oluşturun.",
+    "سمّي الباقة واختار أول رحلة فيها، وبعدها اعمل الباقة."
+  ],
+  "guidePickPackageTrip": [
+    "Choose Add trip on the day you want, pick a trip, then save.",
+    "Sul giorno desiderato scegli Aggiungi escursione, selezionala e salva.",
+    "Selecciona Añadir excursión en el día correspondiente, elige la excursión y guarda.",
+    "Choisissez Ajouter une excursion au jour voulu, sélectionnez-la, puis enregistrez.",
+    "Wähle beim gewünschten Tag Ausflug hinzufügen, wähle einen Ausflug und speichere.",
+    "Для нужного дня нажмите «Добавить экскурсию», выберите экскурсию и сохраните.",
+    "İstediğiniz günde Tur ekle’yi seçin, turu belirleyip kaydedin.",
+    "اضغط «ضيف رحلة» في اليوم اللي عايزه، واختار الرحلة، وبعدها احفظ."
+  ],
+  "guideReorderActivities": [
+    "Use the arrows to move activities within a day or move whole days. Save when the order is right.",
+    "Usa le frecce per spostare le attività nello stesso giorno o per spostare intere giornate. Poi salva l’ordine.",
+    "Usa las flechas para mover actividades dentro de un día o cambiar días enteros de lugar. Guarda el orden final.",
+    "Utilisez les flèches pour déplacer les activités dans une journée ou réorganiser les journées. Enregistrez l’ordre final.",
+    "Verschiebe mit den Pfeilen Aktivitäten innerhalb eines Tages oder ganze Tage. Speichere die gewünschte Reihenfolge.",
+    "Стрелками переместите мероприятия внутри дня или переставьте дни целиком. Сохраните нужный порядок.",
+    "Etkinlikleri gün içinde veya tüm günleri oklarla taşıyın. Sıralama tamamlanınca kaydedin.",
+    "استخدم الأسهم عشان تحرك الأنشطة جوّه اليوم أو تغيّر ترتيب الأيام. احفظ لما الترتيب يبقى مظبوط."
+  ],
+  "guideChoosePackagePrice": [
+    "Choose the sum of the trip prices or enter a custom package price, then save.",
+    "Scegli la somma dei prezzi delle escursioni oppure inserisci un prezzo personalizzato, poi salva.",
+    "Elige la suma de los precios de las excursiones o introduce un precio personalizado y guarda.",
+    "Choisissez la somme des prix des excursions ou saisissez un tarif personnalisé, puis enregistrez.",
+    "Wähle die Summe der Ausflugspreise oder gib einen eigenen Paketpreis ein und speichere.",
+    "Выберите сумму цен экскурсий или укажите свою цену пакета и сохраните.",
+    "Tur fiyatlarının toplamını seçin veya özel bir paket fiyatı girip kaydedin.",
+    "اختار مجموع أسعار الرحلات أو اكتب سعر مخصوص للباقة، وبعدها احفظ."
+  ],
+  "guideChoosePhotoFile": [
+    "Open the file picker and select the photo you want to upload.",
+    "Apri il selettore di file e scegli la foto da caricare.",
+    "Abre el selector de archivos y elige la foto que quieres subir.",
+    "Ouvrez le sélecteur de fichiers et choisissez la photo à importer.",
+    "Öffne die Dateiauswahl und wähle das Foto zum Hochladen aus.",
+    "Откройте окно выбора файлов и выберите фотографию для загрузки.",
+    "Dosya seçiciyi açıp yüklemek istediğiniz fotoğrafı seçin.",
+    "افتح اختيار الملفات وحدّد الصورة اللي عايز ترفعها."
+  ],
+  "guideChooseVideoFile": [
+    "Open the file picker and select the video you want to upload.",
+    "Apri il selettore di file e scegli il video da caricare.",
+    "Abre el selector de archivos y elige el vídeo que quieres subir.",
+    "Ouvrez le sélecteur de fichiers et choisissez la vidéo à importer.",
+    "Öffne die Dateiauswahl und wähle das Video zum Hochladen aus.",
+    "Откройте окно выбора файлов и выберите видео для загрузки.",
+    "Dosya seçiciyi açıp yüklemek istediğiniz videoyu seçin.",
+    "افتح اختيار الملفات وحدّد الفيديو اللي عايز ترفعه."
+  ],
+  "guideReviewUpload": [
+    "Review the selected file and confirm the upload.",
+    "Controlla il file selezionato e conferma il caricamento.",
+    "Revisa el archivo seleccionado y confirma la subida.",
+    "Vérifiez le fichier sélectionné et confirmez l’importation.",
+    "Prüfe die ausgewählte Datei und bestätige den Upload.",
+    "Проверьте выбранный файл и подтвердите загрузку.",
+    "Seçili dosyayı inceleyip yüklemeyi onaylayın.",
+    "راجع الملف اللي اخترته وأكّد الرفع."
+  ],
+  "guideChooseTripPhotos": [
+    "Find your trip and open its Photos & Videos editor.",
+    "Trova l’escursione e apri l’editor di foto e video.",
+    "Busca la excursión y abre el editor de fotos y vídeos.",
+    "Trouvez l’excursion et ouvrez l’éditeur de photos et vidéos.",
+    "Finde den Ausflug und öffne den Editor für Fotos und Videos.",
+    "Найдите экскурсию и откройте редактор фото и видео.",
+    "Turunuzu bulun ve Fotoğraflar ve Videolar düzenleyicisini açın.",
+    "اختار الرحلة وافتح تعديل الصور والفيديوهات."
+  ],
+  "guidePickTripCover": [
+    "Choose the new cover image, then save your changes.",
+    "Scegli la nuova foto di copertina, poi salva.",
+    "Elige la nueva imagen de portada y guarda los cambios.",
+    "Choisissez la nouvelle image de couverture, puis enregistrez.",
+    "Wähle das neue Titelbild und speichere deine Änderungen.",
+    "Выберите новую обложку и сохраните изменения.",
+    "Yeni kapak görselini seçip değişiklikleri kaydedin.",
+    "اختار صورة الغلاف الجديدة، وبعدها احفظ التعديلات."
+  ],
+  "guidePickTripGallery": [
+    "Add the photos to the gallery, then save your changes.",
+    "Aggiungi le foto alla galleria e salva.",
+    "Añade las fotos a la galería y guarda los cambios.",
+    "Ajoutez les photos à la galerie, puis enregistrez.",
+    "Füge die Fotos zur Galerie hinzu und speichere.",
+    "Добавьте фотографии в галерею и сохраните изменения.",
+    "Fotoğrafları galeriye ekleyip değişiklikleri kaydedin.",
+    "ضيف الصور للمعرض، وبعدها احفظ التعديلات."
+  ],
+  "guideRemoveGalleryPhoto": [
+    "Remove the photo from the gallery, then save your changes.",
+    "Rimuovi la foto dalla galleria e salva.",
+    "Quita la foto de la galería y guarda los cambios.",
+    "Retirez la photo de la galerie, puis enregistrez.",
+    "Entferne das Foto aus der Galerie und speichere.",
+    "Удалите фотографию из галереи и сохраните изменения.",
+    "Fotoğrafı galeriden kaldırıp değişiklikleri kaydedin.",
+    "شيل الصورة من المعرض، وبعدها احفظ التعديلات."
+  ],
+  "guideChooseUnusedImage": [
+    "Open the unused image you want to archive.",
+    "Apri l’immagine inutilizzata che vuoi archiviare.",
+    "Abre la imagen sin usar que quieres archivar.",
+    "Ouvrez l’image inutilisée à archiver.",
+    "Öffne das ungenutzte Bild, das du archivieren möchtest.",
+    "Откройте неиспользуемое изображение для архивации.",
+    "Arşivlemek istediğiniz kullanılmayan görseli açın.",
+    "افتح الصورة اللي مش مستخدمة وعايز تأرشفها."
+  ],
+  "guidePickTripVideo": [
+    "Choose the video to attach, then save your changes.",
+    "Scegli il video da allegare, poi salva.",
+    "Elige el vídeo que quieres añadir y guarda los cambios.",
+    "Choisissez la vidéo à joindre, puis enregistrez.",
+    "Wähle das Video zum Anhängen und speichere.",
+    "Выберите видео для экскурсии и сохраните изменения.",
+    "Eklemek istediğiniz videoyu seçip değişiklikleri kaydedin.",
+    "اختار الفيديو اللي عايز تضيفه، وبعدها احفظ التعديلات."
+  ],
+  "guideEditStoryMedia": [
+    "Open or add a story stop. Choose or remove photos and videos, then save.",
+    "Apri o aggiungi una tappa del racconto. Scegli o rimuovi foto e video, poi salva.",
+    "Abre o añade una parada de la historia. Elige o quita fotos y vídeos y guarda.",
+    "Ouvrez ou ajoutez une étape du récit. Choisissez ou retirez les photos et vidéos, puis enregistrez.",
+    "Öffne oder erstelle einen Punkt in der Geschichte. Wähle oder entferne Fotos und Videos und speichere.",
+    "Откройте или добавьте этап рассказа. Выберите или удалите фото и видео, затем сохраните.",
+    "Bir hikâye durağı açın veya ekleyin. Fotoğraf ve video seçip kaldırabilir, ardından kaydedebilirsiniz.",
+    "افتح محطة في القصة أو ضيف واحدة. اختار أو شيل الصور والفيديوهات، وبعدها احفظ."
+  ],
+  "guideFillCategoryBasics": [
+    "Enter a category name, check its page address and create it.",
+    "Inserisci il nome della categoria, controlla l’indirizzo della pagina e creala.",
+    "Escribe el nombre de la categoría, comprueba la dirección de la página y créala.",
+    "Saisissez le nom de la catégorie, vérifiez l’adresse de sa page et créez-la.",
+    "Gib den Kategorienamen ein, prüfe die Seitenadresse und erstelle die Kategorie.",
+    "Введите название категории, проверьте адрес страницы и создайте категорию.",
+    "Kategori adını girin, sayfa adresini kontrol edip kategoriyi oluşturun.",
+    "اكتب اسم الفئة، وراجع عنوان صفحتها، وبعدها أنشئها."
+  ],
+  "guideEditCategoryBasics": [
+    "Update the category text here.",
+    "Aggiorna qui i testi della categoria.",
+    "Actualiza aquí el texto de la categoría.",
+    "Modifiez ici les textes de la catégorie.",
+    "Bearbeite hier die Texte der Kategorie.",
+    "Измените здесь текст категории.",
+    "Kategori metnini burada güncelleyin.",
+    "عدّل نص الفئة هنا."
+  ],
+  "guideArrangeCategories": [
+    "Drag a category to its new position or use its move controls. The dashboard saves the order.",
+    "Trascina una categoria nella nuova posizione o usa i comandi di spostamento. Il pannello salva l’ordine.",
+    "Arrastra la categoría a su nueva posición o usa los controles de movimiento. El panel guarda el orden.",
+    "Déplacez une catégorie en la faisant glisser ou à l’aide des commandes. Le tableau de bord enregistre l’ordre.",
+    "Ziehe die Kategorie an die neue Position oder nutze die Verschiebebefehle. Das Dashboard speichert die Reihenfolge.",
+    "Перетащите категорию на новое место или используйте кнопки перемещения. Порядок сохранится в панели управления.",
+    "Kategoriyi yeni konumuna sürükleyin veya taşıma kontrollerini kullanın. Panel sıralamayı kaydeder.",
+    "اسحب الفئة للمكان الجديد أو استخدم أزرار التحريك. لوحة التحكم هتحفظ الترتيب."
+  ],
+  "guideWriteTranslation": [
+    "Choose the language, enter the translation alongside the English source, then save it for review or approve it.",
+    "Scegli la lingua, inserisci la traduzione accanto all’originale inglese, poi salvala per la revisione o approvala.",
+    "Elige el idioma, escribe la traducción junto al original en inglés y guárdala para revisión o apruébala.",
+    "Choisissez la langue, saisissez la traduction à côté du texte anglais, puis enregistrez-la pour relecture ou approuvez-la.",
+    "Wähle die Sprache, gib neben dem englischen Ausgangstext die Übersetzung ein und speichere sie zur Prüfung oder bestätige sie.",
+    "Выберите язык, введите перевод рядом с английским оригиналом, затем отправьте на проверку или утвердите.",
+    "Dili seçin, İngilizce metnin yanına çeviriyi yazın, ardından inceleme için kaydedin veya onaylayın.",
+    "اختار اللغة واكتب الترجمة جنب النص الإنجليزي، وبعدها احفظها للمراجعة أو اعتمدها."
+  ],
+  "guideReadMissingTranslations": [
+    "Choose a language to see which items still need a translation.",
+    "Scegli una lingua per vedere quali contenuti devono ancora essere tradotti.",
+    "Elige un idioma para ver qué elementos aún necesitan traducción.",
+    "Choisissez une langue pour voir les éléments qu’il reste à traduire.",
+    "Wähle eine Sprache, um zu sehen, welche Inhalte noch übersetzt werden müssen.",
+    "Выберите язык, чтобы увидеть материалы, которые ещё нужно перевести.",
+    "Hangi öğelerin çeviri beklediğini görmek için bir dil seçin.",
+    "اختار اللغة عشان تشوف المحتوى اللي لسه محتاج ترجمة."
+  ],
+  "guideChooseDashboardLanguage": [
+    "Choose the language you want to use in the dashboard.",
+    "Scegli la lingua del pannello.",
+    "Elige el idioma que quieres usar en el panel.",
+    "Choisissez la langue du tableau de bord.",
+    "Wähle die Sprache für dein Dashboard.",
+    "Выберите язык панели управления.",
+    "Panelde kullanmak istediğiniz dili seçin.",
+    "اختار اللغة اللي عايز تستخدمها في لوحة التحكم."
+  ],
+  "guideEditCompanyInfo": [
+    "Edit the office address, opening hours or legal name.",
+    "Modifica l’indirizzo dell’ufficio, gli orari o il nome legale.",
+    "Edita la dirección de la oficina, el horario o la razón social.",
+    "Modifiez l’adresse du bureau, les horaires ou la raison sociale.",
+    "Ändere die Büroadresse, die Öffnungszeiten oder die offizielle Firmierung.",
+    "Измените адрес офиса, часы работы или юридическое наименование.",
+    "Ofis adresini, çalışma saatlerini veya yasal şirket adını düzenleyin.",
+    "عدّل عنوان المكتب أو مواعيد العمل أو الاسم القانوني."
+  ],
+  "guideEditHomepageSection": [
+    "Update the homepage section you need and save the draft.",
+    "Modifica la sezione della home page che ti serve e salva la bozza.",
+    "Actualiza la sección de inicio que quieras y guarda el borrador.",
+    "Modifiez la section de la page d’accueil voulue et enregistrez le brouillon.",
+    "Bearbeite den gewünschten Abschnitt der Startseite und speichere den Entwurf.",
+    "Обновите нужный раздел главной страницы и сохраните черновик.",
+    "İstediğiniz ana sayfa bölümünü düzenleyip taslağı kaydedin.",
+    "عدّل الجزء اللي محتاجه في الصفحة الرئيسية واحفظ المسودة."
+  ],
+  "guideArrangeSlides": [
+    "Move a slide to its new position. The dashboard saves the order.",
+    "Sposta la slide nella nuova posizione. Il pannello salva l’ordine.",
+    "Mueve una diapositiva a su nueva posición. El panel guarda el orden.",
+    "Déplacez une diapositive. Le tableau de bord enregistre le nouvel ordre.",
+    "Verschiebe einen Slide an die neue Position. Das Dashboard speichert die Reihenfolge.",
+    "Переместите слайд на новое место. Порядок сохранится в панели управления.",
+    "Slaydı yeni konumuna taşıyın. Panel sıralamayı kaydeder.",
+    "انقل الشريحة للمكان الجديد. لوحة التحكم هتحفظ الترتيب."
+  ],
+  "guideApplyBulkPrices": [
+    "Check the price differences, then apply the new prices.",
+    "Controlla le differenze di prezzo, poi applica i nuovi prezzi.",
+    "Comprueba las diferencias y aplica los precios nuevos.",
+    "Vérifiez les écarts, puis appliquez les nouveaux prix.",
+    "Prüfe die Preisunterschiede und wende die neuen Preise an.",
+    "Проверьте разницу в ценах, затем примените новые цены.",
+    "Fiyat farklarını kontrol edin, ardından yeni fiyatları uygulayın.",
+    "راجع فرق الأسعار، وبعدها طبّق الأسعار الجديدة."
+  ],
+  "guideConfirmMediaSelection": [
+    "Select the media you want, then confirm your selection.",
+    "Scegli i contenuti che vuoi usare e conferma la selezione.",
+    "Elige los archivos que quieras usar y confirma la selección.",
+    "Choisissez les médias à utiliser, puis confirmez votre sélection.",
+    "Wähle die gewünschten Medien aus und bestätige die Auswahl.",
+    "Выберите нужные файлы и подтвердите выбор.",
+    "Kullanmak istediğiniz dosyaları seçip seçimi onaylayın.",
+    "اختار الصور أو الفيديوهات اللي عايزها وأكّد الاختيار."
+  ]
+}

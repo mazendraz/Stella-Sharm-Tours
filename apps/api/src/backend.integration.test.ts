@@ -4,7 +4,7 @@ import {
   type StartedPostgreSqlContainer,
 } from '@testcontainers/postgresql';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { and, eq, sql, desc } from 'drizzle-orm';
+import { and, eq, sql, desc, inArray } from 'drizzle-orm';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -550,8 +550,12 @@ describe('real PostgreSQL catalog and requests', () => {
     const rows = await connection.db
       .select()
       .from(s.tripPrices)
-      .where(eq(s.tripPrices.tripId, trip!.id));
-    expect(rows.map((p) => Number(p.amountEur))).toEqual([15, 20]);
+      .where(eq(s.tripPrices.tripId, trip!.id))
+      .orderBy(s.tripPrices.sort);
+    // Migration 0022 adds an unset child row; it stays unset until staff price it.
+    expect(
+      rows.map((p) => (p.amountEur === null ? null : Number(p.amountEur))),
+    ).toEqual([15, 20, null]);
     await connection.db
       .update(s.tripPrices)
       .set({ amountEur: '16' })
@@ -1235,6 +1239,67 @@ describe('real PostgreSQL catalog and requests', () => {
       'ras-mohammed-private-car',
     ]);
   });
+  it('uses the adult rate for blank child prices and honors dated child prices', async () => {
+    const slug = 'cairo-plane-1-day';
+    const [trip] = await connection.db
+      .select()
+      .from(s.trips)
+      .where(eq(s.trips.slug, slug));
+    const adult = await connection.db.query.tripPrices.findFirst({
+      where: and(
+        eq(s.tripPrices.tripId, trip!.id),
+        eq(s.tripPrices.isPrimary, true),
+      ),
+    });
+    const normalDate = addCalendarDays(cairoDate(), 5);
+    const specialDate = addCalendarDays(normalDate, 1);
+    const defaultId = randomUUID();
+    const seasonalId = randomUUID();
+    const quoteAt = async (date: string) => {
+      const response = await previewQuote({
+        items: [{ trip_slug: slug }],
+        start_date: date,
+        adults: 2,
+        children: 1,
+        format: 'group',
+        locale: 'en',
+      });
+      expect(response.status).toBe(200);
+      return quoteSchema.parse(await response.json()).estimate_eur;
+    };
+    try {
+      await connection.db.insert(s.tripPrices).values([
+        {
+          id: defaultId,
+          tripId: trip!.id,
+          unit: 'child',
+          amountEur: null,
+          sort: 8,
+        },
+        {
+          id: seasonalId,
+          tripId: trip!.id,
+          unit: 'child',
+          amountEur: '0',
+          validFrom: specialDate,
+          validTo: specialDate,
+          sort: 9,
+        },
+      ]);
+      const amount = Number(adult!.amountEur);
+      expect(await quoteAt(normalDate)).toBe(3 * amount);
+      await connection.db
+        .update(s.tripPrices)
+        .set({ amountEur: '25' })
+        .where(eq(s.tripPrices.id, defaultId));
+      expect(await quoteAt(normalDate)).toBe(2 * amount + 25);
+      expect(await quoteAt(specialDate)).toBe(2 * amount);
+    } finally {
+      await connection.db
+        .delete(s.tripPrices)
+        .where(inArray(s.tripPrices.id, [defaultId, seasonalId]));
+    }
+  });
   it('uses future service dates and the primary ID, and saves only after a changed quote is reviewed', async () => {
     const start = addCalendarDays(cairoDate(), 5);
     const privateDate = addCalendarDays(start, 2);
@@ -1696,13 +1761,20 @@ describe('admin security and real mutations', () => {
       prices = await connection.db
         .select()
         .from(s.tripPrices)
-        .where(eq(s.tripPrices.tripId, trip!.id)),
-      row = prices[0]!;
+        .where(eq(s.tripPrices.tripId, trip!.id))
+        .orderBy(s.tripPrices.sort),
+      // Change the headline (primary) fare; keep on-request/unset rows unset.
+      row = prices.find((p) => p.isPrimary) ?? prices[0]!;
     const body = {
       rows: prices.map((p) => ({
         id: p.id,
         label: p.label,
-        amountEur: p.id === row.id ? 40 : Number(p.amountEur),
+        amountEur:
+          p.id === row.id
+            ? 40
+            : p.amountEur === null
+              ? null
+              : Number(p.amountEur),
         unit: p.unit,
         isPrimary: p.isPrimary,
         minQty: p.minQty,
@@ -1785,6 +1857,77 @@ describe('admin security and real mutations', () => {
         })
       ).status,
     ).toBe(401);
+  });
+  it('limits bulk changes to the selected trips and price units', async () => {
+    const id = randomUUID();
+    const [source] = await connection.db
+      .select({ collectionId: s.trips.collectionId })
+      .from(s.trips)
+      .where(eq(s.trips.slug, 'tiran-island-boat'));
+    await connection.db.insert(s.trips).values({
+      id,
+      slug: 'bulk-units-' + id,
+      title: { en: 'Selected price units' },
+      collectionId: source!.collectionId,
+    });
+    try {
+      await connection.db.insert(s.tripPrices).values([
+        {
+          tripId: id,
+          unit: 'person',
+          amountEur: '55',
+          isPrimary: true,
+          sort: 0,
+        },
+        { tripId: id, unit: 'child', amountEur: '0', sort: 1 },
+        { tripId: id, unit: 'car', amountEur: '80', sort: 2 },
+        { tripId: id, unit: 'car', amountEur: null, sort: 3 },
+      ]);
+      const result = await owner.call('/v1/admin/prices/bulk/preview', 'POST', {
+        tripIds: [id],
+        units: ['child', 'car'],
+        mode: 'amount',
+        value: 2,
+      });
+      expect(result.status).toBe(200);
+      const preview = await result.json();
+      expect(preview.rows).toHaveLength(2);
+      expect(preview.rows).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            tripId: id,
+            unit: 'child',
+            before: 0,
+            after: 2,
+          }),
+          expect.objectContaining({
+            tripId: id,
+            unit: 'car',
+            before: 80,
+            after: 82,
+          }),
+        ]),
+      );
+      expect(
+        (
+          await owner.call('/v1/admin/prices/bulk/apply', 'POST', {
+            token: preview.token,
+            confirmLargeChange: true,
+          })
+        ).status,
+      ).toBe(200);
+      expect(
+        (
+          await connection.db
+            .select({ amount: s.tripPrices.amountEur })
+            .from(s.tripPrices)
+            .where(eq(s.tripPrices.tripId, id))
+            .orderBy(s.tripPrices.sort)
+        ).map(({ amount }) => amount),
+      ).toEqual(['55.00', '2.00', '82.00', null]);
+    } finally {
+      await connection.db.delete(s.trips).where(eq(s.trips.id, id));
+    }
   });
   it('previews and applies all 5000 prices with a compact token', async () => {
     const id = randomUUID();
@@ -1959,6 +2102,42 @@ describe('admin security and real mutations', () => {
         })
       ).status,
     ).toBe(422);
+  });
+  it('enforces draft publication readiness through the shared endpoint', async () => {
+    const [collection] = await connection.db
+      .select({ id: s.collections.id })
+      .from(s.collections)
+      .limit(1);
+    const [draft] = await connection.db
+      .insert(s.trips)
+      .values({
+        slug: 'qa-publish-readiness-' + randomUUID(),
+        title: completeQaCopy('QA draft with missing publication fields'),
+        collectionId: collection!.id,
+        status: 'draft',
+      })
+      .returning();
+    const path = '/v1/admin/trips/' + draft!.id + '/publish';
+    try {
+      const missingPrice = await owner.call(path, 'POST', {});
+      expect(missingPrice.status).toBe(422);
+      expect(await missingPrice.json()).toMatchObject({
+        error: { code: 'TRIP_NOT_PUBLISHABLE' },
+      });
+      await connection.db.insert(s.tripPrices).values({
+        tripId: draft!.id,
+        unit: 'person',
+        isPrimary: true,
+        amountEur: null,
+      });
+      const missingCover = await owner.call(path, 'POST', {});
+      expect(missingCover.status).toBe(422);
+      expect(await missingCover.json()).toMatchObject({
+        error: { code: 'MEDIA_REQUIRED' },
+      });
+    } finally {
+      await connection.db.delete(s.trips).where(eq(s.trips.id, draft!.id));
+    }
   });
   it('keeps editor changes private, scopes signed preview, publishes and restores the complete publication', async () => {
     const editor = await login('editor'),
@@ -2164,6 +2343,61 @@ describe('admin security and real mutations', () => {
     const csv = await owner.call('/v1/admin/requests/export.csv');
     expect(csv.status).toBe(200);
     expect(await csv.text()).toContain("'=SUM(1,2)");
+  });
+  it('shows waiting requests and confirmations from their actual status change', async () => {
+    const path = '/v1/admin/requests/overview';
+    const before = await owner.call(path);
+    expect(before.status).toBe(200);
+    const counts = await before.json();
+    const [request] = await connection.db
+      .insert(s.bookingRequests)
+      .values({
+        ref: 'QA-HOME-' + randomUUID(),
+        mode: 'single',
+        locale: 'en',
+        startDate: addCalendarDays(cairoDate(), 2),
+        createdAt: new Date('2020-01-01T00:00:00Z'),
+        adults: 1,
+        name: 'Dashboard QA',
+        phone: '+201033349241',
+      })
+      .returning();
+    try {
+      const [trip] = await connection.db
+        .select({ id: s.trips.id })
+        .from(s.trips)
+        .limit(1);
+      await connection.db
+        .insert(s.bookingRequestItems)
+        .values({ requestId: request!.id, tripId: trip!.id, dayIndex: 1 });
+      const waiting = await (await owner.call(path)).json();
+      expect(waiting.waiting).toBe(counts.waiting + 1);
+      expect(waiting.receivedThisWeek).toBe(counts.receivedThisWeek);
+      expect(
+        (
+          await owner.call('/v1/admin/requests/' + request!.id, 'PATCH', {
+            status: 'confirmed',
+          })
+        ).status,
+      ).toBe(200);
+      const confirmed = await (await owner.call(path)).json();
+      expect(confirmed).toMatchObject({
+        waiting: counts.waiting,
+        confirmedThisWeek: counts.confirmedThisWeek + 1,
+        upcoming: counts.upcoming + 1,
+      });
+      expect((await (await login('editor')).call(path)).status).toBe(403);
+    } finally {
+      await connection.db
+        .delete(s.auditLog)
+        .where(eq(s.auditLog.entityId, request!.id));
+      await connection.db
+        .delete(s.revisions)
+        .where(eq(s.revisions.entityId, request!.id));
+      await connection.db
+        .delete(s.bookingRequests)
+        .where(eq(s.bookingRequests.id, request!.id));
+    }
   });
   it('matches one trip date for list, counts and filtered CSV, and streams a full export past 10000 rows', async () => {
     const prefix = 'CSV-QA-' + randomUUID();
@@ -2590,6 +2824,57 @@ describe('security-session regression cases', () => {
     await expect(usableMedia(connection.db, [missing])).rejects.toMatchObject({
       details: { mediaId: missing, reason: 'missing' },
     });
+  });
+  it('reports cover, gallery and story references for an asset used in multiple slots', async () => {
+    const { user, client } = await dashboardAccount();
+    const [collection] = await connection.db
+      .select({ id: s.collections.id })
+      .from(s.collections)
+      .where(eq(s.collections.kind, 'normal'))
+      .limit(1);
+    const [asset] = await connection.db
+      .insert(s.media)
+      .values({ kind: 'image', originalPath: 'qa/usage.jpg', status: 'ready' })
+      .returning({ id: s.media.id });
+    const [trip] = await connection.db
+      .insert(s.trips)
+      .values({
+        title: { en: 'Media usage' },
+        slug: 'media-usage-' + asset!.id,
+        collectionId: collection!.id,
+      })
+      .returning({ id: s.trips.id });
+    try {
+      await connection.db.insert(s.tripMedia).values([
+        { tripId: trip!.id, mediaId: asset!.id, role: 'cover' },
+        { tripId: trip!.id, mediaId: asset!.id, role: 'gallery' },
+      ]);
+      await connection.db.insert(s.contentDrafts).values({
+        entity: 'trip',
+        entityId: trip!.id,
+        section: 'story',
+        data: { story: { scenes: [{ mediaId: asset!.id }] } },
+        createdBy: user.id,
+      });
+      const response = await client.call('/v1/admin/media/' + asset!.id);
+      expect(response.status).toBe(200);
+      const { where_used } = await response.json();
+      expect(where_used.trips).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: trip!.id, role: 'cover' }),
+          expect.objectContaining({ id: trip!.id, role: 'gallery' }),
+        ]),
+      );
+      expect(where_used.stories).toEqual([
+        expect.objectContaining({ id: trip!.id }),
+      ]);
+    } finally {
+      await connection.db
+        .delete(s.contentDrafts)
+        .where(eq(s.contentDrafts.entityId, trip!.id));
+      await connection.db.delete(s.trips).where(eq(s.trips.id, trip!.id));
+      await connection.db.delete(s.media).where(eq(s.media.id, asset!.id));
+    }
   });
   it('restores an initially empty media alt value together with unknown rights', async () => {
     const owner = await dashboardAccount(),
@@ -3618,8 +3903,8 @@ describe('media, notifications, jobs and translation privacy', () => {
     for (const path of [firstPath, currentPath]) {
       const publicRead = await app.request('/media/' + path);
       expect(publicRead.status).toBe(200);
-      expect(publicRead.headers.get('cache-control')).toContain(
-        'must-revalidate',
+      expect(publicRead.headers.get('cache-control')).toBe(
+        'public, max-age=3600',
       );
       await publicRead.arrayBuffer();
     }

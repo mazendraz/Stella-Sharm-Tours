@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { cookies } from 'next/headers';
 import localFont from 'next/font/local';
-import { locales, type Locale } from '@stella/shared';
 import { Provider } from '../lib/admin-context';
 import { runtimeEnv } from '../lib/runtime-env';
+import { adminDirection, adminLocale } from '../lib/admin-locales';
 import './globals.css';
 const manrope = localFont({
   src: '../../../web/src/fonts/manrope-full.woff2',
@@ -19,9 +19,7 @@ export const metadata = {
 };
 export default async function Layout({ children }: { children: ReactNode }) {
   const saved = (await cookies()).get('stella_admin_locale')?.value,
-    locale: Locale = locales.includes(saved as Locale)
-      ? (saved as Locale)
-      : 'en';
+    locale = adminLocale(saved);
   const apiOrigin = new URL(
     runtimeEnv(
       'PUBLIC_API_URL',
@@ -29,7 +27,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     ),
   ).origin;
   return (
-    <html lang={locale}>
+    <html lang={locale} dir={adminDirection(locale)}>
       <body className={manrope.className}>
         <Provider
           initialLocale={locale}

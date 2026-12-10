@@ -1,0 +1,202 @@
+{
+  "guideHelp": [
+    "Need help?",
+    "Ti serve aiuto?",
+    "¿Necesitas ayuda?",
+    "Besoin d’aide ?",
+    "Brauchst du Hilfe?",
+    "Нужна помощь?",
+    "Yardım gerekiyor mu?",
+    "محتاج مساعدة؟"
+  ],
+  "guideIntro": [
+    "Choose a task and follow the highlighted controls.",
+    "Scegli un’attività e segui i comandi evidenziati.",
+    "Elige una tarea y sigue los controles destacados.",
+    "Choisissez une tâche et suivez les commandes mises en évidence.",
+    "Wähle eine Aufgabe und folge den markierten Bedienelementen.",
+    "Выберите задачу и следуйте подсказкам на экране.",
+    "Bir görev seçin ve vurgulanan kontrolleri izleyin.",
+    "اختار المهمة وأنا همشي معاك خطوة بخطوة."
+  ],
+  "guideFind": [
+    "Search tasks",
+    "Cerca un’attività",
+    "Buscar tareas",
+    "Chercher une tâche",
+    "Aufgaben suchen",
+    "Поиск задач",
+    "Görev ara",
+    "ابحث عن مهمة"
+  ],
+  "guideHere": [
+    "On this page",
+    "In questa pagina",
+    "En esta página",
+    "Sur cette page",
+    "Auf dieser Seite",
+    "На этой странице",
+    "Bu sayfada",
+    "في الصفحة دي"
+  ],
+  "guideNoMatch": [
+    "No tasks match your search.",
+    "Nessuna attività corrisponde alla ricerca.",
+    "Ninguna tarea coincide con tu búsqueda.",
+    "Aucune tâche ne correspond à votre recherche.",
+    "Keine passende Aufgabe gefunden.",
+    "Подходящих задач нет.",
+    "Aramanıza uyan görev bulunamadı.",
+    "مفيش مهام مطابقة للبحث."
+  ],
+  "guideProgress": [
+    "Step {index} of {total}",
+    "Passaggio {index} di {total}",
+    "Paso {index} de {total}",
+    "Étape {index} sur {total}",
+    "Schritt {index} von {total}",
+    "Шаг {index} из {total}",
+    "Adım {index} / {total}",
+    "الخطوة {index} من {total}"
+  ],
+  "guideDone": [
+    "Guide complete",
+    "Guida completata",
+    "Guía terminada",
+    "Guide terminé",
+    "Anleitung abgeschlossen",
+    "Инструкция завершена",
+    "Rehber tamamlandı",
+    "الدليل خلص"
+  ],
+  "guideComplete": [
+    "You’ve reached the end of this guide.",
+    "Hai completato tutti i passaggi.",
+    "Has completado todos los pasos.",
+    "Vous avez terminé toutes les étapes.",
+    "Du hast alle Schritte abgeschlossen.",
+    "Вы прошли все шаги.",
+    "Tüm adımları tamamladınız.",
+    "تمام، كده خلّصت كل الخطوات."
+  ],
+  "guideCompleteSaved": [
+    "Done! Your changes were saved.",
+    "Fatto! Le modifiche sono state salvate.",
+    "¡Listo! Tus cambios se han guardado.",
+    "C’est fait ! Vos modifications ont été enregistrées.",
+    "Fertig! Deine Änderungen wurden gespeichert.",
+    "Готово! Изменения сохранены.",
+    "Tamam! Değişiklikleriniz kaydedildi.",
+    "تمام، كده التعديلات اتحفظت بنجاح!"
+  ],
+  "guideExit": [
+    "Exit guide",
+    "Esci dalla guida",
+    "Salir de la guía",
+    "Quitter le guide",
+    "Anleitung verlassen",
+    "Выйти из инструкции",
+    "Rehberden çık",
+    "اخرج من الدليل"
+  ],
+  "guideWaiting": [
+    "Waiting for the next control…",
+    "In attesa del prossimo comando…",
+    "Esperando el siguiente control…",
+    "En attente de la prochaine commande…",
+    "Das nächste Bedienelement wird geladen…",
+    "Ожидаем следующий элемент…",
+    "Sonraki kontrol bekleniyor…",
+    "مستنيين الخطوة الجاية…"
+  ],
+  "guideMissing": [
+    "This control isn’t available here yet. Check for a matching item, retry, or restart the guide.",
+    "Questo comando non è ancora disponibile qui. Controlla se c’è un elemento adatto, riprova o riavvia la guida.",
+    "Este control aún no está disponible aquí. Busca un elemento adecuado, vuelve a intentarlo o reinicia la guía.",
+    "Cette commande est indisponible ici. Cherchez un élément adapté, réessayez ou relancez le guide.",
+    "Dieses Bedienelement ist hier noch nicht verfügbar. Suche einen passenden Eintrag, versuche es erneut oder starte die Anleitung neu.",
+    "Этот элемент пока недоступен. Найдите подходящую запись, повторите попытку или начните заново.",
+    "Bu kontrol henüz burada kullanılamıyor. Uygun bir öğe olup olmadığını kontrol edin, tekrar deneyin veya rehberi yeniden başlatın.",
+    "الزر المطلوب مش ظاهر هنا. شوف لو فيه عنصر مناسب، جرّب تاني أو ابدأ الدليل من الأول."
+  ],
+  "guideSaveFailed": [
+    "The change hasn’t been saved. Check the form or try again when it’s ready.",
+    "La modifica non è stata salvata. Controlla i campi o riprova quando è tutto pronto.",
+    "El cambio aún no se ha guardado. Revisa el formulario o inténtalo cuando esté listo.",
+    "La modification n’a pas encore été enregistrée. Vérifiez le formulaire ou réessayez quand il est prêt.",
+    "Die Änderung wurde noch nicht gespeichert. Prüfe das Formular oder versuche es erneut.",
+    "Изменение ещё не сохранено. Проверьте форму и попробуйте снова.",
+    "Değişiklik henüz kaydedilmedi. Formu kontrol edin veya hazır olduğunda tekrar deneyin.",
+    "التعديل لسه ما اتحفظش. راجع البيانات أو جرّب تاني لما تكون جاهز."
+  ],
+  "guideDoSave": [
+    "Check the change, then use the highlighted control when you’re ready.",
+    "Controlla la modifica e usa il comando evidenziato quando sei pronto.",
+    "Revisa el cambio y usa el control destacado cuando estés listo.",
+    "Vérifiez la modification puis utilisez la commande mise en évidence.",
+    "Prüfe die Änderung und nutze dann das markierte Bedienelement.",
+    "Проверьте изменение и воспользуйтесь выделенным элементом.",
+    "Değişikliği kontrol edin ve hazır olduğunuzda vurgulanan kontrolü kullanın.",
+    "راجع التعديل، واضغط على الزر اللي عليه العلامة لما تكون جاهز."
+  ],
+  "guideDoChange": [
+    "Enter or select your change in the highlighted field.",
+    "Inserisci o seleziona la modifica nel campo evidenziato.",
+    "Introduce o selecciona el cambio en el campo destacado.",
+    "Saisissez ou sélectionnez la modification dans le champ mis en évidence.",
+    "Gib die Änderung im markierten Feld ein oder wähle sie aus.",
+    "Введите или выберите изменение в выделенном поле.",
+    "Vurgulanan alanda değişikliği yazın veya seçin.",
+    "اكتب أو اختار التعديل في الخانة اللي عليها العلامة."
+  ],
+  "guideDoClick": [
+    "Use the highlighted control to continue.",
+    "Usa il comando evidenziato per continuare.",
+    "Usa el control destacado para continuar.",
+    "Utilisez la commande mise en évidence pour continuer.",
+    "Nutze das markierte Bedienelement, um fortzufahren.",
+    "Воспользуйтесь выделенным элементом, чтобы продолжить.",
+    "Devam etmek için vurgulanan kontrolü kullanın.",
+    "اضغط على الزر اللي عليه العلامة عشان تكمّل."
+  ],
+  "guideDoReview": [
+    "Review the highlighted area before continuing.",
+    "Controlla l’area evidenziata prima di continuare.",
+    "Revisa la zona destacada antes de continuar.",
+    "Vérifiez la zone mise en évidence avant de continuer.",
+    "Prüfe den markierten Bereich, bevor du fortfährst.",
+    "Проверьте выделенную область, прежде чем продолжить.",
+    "Devam etmeden önce vurgulanan alanı inceleyin.",
+    "راجع المكان اللي عليه العلامة قبل ما تكمّل."
+  ],
+  "guideRestart": [
+    "Restart guide",
+    "Ricomincia la guida",
+    "Reiniciar guía",
+    "Relancer le guide",
+    "Anleitung neu starten",
+    "Начать заново",
+    "Rehberi yeniden başlat",
+    "ابدأ الدليل من الأول"
+  ],
+  "guideAnother": [
+    "Help with another task",
+    "Aiuto con un’altra attività",
+    "Ayuda con otra tarea",
+    "Aide pour une autre tâche",
+    "Hilfe bei einer anderen Aufgabe",
+    "Помощь с другой задачей",
+    "Başka bir görev için yardım",
+    "ساعدني في مهمة تانية"
+  ],
+  "guideFinish": [
+    "Finish",
+    "Fine",
+    "Terminar",
+    "Terminer",
+    "Fertig",
+    "Готово",
+    "Bitir",
+    "إنهاء"
+  ]
+}

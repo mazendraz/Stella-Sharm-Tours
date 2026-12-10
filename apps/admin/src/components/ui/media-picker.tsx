@@ -6,6 +6,8 @@ import { useAdmin, type Me } from '../../lib/admin-context';
 import { content, type Row } from '../../lib/content';
 import { useMediaOptions } from '../../lib/media-options';
 import { resizeImage, uploadFile } from '../../lib/upload';
+import { observeGuideWrite } from '../../lib/guidance';
+import { inspectMediaUpload } from '../../lib/media-upload-preview';
 import { Modal } from './dialog';
 import { Segmented } from './field';
 import { SearchBox } from './data-table';
@@ -190,6 +192,14 @@ export function useUploader() {
     } catch (error) {
       report(error);
     } finally {
+      const kinds = new Set(files.map((file) => inspectMediaUpload(file).kind));
+      const kind = kinds.size === 1 ? [...kinds][0] : undefined;
+      observeGuideWrite(
+        '/v1/admin/media',
+        'POST',
+        { status: kind ?? 'mixed' },
+        ids.length === files.length,
+      );
       setBusy(false);
       setTimeout(() => setProgress([]), 2500);
     }
@@ -256,6 +266,7 @@ export function MediaPicker({
             type="button"
             className="btn btn-primary"
             disabled={!multiple && !picked.length}
+            data-guide="media-picker-done"
             onClick={() => onDone(picked)}
           >
             {multiple ? t('useSelected') : t('useThis')}
@@ -342,6 +353,7 @@ export function MediaSlot({
   onChange,
   hint,
   error,
+  pickerGuide,
 }: {
   label: string;
   mediaId: string | null;
@@ -349,6 +361,7 @@ export function MediaSlot({
   onChange: (id: string | null) => void;
   hint?: string;
   error?: string;
+  pickerGuide?: string;
 }) {
   const { t, locale } = useAdmin(),
     media = useMediaOptions(),
@@ -373,6 +386,7 @@ export function MediaSlot({
                 <button
                   type="button"
                   className="btn btn-sm"
+                  data-guide={pickerGuide}
                   onClick={() => setOpen(true)}
                 >
                   {t('replace')}
@@ -392,6 +406,7 @@ export function MediaSlot({
           <button
             type="button"
             className="media-slot-empty"
+            data-guide={pickerGuide}
             onClick={() => setOpen(true)}
           >
             {t(kind === 'video' ? 'chooseVideo' : 'chooseImage')}

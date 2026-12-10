@@ -2780,6 +2780,51 @@
     "Основная цена",
     "Ana fiyat"
   ],
+  "childPrice": [
+    "Child price",
+    "Prezzo bambino",
+    "Precio infantil",
+    "Tarif enfant",
+    "Kinderpreis",
+    "Цена для ребёнка",
+    "Çocuk fiyatı"
+  ],
+  "childPriceEur": [
+    "Child price (€)",
+    "Prezzo bambino (€)",
+    "Precio infantil (€)",
+    "Tarif enfant (€)",
+    "Kinderpreis (€)",
+    "Цена для ребёнка (€)",
+    "Çocuk fiyatı (€)"
+  ],
+  "sameAsAdult": [
+    "Same as adult",
+    "Come per gli adulti",
+    "Igual que el de adulto",
+    "Identique au tarif adulte",
+    "Wie für Erwachsene",
+    "Как для взрослого",
+    "Yetişkinle aynı"
+  ],
+  "childPriceHint": [
+    "Leave blank to use the adult price on per-person bookings.",
+    "Lascia vuoto per applicare il prezzo adulto alle prenotazioni a persona.",
+    "Déjalo en blanco para aplicar el precio de adulto en las reservas por persona.",
+    "Laissez ce champ vide pour appliquer le tarif adulte aux réservations par personne.",
+    "Leer lassen, damit bei Buchungen pro Person der Erwachsenenpreis gilt.",
+    "Оставьте поле пустым, чтобы при бронировании с оплатой за человека применялась цена для взрослого.",
+    "Kişi başı rezervasyonlarda yetişkin fiyatını uygulamak için boş bırakın."
+  ],
+  "editChildPriceFor": [
+    "Edit child price for {name}",
+    "Modifica il prezzo bambino per {name}",
+    "Editar el precio infantil de {name}",
+    "Modifier le tarif enfant pour {name}",
+    "Kinderpreis für {name} ändern",
+    "Изменить цену для ребёнка для экскурсии «{name}»",
+    "{name} için çocuk fiyatını düzenle"
+  ],
   "translationsShort": [
     "Languages",
     "Lingue",

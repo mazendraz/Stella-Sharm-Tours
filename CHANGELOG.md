@@ -6,8 +6,21 @@
 - **Old release images are pruned after every healthy deploy** (audit 2026-12 OPS-06). The newest three releases plus current and previous keep their images, so rollback still works; dangling layers are removed. A failed prune never fails the deploy.
 - **Staging retired** (audit 2026-12, owner decision). Builds on the direct production release: removed the staging compose overlay, Caddy staging block and `stella_gateway` network, the staging restore/refresh scripts and timer, and the staging gate verifier; `lib.sh`, `deploy.sh`, `deploy-release.sh` and `configure.mjs` accept production only. `scrub-staging.sql` is now `scrub-local-copy.sql` for local test copies. Operations suite: 12 scenarios (new: staging refused, wrong database refused).
 - **Faster releases straight to production** (owner request, 2026-12-02, [ADR 0002](docs/adr/0002-direct-production-release.md)). A merged pull request now reaches the site in about 25 minutes instead of 3–4 hours. The checks run as parallel jobs (lint, security, typecheck + build, unit, integration, browser suite per viewport with cached Chromium, full-stack E2E) behind the single required `verify` check, once per pull request and once on the merged commit. That run builds the production images once and tests those exact images before deploying them. The `develop` branch, the staging release step, `infra/accept-staging.sh` and the duplicate runs on pushes and tags are gone. Tags no longer rebuild, retest or deploy. New safeguards: production refuses commits not on `origin/main` and images whose revision label does not match; an external smoke test after each deploy rolls back automatically on failure; and rollback or redeploy is a workflow button. The restore drill now migrates with the release production runs. Markdown-only documentation changes skip the test jobs (lint and security scans still run).
+- Faster photos and videos. Public media is now cached by browsers for one hour (`Cache-Control: public, max-age=3600`) instead of being re-checked on every view; a rights withdrawal reaches visitors who already hold a copy within that hour. Videos are encoded with a capped bitrate (H.264 high, CRF 28, max 1.5 Mbps, preset slow), cutting a 20-second hero clip from 3–7 MB to about 1–2 MB. The homepage hero preloads the next slide's video while the current one plays. Run `pnpm media:reprocess-videos` once to re-encode existing videos.
+
+- New Stella compass logo (v2) everywhere: website header (light and over-hero versions), footer, admin sidebar and sign-in, favicons, app icons, maskable icon and the social share image. Source SVGs are in `assets/brand/source-v2/`; the previous logo files are kept in `assets/_backup-v1/logo-v1/`.
+
+- Redesigned the admin around daily requests, trip pricing, visibility and content tasks. Added a resumable trip wizard, Arabic dashboard UI, and interactive guides that wait for real save results.
+
+- Interactive guides keep going across pages and reloads, stay inside open dialogs and wait for the real save. The Help button no longer covers page actions on phones and hides during a guide. The price guide now works on existing trips. The Trips tab reads “Trip categories”, request detail has a page heading on phones and tablets, and blank translated text is no longer served as empty English.
+
+- A partly failed Undo now keeps only the changes still to be reverted and offers Undo again for them. Guides that end with a save confirm the save and offer a way back to the overview.
 
 - Added the Assal VIP boat trip to Ras Mohammed and White Island at €45 per person, with optional scuba diving and two cabin choices, four owner photos and an owner video. Trip copy and photo descriptions are available in all seven core languages.
+
+- Added four vehicle photos to the fleet gallery and verified all twelve photo descriptions in the seven core languages.
+
+- Staff can set or clear each trip’s child price in Trips & prices or the trip editor. Per-person booking estimates use the adult rate when no child rate applies and treat a child price of zero as free.
 
 - Admin buttons show focus rings during keyboard navigation. Request statuses scroll in one row, and the Collections header uses a labeled archive control.
 

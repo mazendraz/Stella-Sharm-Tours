@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 const source = JSON.parse(
   await readFile(
     new URL('../data/i18n/admin-ui.json', import.meta.url),
@@ -45,6 +45,32 @@ Object.assign(
   ),
 );
 const locales = ['en', 'it', 'es', 'fr', 'de', 'ru', 'tr'];
+const handoffDir = new URL('../data/i18n/', import.meta.url);
+const files = (await readdir(handoffDir)).sort();
+const arabic = {};
+for (const file of files) {
+  if (/^admin-arabic-.*\.json$/.test(file))
+    Object.assign(
+      arabic,
+      JSON.parse(await readFile(new URL(file, handoffDir), 'utf8')),
+    );
+}
+for (const file of files) {
+  if (!/^admin-handoff-.*\.json$/.test(file)) continue;
+  const messages = JSON.parse(
+    await readFile(new URL(file, handoffDir), 'utf8'),
+  );
+  for (const [key, values] of Object.entries(messages)) {
+    if (
+      values.length !== 8 ||
+      typeof values[7] !== 'string' ||
+      !values[7].trim()
+    )
+      throw new Error('Missing Arabic admin translation: ' + key);
+    source[key] = values.slice(0, 7);
+    arabic[key] = values[7];
+  }
+}
 for (const [key, values] of Object.entries(source))
   if (
     values.length !== 7 ||
@@ -65,6 +91,10 @@ for (const [index, locale] of locales.entries())
       2,
     ) + '\n',
   );
+await writeFile(
+  new URL('../apps/admin/messages/ar.json', import.meta.url),
+  JSON.stringify(arabic, null, 2) + '\n',
+);
 await mkdir(new URL('../apps/admin/public/', import.meta.url), {
   recursive: true,
 });
@@ -72,11 +102,16 @@ await writeFile(
   new URL('../apps/admin/public/offline-messages.json', import.meta.url),
   JSON.stringify(
     Object.fromEntries(
-      locales.map((locale, index) => [
+      [...locales, 'ar'].map((locale, index) => [
         locale,
         Object.fromEntries(
           ['offline', 'requests', 'trips', 'prices', 'media', 'more'].map(
-            (key) => [key, source[key][index]],
+            (key) => [
+              key,
+              locale === 'ar'
+                ? (arabic[key] ?? source[key][0])
+                : source[key][index],
+            ],
           ),
         ),
       ]),

@@ -46,6 +46,7 @@ export function CreateDialog({
   return (
     <Modal title={title} onClose={onClose} size="sm">
       <form
+        data-guide="create-form"
         noValidate
         onSubmit={async (event) => {
           event.preventDefault();

@@ -1072,7 +1072,7 @@ main#main {
   width: auto;
 }
 .sidebar-logo .brand-word {
-  height: 28px;
+  height: 22px;
   width: auto;
 }
 .sidebar-nav {
@@ -3166,7 +3166,7 @@ a.activity-link:hover .activity-text {
     height: 34px;
   }
   .sidebar-logo .brand-word {
-    height: 24px;
+    height: 19px;
   }
   .sidebar .nav-link {
     padding-block: 4px;
@@ -3770,6 +3770,19 @@ input:-webkit-autofill:focus {
 .inline-price-editor p {
   margin: 0;
 }
+.trip-inline-prices,
+.trip-inline-child {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-inline-size: 0;
+}
+.trip-inline-prices {
+  gap: 8px;
+}
+.trip-inline-prices .inline-price-editor {
+  justify-self: stretch;
+}
 .inline-price-editor .btn,
 .inline-price-editor .inline-input {
   min-height: 44px;
@@ -3916,6 +3929,47 @@ input:-webkit-autofill:focus {
 }
 .overview-request-actions .overview-whatsapp:hover {
   background: #0d713b;
+}
+.overview-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.overview-actions .btn {
+  justify-content: start;
+  gap: 10px;
+  min-block-size: 48px;
+  inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+.overview-request-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.overview-alert {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 16px;
+  background: var(--surface);
+}
+.editor-save-state {
+  margin-block: 0 12px;
+  padding-inline: var(--page-pad, 16px);
+}
+html[dir='rtl'] body {
+  font-family: Tahoma, Arial, sans-serif;
+}
+[dir='rtl']
+  :is(.back-link, .more-link, .simple-row)
+  :is(.lucide-arrow-left, .lucide-chevron-right) {
+  transform: scaleX(-1);
 }
 .waiting-long {
   color: var(--red);

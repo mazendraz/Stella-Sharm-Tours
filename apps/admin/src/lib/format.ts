@@ -1,4 +1,3 @@
-import type { Locale } from '@stella/shared';
 import { isDisplayCurrency } from '@stella/shared/display-currency';
 
 /** The business runs in Egypt: every date/time shown to staff is Cairo time. */
@@ -10,7 +9,7 @@ export const TZ = 'Africa/Cairo';
  */
 export function money(
   amount: number | string | null | undefined,
-  locale: Locale,
+  locale: string,
   currency: string = 'EUR',
 ): string | null {
   if (amount === null || amount === undefined || amount === '') return null;
@@ -33,7 +32,7 @@ const toDate = (value: string | Date) =>
   value instanceof Date ? value : new Date(value);
 
 /** "Sun 16 Nov" for a calendar date (YYYY-MM-DD) — no timezone shift. */
-export function dayLabel(isoDate: string, locale: Locale) {
+export function dayLabel(isoDate: string, locale: string) {
   const [y, m, d] = isoDate.slice(0, 10).split('-').map(Number);
   return new Intl.DateTimeFormat(locale, {
     weekday: 'short',
@@ -50,7 +49,7 @@ export function addDays(isoDate: string, days: number) {
     .slice(0, 10);
 }
 
-export function dateTime(value: string | Date, locale: Locale) {
+export function dateTime(value: string | Date, locale: string) {
   return new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -58,7 +57,7 @@ export function dateTime(value: string | Date, locale: Locale) {
   }).format(toDate(value));
 }
 
-export function dateOnly(value: string | Date, locale: Locale) {
+export function dateOnly(value: string | Date, locale: string) {
   return new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',
@@ -67,7 +66,7 @@ export function dateOnly(value: string | Date, locale: Locale) {
   }).format(toDate(value));
 }
 
-export function timeOnly(value: string | Date, locale: Locale) {
+export function timeOnly(value: string | Date, locale: string) {
   return new Intl.DateTimeFormat(locale, {
     timeStyle: 'short',
     timeZone: TZ,
@@ -75,7 +74,7 @@ export function timeOnly(value: string | Date, locale: Locale) {
 }
 
 /** "2 hours ago", "yesterday", "in 3 days". */
-export function relative(value: string | Date, locale: Locale) {
+export function relative(value: string | Date, locale: string) {
   const diff = (toDate(value).getTime() - Date.now()) / 1000,
     abs = Math.abs(diff),
     format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
