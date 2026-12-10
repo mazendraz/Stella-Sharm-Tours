@@ -232,27 +232,20 @@ if bash "$repo/infra/deploy-release.sh" production --rollback > "$STELLA_ROOT/re
 grep -Fq 'No previous release recorded' "$STELLA_ROOT/result"
 echo 'PASS: the release entry point deploys merged commits and rolls back with the previous release files.'
 
-new_case admin-gate
-export FAKE_GATE_MISSING=1
+new_case admin-api-origin
+# Staff sign in with e-mail and password only (2026-12-10): no browser
+# password is created; the staff API still follows the release's proxy.
 printf 'ADMIN_HOST=admin.stella.test\nAPI_HOST=api.stella.test\n' >> "$STELLA_ROOT/production/compose.env"
 printf 'SITE_URL=https://stella.test\nPUBLIC_API_URL=https://api.stella.test\n' > "$STELLA_ROOT/production/env/admin.env"
 bash "$repo/infra/deploy.sh" production "$sha_c" > "$STELLA_ROOT/result" 2>&1
 grep -qx 'PUBLIC_API_URL=https://admin.stella.test' "$STELLA_ROOT/production/env/admin.env"
-grep -q 'basic_auth' "$STELLA_ROOT/gate-snippet" && grep -q 'syntheticsynthetichash' "$STELLA_ROOT/gate-snippet"
-[[ $(stat -c %a "$STELLA_ROOT/production/env/admin-gate.txt") == 600 ]]
-grep -q '^password: ' "$STELLA_ROOT/production/env/admin-gate.txt"
-password=$(sed -n 's/^password: //p' "$STELLA_ROOT/production/env/admin-gate.txt")
-if grep -rqF -- "$password" "$FAKE_TRACE" "$STELLA_ROOT/result" "$STELLA_ROOT/gate-snippet"; then exit 1; fi
-# A second deploy keeps the existing password.
-cp "$STELLA_ROOT/production/env/admin-gate.txt" "$STELLA_ROOT/gate-before"
-bash "$repo/infra/deploy.sh" production "$sha_a" >> "$STELLA_ROOT/result" 2>&1
-cmp -s "$STELLA_ROOT/gate-before" "$STELLA_ROOT/production/env/admin-gate.txt"
-# Rolling back to a release without the gate points the admin at the API host again.
-sed -i '/stella:admin-gate/d' "$STELLA_ROOT/production/releases/$sha_c/proxy/Caddyfile"
+[[ ! -e "$STELLA_ROOT/production/env/admin-gate.txt" ]]
+if grep -q 'hash-password' "$FAKE_TRACE"; then exit 1; fi
+# Rolling back to a release without the marker points the admin at the API host again.
+sed -i '/stella:admin-api-origin/d' "$STELLA_ROOT/production/releases/$sha_c/proxy/Caddyfile"
 bash "$repo/infra/deploy.sh" production --rollback >> "$STELLA_ROOT/result" 2>&1
 grep -qx 'PUBLIC_API_URL=https://api.stella.test' "$STELLA_ROOT/production/env/admin.env"
-unset FAKE_GATE_MISSING
-echo 'PASS: the admin gate password is created once on the server, kept out of logs, and the admin API origin follows the release.'
+echo 'PASS: no admin browser password is created, and the admin API origin follows the release.'
 
 new_case alert
 export STELLA_ALERT_WEBHOOK_FILE="$STELLA_ROOT/webhook-url"

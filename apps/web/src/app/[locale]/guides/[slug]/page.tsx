@@ -1,5 +1,9 @@
 import { notFound } from 'next/navigation';
-import { getFormatter, getTranslations } from 'next-intl/server';
+import {
+  getFormatter,
+  getTranslations,
+  setRequestLocale,
+} from 'next-intl/server';
 import { parseBody } from '@stella/shared/content';
 import { ApiError, getContentPage, getSite, getTrip } from '@/lib/api';
 import { metadataFor, JsonLd } from '@/lib/seo';
@@ -28,6 +32,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale, slug } = await params,
     page = await load(slug, locale);
   return metadataFor(
@@ -39,11 +44,19 @@ export async function generateMetadata({
   );
 }
 
+// Built on the first visit, then served from the page cache until the worker
+// refreshes it (audit 2026-12 PERF-02). Without this export Next renders the
+// route for every visitor. Nothing is built ahead: the API is not reachable
+// at build time.
+export function generateStaticParams() {
+  return [];
+}
 export default async function GuidePage({
   params,
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale, slug } = await params,
     page = await load(slug, locale),
     [t, format, site] = await Promise.all([

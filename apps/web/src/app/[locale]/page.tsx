@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import { HomeTripStories } from '@/components/home-trip-stories';
 import { eligibleSlides } from '@stella/shared/hero';
 import { WhatsAppIcon } from '@/components/whatsapp-icon';
@@ -6,7 +5,7 @@ import { cardTrip, navCollection } from '@stella/shared/card-trip';
 import type { Slide } from '@stella/shared/public-contract';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowUpRight, Car, UserRound, Clock, Route } from 'lucide-react';
 import { getSite, getCollections } from '@/lib/api';
 import { StoryHero } from '@/components/story-hero';
@@ -35,6 +34,7 @@ export default async function Home({
 }: {
   params: Promise<{ locale: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale } = await params,
     t = await getTranslations();
   let site, collections;
@@ -87,9 +87,10 @@ export default async function Home({
               </section>
             )}
             <WhyUs />
-            <Suspense fallback={null}>
-              <HomeTripStories locale={locale} />
-            </Suspense>
+            {/* No Suspense boundary here: one that resolves after the shell
+                is streamed with React's inline $RC script, which has no CSP
+                hash, so the browser blocks it (audit PERF-02 follow-up). */}
+            <HomeTripStories locale={locale} />
             <section className="section" id="journeys">
               <Reveal>
                 <p className="kicker section-kicker">{t('journeys')}</p>

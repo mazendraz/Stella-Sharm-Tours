@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import { coreLocaleOptions } from '@stella/shared';
 import { getSite } from './api';
 import { siteOrigin } from './env';
@@ -93,14 +92,11 @@ export async function metadataFor(
       : { index: false, follow: true },
   };
 }
-export async function JsonLd({ value }: { value: unknown }) {
-  const nonce = (await headers()).get('x-nonce') ?? undefined;
+// JSON-LD is a data block, not a script: the CSP does not apply to it, so it
+// needs no nonce or hash and the page stays static (audit 2026-12 PERF-02).
+export function JsonLd({ value }: { value: unknown }) {
   return (
     <script
-      nonce={nonce}
-      // Browsers hide nonce values from the DOM after parsing, so React sees
-      // nonce="" on hydration. The server value is the one that counts.
-      suppressHydrationWarning
       type="application/ld+json"
       dangerouslySetInnerHTML={{
         __html: JSON.stringify(value).replace(/</g, '\\u003c'),

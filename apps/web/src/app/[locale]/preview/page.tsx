@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { TripView } from '@/components/trip-view';
 import { CollectionView } from '@/components/collection-view';
 import { previewData } from '@/lib/preview';
@@ -14,6 +14,7 @@ export default async function PreviewPage({
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ token?: string | string[] }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale } = await params;
   const data = await previewData(locale, (await searchParams).token);
   const t = await getTranslations();

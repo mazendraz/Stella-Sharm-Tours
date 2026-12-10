@@ -31,6 +31,7 @@ import {
 import type { Config } from './config';
 import type { ApiEnv } from './types';
 import { cairoDate } from '@stella/shared/booking';
+import { isCoreLocale } from '@stella/shared';
 import { notifyCatalogChange, type CatalogCache } from './catalog-cache';
 import { loadCatalog, loadLiveLocales } from './catalog';
 import {
@@ -331,12 +332,21 @@ export function createApp(
     }
   });
   // Public reads share one built catalog per locale and Cairo day.
-  const cachedCatalog = (locale: string) =>
-    catalogCache
+  // An unknown locale is refused before a catalog is built or cached, so
+  // made-up ?locale= values cannot each cost a full build and a cache entry.
+  // Core locales are always live; others need the two i18n settings rows.
+  const cachedCatalog = async (locale: string) => {
+    if (
+      !isCoreLocale(locale) &&
+      !(await loadLiveLocales(db)).some(({ code }) => code === locale)
+    )
+      fail(404, 'LOCALE_NOT_FOUND');
+    return catalogCache
       ? catalogCache.get(locale + '|' + cairoDate(), () =>
           loadCatalog(db, locale, cfg.MEDIA_PUBLIC_URL),
         )
       : loadCatalog(db, locale, cfg.MEDIA_PUBLIC_URL);
+  };
   const catalog = async (c: import('hono').Context<ApiEnv>) => {
     const params = new URL(c.req.url).searchParams;
     if ([...params.keys()].some((k) => params.getAll(k).length > 1))

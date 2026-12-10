@@ -4487,3 +4487,16 @@ input[type='search']::-webkit-search-decoration {
     padding: 22px 24px;
   }
 }
+
+/* Prices on English pages: every currency in one grid cell, sized by the
+   widest; the browser only switches visibility (no layout shift). */
+.price-swap {
+  display: inline-grid;
+}
+.price-swap > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.price-swap > [data-shown] {
+  visibility: visible;
+}
