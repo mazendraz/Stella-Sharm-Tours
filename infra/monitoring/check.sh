@@ -43,6 +43,15 @@ if [[ "$ENVIRONMENT" == production ]]; then
   else
     [[ -f "$DATA_DIR/backups/last-offsite-success" && $(find "$DATA_DIR/backups/last-offsite-success" -mmin -1560 -print) ]] || { echo 'Encrypted off-site backup overdue/unconfigured (set OFFSITE_BACKUP=pending in compose.env to defer)' >&2; exit 1; }
   fi
+  # £/$ prices use the last ECB rate for up to 10 days, then fall back to
+  # euros. ECB skips weekends and holidays (at most 4 days), so a rate older
+  # than 6 days means fx.refresh is failing: alert before the fallback.
+  fx_age=$(compose exec -T postgres psql -U stella_migrate -d "$POSTGRES_DB" -tAc "SELECT coalesce((SELECT current_date - (value->>'date')::date FROM settings WHERE key = 'exchange_rates'), -1)" | tr -d '[:space:]')
+  if [[ "$fx_age" == -1 ]]; then
+    echo 'WARNING: no exchange rate stored yet; £/$ visitors see euros.' >&2
+  elif [[ "$fx_age" =~ ^[0-9]+$ && "$fx_age" -gt 6 ]]; then
+    echo "Exchange rate is $fx_age days old (fx.refresh failing; euros shown after 10 days)" >&2; exit 1
+  fi
   # Failures must reach a person, not only the local journal (audit INF-01).
   # The file is root-only (0600); its directory must stay traversable (0711).
   # TODO(INF-01): make a missing webhook fatal once it is installed on the server.

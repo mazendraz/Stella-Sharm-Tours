@@ -70,6 +70,7 @@ export async function calculateBookingQuote(db: Reader, input: QuoteInput) {
             'request_rules',
             'pickup_areas',
             'contacts',
+            'exchange_rates',
           ]),
         )
     ).map((row) => [row.key, row.value]),

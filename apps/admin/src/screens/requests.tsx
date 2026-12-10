@@ -626,6 +626,7 @@ function RequestDetail({
     row.estimateEur as string | null,
     uiLocale,
     row.currency as string | undefined,
+    row.displayRate as string | null | undefined,
   );
   const anonymized = !!row.anonymizedAt;
   const status = String(row.status);

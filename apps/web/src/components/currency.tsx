@@ -1,13 +1,16 @@
 'use client';
 import { createContext, useContext, type ReactNode } from 'react';
-import type { DisplayCurrency } from '@stella/shared/display-currency';
-const Currency = createContext<DisplayCurrency>('EUR');
-/** The sign shown next to every price; chosen by the server per request. */
+import {
+  euroDisplay,
+  type PriceDisplay,
+} from '@stella/shared/display-currency';
+const Currency = createContext<PriceDisplay>(euroDisplay);
+/** Currency and euro rate for every price; chosen by the server per request. */
 export function CurrencyProvider({
   currency,
   children,
 }: {
-  currency: DisplayCurrency;
+  currency: PriceDisplay;
   children: ReactNode;
 }) {
   return <Currency.Provider value={currency}>{children}</Currency.Provider>;

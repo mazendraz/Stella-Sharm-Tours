@@ -17,7 +17,11 @@ import {
 } from '@stella/shared/i18n/booking-messages';
 import { isCoreLocale } from '@stella/shared';
 import { whatsappNumberFor } from '@stella/shared/whatsapp';
-import { displayCurrencyFor } from '@stella/shared/display-currency';
+import {
+  displayCurrencyFor,
+  priceDisplay,
+  usableExchangeRates,
+} from '@stella/shared/display-currency';
 import { bookingGuests } from '@stella/shared/i18n/guests';
 import { calculateBookingQuote } from './booking-quote';
 import { consume } from './rate';
@@ -163,6 +167,16 @@ function persistRequest(
       if (selected.some(({ invalidPrice }) => invalidPrice))
         fail(422, 'INVALID_PRICE');
       const estimate = quote.estimate_eur;
+      // English pages follow the visitor's region (£, $ or €), so the client
+      // says which one it showed. Every other language has a fixed currency
+      // (RU/TR $, the rest €) that the client cannot change. Without a usable
+      // rate the page showed euros, so the request records euros too.
+      const shown = priceDisplay(
+        b.locale.split('-')[0] === 'en'
+          ? (b.currency ?? 'EUR')
+          : displayCurrencyFor(b.locale, null),
+        usableExchangeRates(settings.exchange_rates),
+      );
       const scheduleReview = selected.some(({ trip, details }) => {
         if (!trip.runDays?.length) return false;
         const date = new Date(details.service_date + 'T12:00:00Z');
@@ -250,13 +264,8 @@ function persistRequest(
               .filter(Boolean)
               .join('\n') || null,
           estimateEur: estimate === null ? null : String(estimate),
-          // English pages follow the visitor's region (£, $ or €), so the
-          // client says which one it showed. Every other language has a fixed
-          // currency (RU/TR $, the rest €) that the client cannot change.
-          currency:
-            b.locale.split('-')[0] === 'en'
-              ? (b.currency ?? 'EUR')
-              : displayCurrencyFor(b.locale, null),
+          currency: shown.currency,
+          displayRate: String(shown.rate),
           ipHash,
           userAgent: userAgent.slice(0, 300),
           internalNote: scheduleReview ? storedScheduleNotice : null,

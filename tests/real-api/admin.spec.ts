@@ -95,6 +95,9 @@ test('authenticated API price and hero edits invalidate web caches, and Undo res
         })
       ).status,
     ).toBe(200);
+    // This test is about cache invalidation, so read prices in euros: a US or
+    // UK browser now sees the converted $/£ amount (live exchange rates).
+    await page.setExtraHTTPHeaders({ 'Accept-Language': 'en-IE,en;q=0.9' });
     await page.goto('/en/t/tiran-island-boat');
     await expect(page.locator('.price-row').first()).toContainText('35');
     expect(
