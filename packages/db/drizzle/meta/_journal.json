@@ -155,6 +155,13 @@
       "when": 1796864875323,
       "tag": "0023_restore_two_step_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796905295963,
+      "tag": "0025_catalog_change_notify",
+      "breakpoints": true
     }
   ]
 }
