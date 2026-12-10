@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import { HomeTripStories } from '@/components/home-trip-stories';
 import { eligibleSlides } from '@stella/shared/hero';
 import { WhatsAppIcon } from '@/components/whatsapp-icon';
@@ -88,9 +87,10 @@ export default async function Home({
               </section>
             )}
             <WhyUs />
-            <Suspense fallback={null}>
-              <HomeTripStories locale={locale} />
-            </Suspense>
+            {/* No Suspense boundary here: one that resolves after the shell
+                is streamed with React's inline $RC script, which has no CSP
+                hash, so the browser blocks it (audit PERF-02 follow-up). */}
+            <HomeTripStories locale={locale} />
             <section className="section" id="journeys">
               <Reveal>
                 <p className="kicker section-kicker">{t('journeys')}</p>
