@@ -482,9 +482,10 @@ async function renderMedia(
     const key = createHash('sha256')
       .update(
         JSON.stringify({
-          // Videos moved to version 3 with the capped-bitrate encode; images
-          // keep version 2 so their URLs do not change.
-          version: m.kind === 'video' ? 3 : 2,
+          // Videos moved to version 3 with the capped-bitrate encode and to 4
+          // with the phone-clip size budget; images keep version 2 so their
+          // URLs do not change. Any change to encoded bytes needs a new version.
+          version: m.kind === 'video' ? 4 : 2,
           encoder,
           hash: m.sha256,
           enhance: m.autoEnhance,
