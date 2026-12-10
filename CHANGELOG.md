@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Staff e-mail can no longer fail silently** (audit 2026-12 OPS-02). The worker verifies the SMTP login at start and hourly (`/tmp/worker-mail-status`); the 5-minute monitor fails, and so alerts, when it is not `ok` or when any `notify.*` job failed in the last 24 h (during a deploy it only warns). `configure.mjs` now writes `SMTP_USER`/`SMTP_PASSWORD` placeholders, which the worker reports as unconfigured.
 - Faster photos and videos. Public media is now cached by browsers for one hour (`Cache-Control: public, max-age=3600`) instead of being re-checked on every view; a rights withdrawal reaches visitors who already hold a copy within that hour. Videos are encoded with a capped bitrate (H.264 high, CRF 28, max 1.5 Mbps, preset slow), cutting a 20-second hero clip from 3–7 MB to about 1–2 MB. The homepage hero preloads the next slide's video while the current one plays. Run `pnpm media:reprocess-videos` once to re-encode existing videos.
 
 - New Stella compass logo (v2) everywhere: website header (light and over-hero versions), footer, admin sidebar and sign-in, favicons, app icons, maskable icon and the social share image. Source SVGs are in `assets/brand/source-v2/`; the previous logo files are kept in `assets/_backup-v1/logo-v1/`.

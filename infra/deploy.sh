@@ -70,7 +70,7 @@ if ! compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile; then
   recover
   exit 1
 fi
-if ! bash "$STELLA_REPO/infra/monitoring/check.sh" "$ENVIRONMENT"; then
+if ! STELLA_CHECK_CONTEXT=deploy bash "$STELLA_REPO/infra/monitoring/check.sh" "$ENVIRONMENT"; then
   recover
   exit 1
 fi
