@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
+import { connectionHints, heroVideoAllowed } from '@/lib/hero-video-policy';
 import {
   Pause,
   Play,
@@ -151,9 +152,17 @@ export function StoryHero({
       ? ((desktop ? s.cover?.video?.horizontal : s.cover?.video?.vertical) ??
         null)
       : null;
-  const saveData = () =>
-    !!(navigator as Navigator & { connection?: { saveData?: boolean } })
-      .connection?.saveData;
+  // Distinct clips loaded in this page view (bandwidth budget, see
+  // lib/hero-video-policy.ts).
+  const played = useRef(new Set<string>());
+  const videoOk = (s: Slide | null | undefined) =>
+    !!s &&
+    heroVideoAllowed({
+      slideId: s.id,
+      played: played.current,
+      reducedMotion: reduce,
+      connection: connectionHints(),
+    });
   function show(next: number) {
     if (!filtered.length) return;
     const to = (next + filtered.length) % filtered.length;
@@ -237,7 +246,7 @@ export function StoryHero({
   // follows the video's own time. An image slide uses its duration_s.
   useEffect(() => {
     if (!active || paused) return;
-    const expectsVideo = !!sourceOf(active) && !saveData();
+    const expectsVideo = !!sourceOf(active) && videoOk(active);
     let frame = 0,
       last = performance.now();
     const tick = (now: number) => {
@@ -277,7 +286,7 @@ export function StoryHero({
   // (and its playing video) while it fades out under the new one.
   const upcoming = count > 1 ? filtered[(current + 1) % count] : undefined,
     nextSource =
-      !reduce && started === active.id && upcoming && !saveData()
+      started === active.id && upcoming && videoOk(upcoming)
         ? sourceOf(upcoming)
         : null;
   const layers = (
@@ -309,7 +318,7 @@ export function StoryHero({
           <HeroLayer
             key={slide.id}
             slide={slide}
-            source={reduce || saveData() ? null : sourceOf(slide)}
+            source={videoOk(slide) ? sourceOf(slide) : null}
             active={!leaving}
             fadeIn={!leaving && !!previous}
             first={filtered[0]?.id === slide.id && !previous}
@@ -321,7 +330,10 @@ export function StoryHero({
               if (!leaving) finish();
             }}
             onStarted={() => {
-              if (!leaving) setStarted(slide.id);
+              if (!leaving) {
+                played.current.add(slide.id);
+                setStarted(slide.id);
+              }
             }}
           />
         ))}
