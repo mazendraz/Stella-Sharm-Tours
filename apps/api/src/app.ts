@@ -30,6 +30,8 @@ import {
 } from '@stella/shared/booking';
 import type { Config } from './config';
 import type { ApiEnv } from './types';
+import { cairoDate } from '@stella/shared/booking';
+import { notifyCatalogChange, type CatalogCache } from './catalog-cache';
 import { loadCatalog, loadLiveLocales } from './catalog';
 import {
   createRequest,
@@ -86,7 +88,9 @@ export function createApp(
   db: Database,
   cfg: Config,
   onUnexpected: (error: unknown, route: string) => void = () => {},
+  options: { catalogCache?: CatalogCache } = {},
 ) {
+  const catalogCache = options.catalogCache;
   const app = new OpenAPIHono<ApiEnv>(),
     auth = authService(db, cfg);
   app.use('*', async (c, next) =>
@@ -176,11 +180,19 @@ export function createApp(
   // Any admin write can change what media is public (rights, archive, undo).
   // Admin writes are rare, so drop every cached media decision after one.
   app.use('/v1/admin/*', async (c, next) => {
+    const write = !['GET', 'HEAD', 'OPTIONS'].includes(c.req.method);
     try {
       await next();
     } finally {
-      if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method))
-        mediaAccess.clear();
+      if (write) mediaAccess.clear();
+    }
+    // Prices, trips, texts or media may have changed: drop the cached catalog
+    // here and in every other API process. Refused requests change nothing.
+    if (write && catalogCache && c.res.status < 400) {
+      catalogCache.clear();
+      await notifyCatalogChange(db).catch((error: unknown) =>
+        onUnexpected(error, 'catalog-notify'),
+      );
     }
   });
   // The web server reads with one of two HMAC identities, each with its own
@@ -308,17 +320,20 @@ export function createApp(
       return c.json({ status: 'unavailable' }, 503);
     }
   });
+  // Public reads share one built catalog per locale and Cairo day.
+  const cachedCatalog = (locale: string) =>
+    catalogCache
+      ? catalogCache.get(locale + '|' + cairoDate(), () =>
+          loadCatalog(db, locale, cfg.MEDIA_PUBLIC_URL),
+        )
+      : loadCatalog(db, locale, cfg.MEDIA_PUBLIC_URL);
   const catalog = async (c: import('hono').Context<ApiEnv>) => {
     const params = new URL(c.req.url).searchParams;
     if ([...params.keys()].some((k) => params.getAll(k).length > 1))
       fail(422, 'INVALID_QUERY');
     const parsed = query.safeParse(c.req.query());
     if (!parsed.success) fail(422, 'INVALID_QUERY');
-    const result = await loadCatalog(
-      db,
-      parsed.data.locale,
-      cfg.MEDIA_PUBLIC_URL,
-    );
+    const result = await cachedCatalog(parsed.data.locale);
     if (!result.site.locales.some((l) => l.code === parsed.data.locale))
       fail(404, 'LOCALE_NOT_FOUND');
     return result;
@@ -338,9 +353,13 @@ export function createApp(
     if (!parsed.success) fail(422, 'INVALID_QUERY');
     const { locale, slugs } = parsed.data;
     const requestedTrips = [...new Set(slugs.split(','))];
-    const result = await loadCatalog(db, locale, cfg.MEDIA_PUBLIC_URL, {
-      requestedTrips,
-    });
+    // The full cached catalog holds every published trip, so a lookup in it
+    // gives the same answer as loading only the requested ones.
+    const result = catalogCache?.active
+      ? await cachedCatalog(locale)
+      : await loadCatalog(db, locale, cfg.MEDIA_PUBLIC_URL, {
+          requestedTrips,
+        });
     if (!result.site.locales.some(({ code }) => code === locale))
       fail(404, 'LOCALE_NOT_FOUND');
     const trips = new Map(result.trips.map((trip) => [trip.slug, trip]));

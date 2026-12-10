@@ -6,6 +6,7 @@ import { summarizeError } from '@stella/shared/error-summary';
 import { relative, resolve, isAbsolute } from 'node:path';
 import { connectDatabase } from '@stella/db';
 import { createApp } from './app';
+import { createCatalogCache, listenForCatalogChanges } from './catalog-cache';
 import { reapplyErasures } from './privacy';
 import { loadConfig } from './config';
 const cfg = loadConfig();
@@ -22,14 +23,26 @@ if (
   );
 const logger = pino({ level: cfg.LOG_LEVEL }),
   { db, pool } = connectDatabase(cfg.DATABASE_URL),
-  app = createApp(db, cfg, (error, route) => {
-    // Route pattern and a redacted error summary only: never the request.
-    logger.error(
-      { code: 'unexpected_api_error', route, error: summarizeError(error) },
-      'API operation failed',
-    );
-    void reportOperationalError('api', 'unexpected_api_error');
-  });
+  catalogCache = createCatalogCache(),
+  catalogListener = listenForCatalogChanges(pool, catalogCache, (error) =>
+    logger.warn(
+      { error: summarizeError(error) },
+      'Catalog change listener lost; serving uncached until it reconnects',
+    ),
+  ),
+  app = createApp(
+    db,
+    cfg,
+    (error, route) => {
+      // Route pattern and a redacted error summary only: never the request.
+      logger.error(
+        { code: 'unexpected_api_error', route, error: summarizeError(error) },
+        'API operation failed',
+      );
+      void reportOperationalError('api', 'unexpected_api_error');
+    },
+    { catalogCache },
+  );
 const server = serve(
   { fetch: app.fetch, port: cfg.PORT, hostname: cfg.HOST },
   () => logger.info({ port: cfg.PORT }, 'API ready'),
@@ -50,6 +63,9 @@ reapplyErasures(db, cfg.IP_HASH_SALT).then(
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.once(signal, () => {
     server.close(() => {
-      void pool.end().then(() => process.exit(0));
+      void catalogListener
+        .stop()
+        .then(() => pool.end())
+        .then(() => process.exit(0));
     });
   });
