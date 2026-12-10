@@ -37,6 +37,11 @@ import {
 } from '@stella/shared/booking';
 import { configSchema, type Config } from './config';
 import { createApp } from './app';
+import {
+  createCatalogCache,
+  listenForCatalogChanges,
+  notifyCatalogChange,
+} from './catalog-cache';
 import { hashPrivate, requestStatusToken } from './requests';
 import { createMediaImporter, processMedia, runTool } from './media';
 import { passwordHash, sha, seal, unseal, sessionHash, aad } from './auth';
@@ -5210,5 +5215,120 @@ describe('rate limit proof (audit 2026-12)', () => {
         cfg.ADMIN_ORIGIN,
       ),
     );
+  });
+});
+
+describe('public catalog cache (audit 2026-12 PERF-01)', () => {
+  const until = async (check: () => Promise<boolean>) => {
+    for (let i = 0; i < 100; i++) {
+      if (await check()) return;
+      await new Promise((done) => setTimeout(done, 50));
+    }
+    throw new Error('condition not met within 5 s');
+  };
+  it('serves repeat reads from memory; price edits and unpublishing show at once in every process', async () => {
+    const [trip] = await connection.db
+      .select()
+      .from(s.trips)
+      .where(eq(s.trips.status, 'published'))
+      .limit(1);
+    const target = trip!.slug;
+    const [price] = await connection.db
+      .select()
+      .from(s.tripPrices)
+      .where(eq(s.tripPrices.tripId, trip!.id))
+      .orderBy(s.tripPrices.sort)
+      .limit(1);
+    const before = price!.amountEur;
+    // Two API processes, each with its own cache and listener.
+    const caches = [createCatalogCache(), createCatalogCache()];
+    const listeners = caches.map((cache) =>
+      listenForCatalogChanges(apiConnection.pool, cache),
+    );
+    await Promise.all(listeners.map((l) => l.ready));
+    expect(caches.every((cache) => cache.active)).toBe(true);
+    const apps = caches.map((catalogCache) =>
+      createApp(apiConnection.db, cfg, undefined, { catalogCache }),
+    );
+    const amount = async (server: ReturnType<typeof createApp>) => {
+      const r = await server.request(
+        '/v1/public/trips/' + target + '?locale=en',
+      );
+      if (r.status === 404) return 'gone';
+      const body = (await r.json()) as {
+        prices: { id: string; amount_eur: number | null }[];
+      };
+      return body.prices.find((p) => p.id === price!.id)?.amount_eur;
+    };
+    try {
+      for (const a of apps) await amount(a);
+      const misses = caches[0]!.stats.misses;
+      for (let i = 0; i < 20; i++) await amount(apps[0]!);
+      expect(caches[0]!.stats.misses).toBe(misses);
+      expect(caches[0]!.stats.hits).toBeGreaterThanOrEqual(20);
+
+      // The edit lands in the database; the worker notifies before it asks the
+      // website to refresh. Both processes drop their copy.
+      await connection.db
+        .update(s.tripPrices)
+        .set({ amountEur: '987' })
+        .where(eq(s.tripPrices.id, price!.id));
+      await notifyCatalogChange(workerConnection.db);
+      for (const a of apps) await until(async () => (await amount(a)) === 987);
+
+      await connection.db
+        .update(s.trips)
+        .set({ status: 'draft' })
+        .where(eq(s.trips.id, trip!.id));
+      await notifyCatalogChange(workerConnection.db);
+      for (const a of apps)
+        await until(async () => (await amount(a)) === 'gone');
+
+      // A write with no explicit notice (operator SQL, content fix): the
+      // table triggers of migration 0025 notify at commit.
+      await connection.db
+        .update(s.trips)
+        .set({ status: 'published' })
+        .where(eq(s.trips.id, trip!.id));
+      for (const a of apps) await until(async () => (await amount(a)) === 987);
+      await connection.db
+        .update(s.trips)
+        .set({ status: 'draft' })
+        .where(eq(s.trips.id, trip!.id));
+      for (const a of apps)
+        await until(async () => (await amount(a)) === 'gone');
+
+      // A fresh process (restart) starts empty and reads the database.
+      const restarted = createCatalogCache();
+      const listener = listenForCatalogChanges(apiConnection.pool, restarted);
+      await listener.ready;
+      expect(
+        await amount(
+          createApp(apiConnection.db, cfg, undefined, {
+            catalogCache: restarted,
+          }),
+        ),
+      ).toBe('gone');
+      await listener.stop();
+
+      // Without a listener nothing is cached: no stale data after a lost link.
+      await listeners[1]!.stop();
+      expect(caches[1]!.active).toBe(false);
+      await connection.db
+        .update(s.trips)
+        .set({ status: 'published' })
+        .where(eq(s.trips.id, trip!.id));
+      expect(await amount(apps[1]!)).toBe(987);
+    } finally {
+      await connection.db
+        .update(s.tripPrices)
+        .set({ amountEur: before })
+        .where(eq(s.tripPrices.id, price!.id));
+      await connection.db
+        .update(s.trips)
+        .set({ status: 'published' })
+        .where(eq(s.trips.id, trip!.id));
+      await Promise.all(listeners.map((l) => l.stop()));
+    }
   });
 });

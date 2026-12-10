@@ -1,4 +1,5 @@
 import { isDisplayCurrency } from '@stella/shared/display-currency';
+import { notifyCatalogChange } from './catalog-cache';
 import { PgBoss } from 'pg-boss';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
@@ -357,6 +358,9 @@ export async function revalidateWeb(
   tags: string[],
   send: typeof fetch = fetch,
 ) {
+  // API processes cache the built catalog; clear it before the website
+  // refetches, so the refreshed page never gets the old data back.
+  await notifyCatalogChange(db);
   const values = new Set(tags);
   const tripSlugs = tags
     .filter((tag) => tag.startsWith('trip:'))
