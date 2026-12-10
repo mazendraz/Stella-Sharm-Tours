@@ -43,6 +43,7 @@ if [[ "$ENVIRONMENT" == production ]]; then
 fi
 docker network inspect stella_gateway >/dev/null 2>&1 || docker network create --subnet 172.30.19.0/24 stella_gateway >/dev/null
 compose up -d --wait postgres
+set_admin_api_origin
 bash "$STELLA_REPO/infra/backup/backup.sh" "$ENVIRONMENT"
 if [[ "$rollback" == false ]]; then
   # Expand/contract migrations only. Never roll the schema backwards automatically.
@@ -52,6 +53,7 @@ recover() {
   if [[ -n "$previous" ]]; then
     export RELEASE=$previous
     export PROXY_CONFIG_DIR="$STATE_DIR/$previous/proxy"
+    set_admin_api_origin
     if compose up -d --wait --wait-timeout 180 api worker web admin caddy; then
       echo 'Previous images restored; database retained. Inspect the failed release.' >&2
     else
@@ -66,7 +68,7 @@ if ! compose up -d --wait --wait-timeout 180 api worker web admin caddy; then
   recover
   exit 1
 fi
-if ! compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile; then
+if ! ensure_admin_gate || ! compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile; then
   recover
   exit 1
 fi
