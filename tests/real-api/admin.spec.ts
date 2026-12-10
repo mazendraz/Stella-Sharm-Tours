@@ -14,6 +14,10 @@ const apiOrigin = verification
 const adminOrigin = verification
   ? 'http://localhost:4986'
   : 'http://localhost:3001';
+// This test is about cache invalidation, so prices are read in euros: a US or
+// UK browser sees the converted $/£ amount (live exchange rates). The whole
+// browser is Irish English, so its header and navigator.languages agree.
+test.use({ locale: 'en-IE' });
 test('authenticated API price and hero edits invalidate web caches, and Undo restores both', async ({
   page,
 }, info) => {
@@ -95,9 +99,6 @@ test('authenticated API price and hero edits invalidate web caches, and Undo res
         })
       ).status,
     ).toBe(200);
-    // This test is about cache invalidation, so read prices in euros: a US or
-    // UK browser now sees the converted $/£ amount (live exchange rates).
-    await page.setExtraHTTPHeaders({ 'Accept-Language': 'en-IE,en;q=0.9' });
     await page.goto('/en/t/tiran-island-boat');
     await expect(page.locator('.price-row').first()).toContainText('35');
     expect(
