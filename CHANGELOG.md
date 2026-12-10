@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Phone hero clips within ~1.4 MB** (audit 2026-12). The portrait clip phones play gets a bitrate ceiling from its length (≤1500 kbit/s, floor 400 kbit/s), so clips up to ~27 s stay within 1.4 MB; 9 of the 34 live portrait clips are larger today (up to 7.2 MB). Desktop clips are unchanged. Existing clips shrink after the one-off re-encode (`scripts/reprocess-videos.ts`, production action).
 - **Lighter home hero on phones** (audit 2026-12 bandwidth). Hero videos are skipped on 2G connections (as already for Save-Data and reduced motion), and a page view loads at most three different clips; after that the slides keep rotating as images and clips already watched replay from the browser cache.
 - Faster photos and videos. Public media is now cached by browsers for one hour (`Cache-Control: public, max-age=3600`) instead of being re-checked on every view; a rights withdrawal reaches visitors who already hold a copy within that hour. Videos are encoded with a capped bitrate (H.264 high, CRF 28, max 1.5 Mbps, preset slow), cutting a 20-second hero clip from 3–7 MB to about 1–2 MB. The homepage hero preloads the next slide's video while the current one plays. Run `pnpm media:reprocess-videos` once to re-encode existing videos.
 
