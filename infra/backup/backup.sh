@@ -26,7 +26,15 @@ if [[ -f "$ENV_DIR/backup.env" ]]; then
 fi
 if [[ -n "${RESTIC_REPOSITORY:-}" ]]; then
   # The operator initializes the encrypted repository explicitly once.
-  restic backup --tag "stella-$ENVIRONMENT" "$dump" "$DATA_DIR/media" "$DATA_DIR/originals"
+  # originals/ belongs to the app (uid 1000, mode 750); this job reads it via
+  # the host group stella-media (docs/RUNBOOK.md, backup section).
+  if ! [[ -r "$DATA_DIR/originals" && -x "$DATA_DIR/originals" ]]; then
+    echo "ERROR: cannot read $DATA_DIR/originals as $(id -un); add it to group stella-media (gid 1000) and chmod 750 the folder (docs/RUNBOOK.md)." >&2
+    exit 1
+  fi
+  # quarantine/ holds uploads still being checked (owner-only, transient).
+  restic backup --tag "stella-$ENVIRONMENT" --exclude "$DATA_DIR/originals/quarantine" \
+    "$dump" "$DATA_DIR/media" "$DATA_DIR/originals"
   restic forget --tag "stella-$ENVIRONMENT" --group-by host,tags --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
   touch "$DATA_DIR/backups/last-offsite-success"
 else

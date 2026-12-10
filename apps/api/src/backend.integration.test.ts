@@ -4267,6 +4267,8 @@ describe('media, notifications, jobs and translation privacy', () => {
       .select()
       .from(s.media)
       .where(eq(s.media.id, id));
+    // Group-readable for the off-site backup, never world-readable.
+    expect((await stat(original!.originalPath)).mode & 0o777).toBe(0o640);
     await connection.db
       .update(s.media)
       .set({ status: 'failed' })
@@ -4285,6 +4287,7 @@ describe('media, notifications, jobs and translation privacy', () => {
       );
     expect(queued).toHaveLength(2);
     expect(await readFile(original!.originalPath)).toEqual(bytes);
+    expect((await stat(original!.originalPath)).mode & 0o777).toBe(0o640);
     expect(
       (await editor.call(asset, 'PATCH', { rightsStatus: 'owned' })).status,
     ).toBe(200);
