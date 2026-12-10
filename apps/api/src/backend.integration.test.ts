@@ -1579,12 +1579,16 @@ describe('real PostgreSQL catalog and requests', () => {
   });
   it('enforces IP limits even when forwarded headers are spoofed', async () => {
     const ip = 'rate-' + randomUUID();
-    for (let i = 0; i < 5; i++)
+    for (let i = 0; i < visitorLimits.requestsPerWindow; i++)
       expect(
         (
-          await submit(booking({ phone: '+20102000000' + i }), ip, {
-            'X-Forwarded-For': '198.51.100.' + i,
-          })
+          await submit(
+            booking({ phone: '+2010200000' + String(i).padStart(2, '0') }),
+            ip,
+            {
+              'X-Forwarded-For': '198.51.100.' + i,
+            },
+          )
         ).status,
       ).toBe(201);
     expect(
