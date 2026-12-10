@@ -242,7 +242,7 @@ grep -q 'basic_auth' "$STELLA_ROOT/gate-snippet" && grep -q 'syntheticsynthetich
 [[ $(stat -c %a "$STELLA_ROOT/production/env/admin-gate.txt") == 600 ]]
 grep -q '^password: ' "$STELLA_ROOT/production/env/admin-gate.txt"
 password=$(sed -n 's/^password: //p' "$STELLA_ROOT/production/env/admin-gate.txt")
-! grep -rqF -- "$password" "$FAKE_TRACE" "$STELLA_ROOT/result" "$STELLA_ROOT/gate-snippet"
+if grep -rqF -- "$password" "$FAKE_TRACE" "$STELLA_ROOT/result" "$STELLA_ROOT/gate-snippet"; then exit 1; fi
 # A second deploy keeps the existing password.
 cp "$STELLA_ROOT/production/env/admin-gate.txt" "$STELLA_ROOT/gate-before"
 bash "$repo/infra/deploy.sh" production "$sha_a" >> "$STELLA_ROOT/result" 2>&1
