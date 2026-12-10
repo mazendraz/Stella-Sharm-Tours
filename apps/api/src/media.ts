@@ -21,6 +21,19 @@ import {
 import type { Config } from './config';
 import type { ApiEnv } from './types';
 import { fail } from './errors';
+/** Phones play the portrait clip: keep it within ~1.4 MB whatever its length. */
+export const PHONE_CLIP_BUDGET_BYTES = 1.4 * 1024 * 1024;
+/** Video bitrate ceiling (kbit/s) for one rendition of a clip. */
+export function videoMaxrateKbps(variant: 'mp4_v' | 'mp4_h', seconds: number) {
+  const ceiling = 1500;
+  if (variant !== 'mp4_v') return ceiling;
+  // 10% for the MP4 container and overshoot within the 1 s buffer (a busy
+  // noise clip came out 5% over its rate with a 2 s buffer).
+  const budget = Math.floor(
+    (PHONE_CLIP_BUDGET_BYTES * 8 * 0.9) / 1000 / seconds,
+  );
+  return Math.max(400, Math.min(ceiling, budget));
+}
 export const imageMimes = new Set([
   'image/jpeg',
   'image/png',
@@ -470,9 +483,10 @@ async function renderMedia(
     const key = createHash('sha256')
       .update(
         JSON.stringify({
-          // Videos moved to version 3 with the capped-bitrate encode; images
-          // keep version 2 so their URLs do not change.
-          version: m.kind === 'video' ? 3 : 2,
+          // Videos moved to version 3 with the capped-bitrate encode and to 4
+          // with the phone-clip size budget; images keep version 2 so their
+          // URLs do not change. Any change to encoded bytes needs a new version.
+          version: m.kind === 'video' ? 4 : 2,
           encoder,
           hash: m.sha256,
           enhance: m.autoEnhance,
@@ -633,14 +647,15 @@ async function renderMedia(
           'yuv420p',
           '-profile:v',
           'high',
-          // Capped bitrate keeps a 20s hero clip near 1-2 MB on a phone
-          // connection; CRF alone let busy footage reach 7 MB.
+          // Capped bitrate: CRF alone let busy footage reach 7 MB. The
+          // portrait clip phones play also gets a size budget (audit 2026-12).
           '-crf',
           '28',
           '-maxrate',
-          '1500k',
+          videoMaxrateKbps(name, duration) + 'k',
           '-bufsize',
-          '3000k',
+          // Phone clips: 1 s buffer, so the size budget holds; desktop as before.
+          videoMaxrateKbps(name, duration) * (name === 'mp4_v' ? 1 : 2) + 'k',
           '-preset',
           'slow',
           '-threads',
