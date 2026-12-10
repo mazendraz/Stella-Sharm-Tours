@@ -40,6 +40,7 @@ import { createApp } from './app';
 import { hashPrivate, requestStatusToken } from './requests';
 import { createMediaImporter, processMedia, runTool } from './media';
 import { passwordHash, sha, seal, unseal, sessionHash, aad } from './auth';
+import { visitorLimits } from '@stella/shared/rate-limits';
 import { generateSecret, generateSync } from 'otplib';
 import {
   fakeProvider,
@@ -1581,12 +1582,16 @@ describe('real PostgreSQL catalog and requests', () => {
   });
   it('enforces IP limits even when forwarded headers are spoofed', async () => {
     const ip = 'rate-' + randomUUID();
-    for (let i = 0; i < 5; i++)
+    for (let i = 0; i < visitorLimits.requestsPerWindow; i++)
       expect(
         (
-          await submit(booking({ phone: '+20102000000' + i }), ip, {
-            'X-Forwarded-For': '198.51.100.' + i,
-          })
+          await submit(
+            booking({ phone: '+2010200000' + String(i).padStart(2, '0') }),
+            ip,
+            {
+              'X-Forwarded-For': '198.51.100.' + i,
+            },
+          )
         ).status,
       ).toBe(201);
     expect(
@@ -5046,9 +5051,11 @@ describe('rate limit proof (audit 2026-12)', () => {
     ).toBe(200);
   });
 
-  it('quote: 40 per minute per client, kept across restarts, open again after the window', async () => {
+  it('quote: visitorLimits.quotePerMinute per client, kept across restarts, open again after the window', async () => {
     const ip = 'quote-proof-' + randomUUID();
-    await proveLimit(40, () => post('/v1/requests/quote', {}, ip));
+    await proveLimit(visitorLimits.quotePerMinute, () =>
+      post('/v1/requests/quote', {}, ip),
+    );
     expect(
       (await post('/v1/requests/quote', {}, 'quote-other-' + randomUUID()))
         .status,
@@ -5074,9 +5081,11 @@ describe('rate limit proof (audit 2026-12)', () => {
     expect((await post('/v1/requests/quote', {}, ip)).status).not.toBe(429);
   });
 
-  it('booking submission: 5 per 10 minutes per client', async () => {
+  it('booking submission: visitorLimits.requestsPerWindow per 10 minutes per client', async () => {
     const ip = 'booking-proof-' + randomUUID();
-    await proveLimit(5, () => post('/v1/requests', {}, ip));
+    await proveLimit(visitorLimits.requestsPerWindow, () =>
+      post('/v1/requests', {}, ip),
+    );
     expect(
       (await post('/v1/requests', {}, 'booking-other-' + randomUUID())).status,
     ).not.toBe(429);
@@ -5084,9 +5093,34 @@ describe('rate limit proof (audit 2026-12)', () => {
     expect((await post('/v1/requests', {}, ip)).status).not.toBe(429);
   });
 
-  it('request status: 60 per minute per client', async () => {
+  it('one hotel address: 10 guests booking in the same minute are never blocked', async () => {
+    // Shared hotel Wi-Fi or carrier NAT: 10 guests each adjust the request
+    // sheet 10 times (quotes), send one request and check My Trip with 3 sent
+    // requests, all from one address within one minute.
+    const ip = 'hotel-proof-' + randomUUID();
+    for (let guest = 0; guest < 10; guest++) {
+      for (let change = 0; change < 10; change++)
+        expect(
+          (await post('/v1/requests/quote', {}, ip)).status,
+          'guest ' + guest + ' quote ' + change,
+        ).not.toBe(429);
+      expect(
+        (await post('/v1/requests', {}, ip)).status,
+        'guest ' + guest + ' request',
+      ).not.toBe(429);
+      for (let sent = 0; sent < 3; sent++)
+        expect(
+          (await post('/v1/requests/status', {}, ip)).status,
+          'guest ' + guest + ' status ' + sent,
+        ).not.toBe(429);
+    }
+  });
+
+  it('request status: visitorLimits.statusPerMinute per client', async () => {
     const ip = 'status-proof-' + randomUUID();
-    await proveLimit(60, () => post('/v1/requests/status', {}, ip));
+    await proveLimit(visitorLimits.statusPerMinute, () =>
+      post('/v1/requests/status', {}, ip),
+    );
     expect(
       (await post('/v1/requests/status', {}, 'status-other-' + randomUUID()))
         .status,

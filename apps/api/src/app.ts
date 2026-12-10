@@ -1,4 +1,5 @@
 import { publicStorySchema } from '@stella/shared/story';
+import { visitorLimits } from '@stella/shared/rate-limits';
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { cors } from 'hono/cors';
 import { bodyLimit } from 'hono/body-limit';
@@ -483,7 +484,14 @@ export function createApp(
   });
   app.post('/v1/requests/quote', async (c) => {
     const ipHash = hashPrivate(clientIp(c, cfg), cfg.IP_HASH_SALT);
-    if (!(await consume(db, 'quote-ip:' + ipHash, 40, 60)))
+    if (
+      !(await consume(
+        db,
+        'quote-ip:' + ipHash,
+        visitorLimits.quotePerMinute,
+        60,
+      ))
+    )
       fail(429, 'RATE_LIMITED');
     const body: unknown = await c.req
       .json()

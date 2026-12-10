@@ -22,6 +22,7 @@ import { bookingGuests } from '@stella/shared/i18n/guests';
 import { calculateBookingQuote } from './booking-quote';
 import { consume } from './rate';
 import { fail } from './errors';
+import { visitorLimits } from '@stella/shared/rate-limits';
 export const hashPrivate = (value: string, salt: string) =>
   createHmac('sha256', salt).update(value).digest('hex');
 export function requestRef() {
@@ -78,7 +79,14 @@ export async function createRequest(
     const replay = await replayRequest(db, submission, ipHash);
     if (replay) return replay;
   }
-  if (!(await consume(db, 'request-ip:' + ipHash, 5, 600)))
+  if (
+    !(await consume(
+      db,
+      'request-ip:' + ipHash,
+      visitorLimits.requestsPerWindow,
+      visitorLimits.requestsWindowSeconds,
+    ))
+  )
     fail(429, 'RATE_LIMITED');
   if (!parsed.success) fail(422, 'INVALID_REQUEST');
   const b = parsed.data;
@@ -325,7 +333,14 @@ export async function requestStatus(
   ip: string,
 ): Promise<{ ref: string; status: CustomerRequestStatus }> {
   const ipHash = hashPrivate(ip, cfg.IP_HASH_SALT);
-  if (!(await consume(db, 'request-status-ip:' + ipHash, 60, 60)))
+  if (
+    !(await consume(
+      db,
+      'request-status-ip:' + ipHash,
+      visitorLimits.statusPerMinute,
+      60,
+    ))
+  )
     fail(429, 'RATE_LIMITED');
   const input = (body ?? {}) as { ref?: unknown; token?: unknown };
   const ref = typeof input.ref === 'string' ? input.ref : '';

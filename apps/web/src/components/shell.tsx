@@ -89,13 +89,21 @@ export function Shell({
           .getState()
           .resolveLookup({ ids, locale, attempt, results });
     }
-    const response = fetch(
+    const url =
       '/api/trips?locale=' +
-        encodeURIComponent(locale) +
-        '&slugs=' +
-        ids.map(encodeURIComponent).join(','),
-      { signal: ctrl.signal, cache: 'no-store' },
-    );
+      encodeURIComponent(locale) +
+      '&slugs=' +
+      ids.map(encodeURIComponent).join(',');
+    const lookup = () => fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+    // Many guests can share one hotel or carrier address. If that address is
+    // briefly over its limit, wait as told (at most 15 s) and ask once more
+    // instead of showing the list as unavailable.
+    const response = lookup().then(async (r) => {
+      if (r.status !== 429) return r;
+      const wait = Math.min(Number(r.headers.get('Retry-After')) || 5, 15);
+      await new Promise((done) => setTimeout(done, wait * 1000));
+      return ctrl.signal.aborted ? r : lookup();
+    });
     Promise.all([response, import('@/lib/saved-trips')])
       .then(async ([r, { savedTripsSchema }]) => {
         if (!r.ok) throw new Error('Saved tours could not be loaded');
