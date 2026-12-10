@@ -340,8 +340,17 @@ export function authService(db: Database, cfg: Config) {
       if (
         // Local development only (config.ts refuses the flag elsewhere).
         cfg.DEV_SIMPLE_ADMIN_LOGIN !== 'true' &&
+        // Per IP, and per account *from that IP*: a stranger who knows a staff
+        // e-mail can no longer lock that person out from their own address
+        // (audit SEC-03/SEC-01, 2026-12). Distributed guessing is answered by
+        // two-step verification, not by locking the account.
         (!(await consume(db, 'login-ip:' + ipHash, 20, 900)) ||
-          !(await consume(db, 'login-account:' + accountHash, 5, 900)))
+          !(await consume(
+            db,
+            'login-account-ip:' + accountHash + ':' + ipHash,
+            5,
+            900,
+          )))
       )
         fail(429, 'RATE_LIMITED');
       const user = (

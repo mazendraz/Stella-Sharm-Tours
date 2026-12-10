@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **No more staff lock-out by strangers** (audit 2026-12 SEC-01/SEC-03). The 5-attempts-per-15-minutes login limit now counts per account *and* client address; the 20-per-IP limit stays. Wrong passwords from one address no longer block the same account from another.
 - Faster photos and videos. Public media is now cached by browsers for one hour (`Cache-Control: public, max-age=3600`) instead of being re-checked on every view; a rights withdrawal reaches visitors who already hold a copy within that hour. Videos are encoded with a capped bitrate (H.264 high, CRF 28, max 1.5 Mbps, preset slow), cutting a 20-second hero clip from 3–7 MB to about 1–2 MB. The homepage hero preloads the next slide's video while the current one plays. Run `pnpm media:reprocess-videos` once to re-encode existing videos.
 
 - New Stella compass logo (v2) everywhere: website header (light and over-hero versions), footer, admin sidebar and sign-in, favicons, app icons, maskable icon and the social share image. Source SVGs are in `assets/brand/source-v2/`; the previous logo files are kept in `assets/_backup-v1/logo-v1/`.
