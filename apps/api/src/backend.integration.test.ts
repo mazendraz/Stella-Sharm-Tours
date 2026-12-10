@@ -5375,6 +5375,20 @@ describe('public catalog cache (audit 2026-12 PERF-01)', () => {
       for (const a of apps)
         await until(async () => (await amount(a)) === 'gone');
 
+      // A write with no explicit notice (operator SQL, content fix): the
+      // table triggers of migration 0025 notify at commit.
+      await connection.db
+        .update(s.trips)
+        .set({ status: 'published' })
+        .where(eq(s.trips.id, trip!.id));
+      for (const a of apps) await until(async () => (await amount(a)) === 987);
+      await connection.db
+        .update(s.trips)
+        .set({ status: 'draft' })
+        .where(eq(s.trips.id, trip!.id));
+      for (const a of apps)
+        await until(async () => (await amount(a)) === 'gone');
+
       // A fresh process (restart) starts empty and reads the database.
       const restarted = createCatalogCache();
       const listener = listenForCatalogChanges(apiConnection.pool, restarted);

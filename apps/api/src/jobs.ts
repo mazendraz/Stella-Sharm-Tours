@@ -149,6 +149,7 @@ export type Mailer = {
     subject: string;
     text: string;
     messageId?: string;
+    priority?: 'high' | 'normal' | 'low';
   }) => Promise<unknown>;
 };
 export async function notifyNewDevice(
@@ -328,9 +329,28 @@ export async function notifyRequest(
       .orderBy(s.bookingRequestItems.dayIndex);
     const locale = cfg.OWNER_REPORT_LOCALE;
     const copy = staffBookingCopy(locale);
+    // Every new booking goes to all active admins who handle bookings,
+    // plus the staff inbox, in one high-priority email.
+    const admins = await tx
+      .select({ email: s.adminUsers.email })
+      .from(s.adminUsers)
+      .where(
+        and(
+          inArray(s.adminUsers.role, ['owner', 'manager', 'sales']),
+          isNull(s.adminUsers.disabledAt),
+        ),
+      );
+    const recipients = [
+      ...new Set(
+        [cfg.STAFF_NOTIFY_EMAIL, ...admins.map((a) => a.email)].map((e) =>
+          e.trim().toLowerCase(),
+        ),
+      ),
+    ];
     await mailer.sendMail({
       from: cfg.SMTP_FROM,
-      to: cfg.STAFF_NOTIFY_EMAIL,
+      to: recipients.join(', '),
+      priority: 'high',
       messageId: `<${r.id}@stella.local>`,
       subject: `${copy.subject} ${r.ref}`,
       text: [
