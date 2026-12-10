@@ -37,7 +37,7 @@ import {
 } from '@stella/shared/booking';
 import { configSchema, type Config } from './config';
 import { createApp } from './app';
-import { requestStatusToken } from './requests';
+import { hashPrivate, requestStatusToken } from './requests';
 import { createMediaImporter, processMedia, runTool } from './media';
 import { passwordHash, sha, seal, unseal, sessionHash, aad } from './auth';
 import { generateSecret, generateSync } from 'otplib';
@@ -4962,5 +4962,219 @@ describe('travel guides, verification answers and visibility records', () => {
       (await (await ownerClient()).call('/v1/admin/visibility/' + id, 'DELETE'))
         .status,
     ).toBe(404);
+  });
+});
+describe('rate limit proof (audit 2026-12)', () => {
+  const at = (ip: string, headers: Record<string, string> = {}) => ({
+    ip,
+    headers,
+  });
+  async function read(
+    target: ReturnType<typeof createApp>,
+    from: { ip: string; headers: Record<string, string> },
+  ) {
+    return target.request(
+      'http://localhost/v1/public/locales',
+      { headers: from.headers },
+      { remoteAddress: from.ip },
+    );
+  }
+  async function post(
+    path: string,
+    body: unknown,
+    ip: string,
+    origin = cfg.WEB_ORIGIN,
+  ) {
+    return app.request(
+      'http://localhost' + path,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: origin },
+        body: JSON.stringify(body),
+      },
+      { remoteAddress: ip },
+    );
+  }
+  /** Sends `limit` allowed calls, then expects 429 with Retry-After. */
+  async function proveLimit(limit: number, call: () => Promise<Response>) {
+    for (let i = 0; i < limit; i++)
+      expect((await call()).status, 'call ' + (i + 1)).not.toBe(429);
+    const blocked = await call();
+    expect(blocked.status).toBe(429);
+    expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0);
+  }
+  const expire = (prefix: string, ip: string) =>
+    connection.pool.query(
+      "update rate_buckets set expires_at = now() - interval '1 second' where key = $1",
+      [prefix + hashPrivate(ip, cfg.IP_HASH_SALT)],
+    );
+
+  it('public reads: per client, forged headers ignored, /64 shared, reset on restart', async () => {
+    const proxy = '10.9.9.9',
+      options = {
+        ...cfg,
+        PUBLIC_READS_PER_MINUTE: 3,
+        TRUSTED_PROXY_IPS: proxy,
+      },
+      limited = createApp(apiConnection.db, options),
+      a = '198.51.100.' + (10 + Math.floor(Math.random() * 200));
+    await proveLimit(3, () => read(limited, at(a)));
+    // Another visitor in the same minute is not affected.
+    expect((await read(limited, at('203.0.113.77'))).status).toBe(200);
+    // Forged forwarding headers from an untrusted source do not open a new bucket.
+    for (const forged of [
+      { 'X-Forwarded-For': '203.0.113.5' },
+      { 'CF-Connecting-IP': '203.0.113.6' },
+      { 'X-Real-IP': '203.0.113.7' },
+    ])
+      expect((await read(limited, at(a, forged))).status).toBe(429);
+    // Through the trusted proxy the forwarded client is what counts.
+    expect(
+      (await read(limited, at(proxy, { 'X-Forwarded-For': a }))).status,
+    ).toBe(429);
+    expect(
+      (await read(limited, at(proxy, { 'X-Forwarded-For': '203.0.113.8' })))
+        .status,
+    ).toBe(200);
+    // IPv6: one /64 is one client; another /64 is another.
+    await proveLimit(3, () => read(limited, at('2001:db8:aa:1::1')));
+    expect((await read(limited, at('2001:db8:aa:1:ffff::2'))).status).toBe(429);
+    expect((await read(limited, at('2001:db8:aa:2::1'))).status).toBe(200);
+    // In-memory buckets reset when the process restarts (accepted, SEC-04).
+    expect(
+      (await read(createApp(apiConnection.db, options), at(a))).status,
+    ).toBe(200);
+  });
+
+  it('quote: 40 per minute per client, kept across restarts, open again after the window', async () => {
+    const ip = 'quote-proof-' + randomUUID();
+    await proveLimit(40, () => post('/v1/requests/quote', {}, ip));
+    expect(
+      (await post('/v1/requests/quote', {}, 'quote-other-' + randomUUID()))
+        .status,
+    ).not.toBe(429);
+    const restarted = createApp(apiConnection.db, cfg);
+    expect(
+      (
+        await restarted.request(
+          'http://localhost/v1/requests/quote',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Origin: cfg.WEB_ORIGIN,
+            },
+            body: '{}',
+          },
+          { remoteAddress: ip },
+        )
+      ).status,
+    ).toBe(429);
+    await expire('quote-ip:', ip);
+    expect((await post('/v1/requests/quote', {}, ip)).status).not.toBe(429);
+  });
+
+  it('booking submission: 5 per 10 minutes per client', async () => {
+    const ip = 'booking-proof-' + randomUUID();
+    await proveLimit(5, () => post('/v1/requests', {}, ip));
+    expect(
+      (await post('/v1/requests', {}, 'booking-other-' + randomUUID())).status,
+    ).not.toBe(429);
+    await expire('request-ip:', ip);
+    expect((await post('/v1/requests', {}, ip)).status).not.toBe(429);
+  });
+
+  it('request status: 60 per minute per client', async () => {
+    const ip = 'status-proof-' + randomUUID();
+    await proveLimit(60, () => post('/v1/requests/status', {}, ip));
+    expect(
+      (await post('/v1/requests/status', {}, 'status-other-' + randomUUID()))
+        .status,
+    ).not.toBe(429);
+  });
+
+  it('login: 20 per address across accounts; others unaffected', async () => {
+    const ip = 'login-proof-' + randomUUID();
+    await proveLimit(20, () =>
+      post(
+        '/v1/admin/auth/login',
+        { email: 'nobody-' + randomUUID() + '@example.test', password: 'x' },
+        ip,
+        cfg.ADMIN_ORIGIN,
+      ),
+    );
+    expect(
+      (
+        await post(
+          '/v1/admin/auth/login',
+          { email: 'nobody@example.test', password: 'x' },
+          'login-other-' + randomUUID(),
+          cfg.ADMIN_ORIGIN,
+        )
+      ).status,
+    ).toBe(401);
+  });
+
+  it('two-step codes: 5 per 15 minutes per user; other users unaffected', async () => {
+    async function pending() {
+      const secret = generateSecret(),
+        email = 'mfa-proof-' + randomUUID() + '@example.test',
+        [user] = await connection.db
+          .insert(s.adminUsers)
+          .values({
+            email,
+            name: 'QA two-step limit',
+            role: 'manager',
+            passwordHash: await passwordHash(password),
+            totpEnabled: true,
+          })
+          .returning();
+      await connection.db
+        .update(s.adminUsers)
+        .set({ totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, user!.id) })
+        .where(eq(s.adminUsers.id, user!.id));
+      const client = new Client();
+      expect(
+        (await client.call('/v1/admin/auth/login', 'POST', { email, password }))
+          .status,
+      ).toBe(200);
+      return { client, secret };
+    }
+    const a = await pending(),
+      b = await pending();
+    await proveLimit(5, () =>
+      a.client.call('/v1/admin/auth/2fa/verify', 'POST', { code: '000000' }),
+    );
+    expect(
+      (
+        await b.client.call('/v1/admin/auth/2fa/verify', 'POST', {
+          code: generateSync({ secret: b.secret }),
+        })
+      ).status,
+    ).toBe(200);
+  });
+
+  it('password reset request: 5 per address; token use: 10 per address', async () => {
+    const ip = 'reset-proof-' + randomUUID();
+    await proveLimit(5, () =>
+      post(
+        '/v1/admin/auth/password/reset-request',
+        { email: 'nobody-' + randomUUID() + '@example.test' },
+        ip,
+        cfg.ADMIN_ORIGIN,
+      ),
+    );
+    const tokenIp = 'token-proof-' + randomUUID();
+    await proveLimit(10, () =>
+      post(
+        '/v1/admin/auth/password/reset',
+        {
+          token: randomBytes(32).toString('base64url'),
+          password: 'Unused-' + randomBytes(12).toString('base64url'),
+        },
+        tokenIp,
+        cfg.ADMIN_ORIGIN,
+      ),
+    );
   });
 });
