@@ -55,8 +55,8 @@ if [[ "$ENVIRONMENT" == production ]]; then
   # Failures must reach a person, not only the local journal (audit INF-01).
   # The file is root-only (0600); its directory must stay traversable (0711).
   # TODO(INF-01): make a missing webhook fatal once it is installed on the server.
-  if [[ ! -s "${STELLA_ALERT_WEBHOOK_FILE:-/etc/stella/alerts/webhook-url}" ]]; then
-    echo 'WARNING: operator alert webhook not configured; failures reach the journal only.' >&2
+  if [[ ! -s "${STELLA_ALERT_WEBHOOK_FILE:-/etc/stella/alerts/webhook-url}" && ! -s "${STELLA_ALERT_EMAIL_FILE:-/etc/stella/alerts/email}" ]]; then
+    echo 'WARNING: no operator alert e-mail or webhook configured; failures reach the journal only.' >&2
   fi
 fi
 echo 'Operational checks passed.'
