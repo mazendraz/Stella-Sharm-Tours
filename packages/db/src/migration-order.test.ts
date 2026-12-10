@@ -50,7 +50,7 @@ describe('migration order guard', () => {
 
   it('keeps this branch journal strictly increasing and in step with the files', () => {
     const files = migrationFiles();
-    expect(files.at(-1)!.tag).toBe('0025_catalog_change_notify');
+    expect(files.at(-1)!.tag).toBe('0026_password_only_admin');
     files.slice(1).forEach((m, i) => {
       expect(m.folderMillis).toBeGreaterThan(files[i]!.folderMillis);
     });

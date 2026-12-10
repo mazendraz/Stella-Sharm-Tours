@@ -52,8 +52,7 @@ passwords are never reset by seed. There is no default password.
 
 The dashboard setup screen calls
 `POST /v1/admin/auth/password/setup` with `{token,password}` and the exact
-configured admin Origin. Then login, enroll TOTP and store the ten recovery codes
-offline. Owner/manager sessions cannot use protected operations before MFA.
+configured admin Origin. Then sign in with e-mail and password (no second step).
 The password policy requires at least 12 characters and the verified local
 100,000-entry blocklist. `security:setup` pins its SHA256 and fails if upstream
 changes; review the source before changing that pin.

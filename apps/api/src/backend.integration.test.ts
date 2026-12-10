@@ -9,7 +9,6 @@ import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { lstat, mkdir, mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { execFile } from 'node:child_process';
 import sourceCatalog from '../../../data/catalog.json';
 import { connectDatabase } from '../../../packages/db/src/index';
 import { seedCatalog } from '../../../packages/db/src/seed-data';
@@ -51,9 +50,8 @@ import {
   processMedia,
   runTool,
 } from './media';
-import { passwordHash, sha, seal, unseal, sessionHash, aad } from './auth';
+import { passwordHash, sha, unseal, sessionHash, aad } from './auth';
 import { visitorLimits } from '@stella/shared/rate-limits';
-import { generateSecret, generateSync } from 'otplib';
 import {
   fakeProvider,
   publicTranslationFields,
@@ -85,11 +83,10 @@ let container: StartedPostgreSqlContainer | undefined,
   apiConnection: ReturnType<typeof connectDatabase>,
   workerConnection: ReturnType<typeof connectDatabase>,
   workerUrl: string,
-  migrationUrl: string,
   cfg: Config,
   app: ReturnType<typeof createApp>,
   seed: Awaited<ReturnType<typeof seedCatalog>>;
-let owner: Client, ownerRecovery: string[];
+let owner: Client;
 const clients = new Map<string, Client>(),
   password = 'QA-' + randomBytes(24).toString('base64url'),
   nonce = randomUUID(),
@@ -141,35 +138,17 @@ class Client {
 async function login(role: (typeof roles)[number]) {
   if (clients.has(role)) return clients.get(role)!;
   const email = role + '-' + nonce + '@example.test';
-  const secret = generateSecret(),
-    [user] = await connection.db
-      .insert(s.adminUsers)
-      .values({
-        email,
-        name: 'QA ' + role,
-        role,
-        passwordHash: await passwordHash(password),
-        totpEnabled: role === 'owner' || role === 'manager',
-      })
-      .returning();
-  if (user!.totpEnabled)
-    await connection.db
-      .update(s.adminUsers)
-      .set({ totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, user!.id) })
-      .where(eq(s.adminUsers.id, user!.id));
+  await connection.db.insert(s.adminUsers).values({
+    email,
+    name: 'QA ' + role,
+    role,
+    passwordHash: await passwordHash(password),
+  });
   const client = new Client();
   expect(
     (await client.call('/v1/admin/auth/login', 'POST', { email, password }))
       .status,
   ).toBe(200);
-  if (user!.totpEnabled)
-    expect(
-      (
-        await client.call('/v1/admin/auth/2fa/verify', 'POST', {
-          code: generateSync({ secret }),
-        })
-      ).status,
-    ).toBe(200);
   clients.set(role, client);
   return client;
 }
@@ -232,7 +211,6 @@ beforeAll(async () => {
   }
   if (!new URL(url).pathname.endsWith('_test'))
     throw new Error('Integration tests require a disposable *_test database');
-  migrationUrl = url;
   connection = connectDatabase(url);
   await migrate(connection.db, {
     migrationsFolder: resolve('packages/db/drizzle'),
@@ -299,17 +277,9 @@ beforeAll(async () => {
     password,
   });
   expect(logged.status).toBe(200);
-  expect((await logged.json()).mfa_required).toBe(true);
-  expect((await owner.call('/v1/admin/requests')).status).toBe(403);
-  const twofa = await owner.call('/v1/admin/auth/2fa/setup', 'POST', {}),
-    uri = (await twofa.json()).uri as string,
-    secret = new URL(uri).searchParams.get('secret')!;
-  const enabled = await owner.call('/v1/admin/auth/2fa/enable', 'POST', {
-    code: generateSync({ secret }),
-  });
-  expect(enabled.status).toBe(200);
-  ownerRecovery = (await enabled.json()).recovery_codes;
-  expect(ownerRecovery).toHaveLength(10);
+  // E-mail and password only (owner decision 2026-12-10): no second step.
+  expect((await logged.json()).mfa_required).toBe(false);
+  expect((await owner.call('/v1/admin/requests')).status).toBe(200);
 });
 const completeQaCopy = (text: string) =>
   Object.fromEntries(locales.map((locale) => [locale, text])) as s.Localized;
@@ -1640,47 +1610,6 @@ describe('real PostgreSQL catalog and requests', () => {
   });
 });
 describe('admin security and real mutations', () => {
-  it('prevents TOTP replay and consumes a recovery code once under concurrent requests', async () => {
-    const id = randomUUID(),
-      secret = generateSecret(),
-      email = 'mfa-' + nonce + '@example.test',
-      recovery = 'QA-' + randomBytes(16).toString('hex');
-    await connection.db.insert(s.adminUsers).values({
-      id,
-      email,
-      name: 'MFA QA',
-      role: 'editor',
-      passwordHash: await passwordHash(password),
-      totpEnabled: true,
-      totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, id),
-      recoveryCodesHash: [sha(recovery)],
-    });
-    const first = new Client(),
-      second = new Client();
-    for (const client of [first, second])
-      expect(
-        (await client.call('/v1/admin/auth/login', 'POST', { email, password }))
-          .status,
-      ).toBe(200);
-    const code = generateSync({ secret });
-    expect(
-      (await first.call('/v1/admin/auth/2fa/verify', 'POST', { code })).status,
-    ).toBe(200);
-    expect(
-      (await second.call('/v1/admin/auth/2fa/verify', 'POST', { code })).status,
-    ).toBe(401);
-    const third = new Client();
-    expect(
-      (await third.call('/v1/admin/auth/login', 'POST', { email, password }))
-        .status,
-    ).toBe(200);
-    const results = await Promise.all(
-      [second, third].map((client) =>
-        client.call('/v1/admin/auth/2fa/verify', 'POST', { code: recovery }),
-      ),
-    );
-    expect(results.map((r) => r.status).sort()).toEqual([200, 401]);
-  });
   it('uses secure host-only cookies and stores only session hashes', async () => {
     const client = await login('sales');
     expect(client.cookies.get('__Host-stella_admin')).toHaveLength(43);
@@ -2466,7 +2395,6 @@ describe('admin security and real mutations', () => {
       (
         await owner.call('/v1/admin/auth/reauth', 'POST', {
           password,
-          code: ownerRecovery[0],
         })
       ).status,
     ).toBe(200);
@@ -2736,8 +2664,7 @@ describe('security-session regression cases', () => {
       .delete(s.pageBlocks)
       .where(eq(s.pageBlocks.pageKey, 'privacy'));
   });
-  async function account(role: (typeof roles)[number] = 'editor', mfa = false) {
-    const secret = generateSecret();
+  async function account(role: (typeof roles)[number] = 'editor') {
     const [user] = await connection.db
       .insert(s.adminUsers)
       .values({
@@ -2745,14 +2672,8 @@ describe('security-session regression cases', () => {
         name: 'Security QA',
         role,
         passwordHash: await passwordHash(password),
-        totpEnabled: mfa,
       })
       .returning();
-    if (mfa)
-      await connection.db
-        .update(s.adminUsers)
-        .set({ totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, user!.id) })
-        .where(eq(s.adminUsers.id, user!.id));
     const client = new Client();
     expect(
       (
@@ -2762,20 +2683,10 @@ describe('security-session regression cases', () => {
         })
       ).status,
     ).toBe(200);
-    return { user: user!, secret, client };
+    return { user: user!, client };
   }
-  async function dashboardAccount(role: (typeof roles)[number] = 'owner') {
-    const result = await account(role, role === 'owner' || role === 'manager');
-    if (result.user.totpEnabled)
-      expect(
-        (
-          await result.client.call('/v1/admin/auth/2fa/verify', 'POST', {
-            code: generateSync({ secret: result.secret }),
-          })
-        ).status,
-      ).toBe(200);
-    return result;
-  }
+  const dashboardAccount = (role: (typeof roles)[number] = 'owner') =>
+    account(role);
   it('undoes new and duplicated trips by archiving and preserves seven-language translation provenance', async () => {
     const manager = await dashboardAccount('manager'),
       [collection] = await connection.db.select().from(s.collections).limit(1);
@@ -3105,35 +3016,6 @@ describe('security-session regression cases', () => {
         })
       ).status,
     ).toBe(200);
-  });
-  it('lets the owner require MFA for optional roles and immediately revokes their existing sessions', async () => {
-    const owner = await dashboardAccount(),
-      editor = await dashboardAccount('editor');
-    expect(
-      (
-        await owner.client.call('/v1/admin/users/' + editor.user.id, 'PATCH', {
-          mfaRequired: true,
-        })
-      ).status,
-    ).toBe(403);
-    await connection.db
-      .update(s.sessions)
-      .set({ reauthAt: new Date() })
-      .where(eq(s.sessions.userId, owner.user.id));
-    expect(
-      (
-        await owner.client.call('/v1/admin/users/' + editor.user.id, 'PATCH', {
-          mfaRequired: true,
-        })
-      ).status,
-    ).toBe(200);
-    expect((await editor.client.call('/v1/admin/me')).status).toBe(401);
-    const response = await editor.client.call('/v1/admin/auth/login', 'POST', {
-      email: editor.user.email,
-      password,
-    });
-    expect((await response.json()).enrollment_required).toBe(true);
-    expect((await editor.client.call('/v1/admin/trips')).status).toBe(403);
   });
   it('keeps code-managed review rows read-only and blocks publication with incomplete core copy', async () => {
     const queue = await owner.call('/v1/admin/i18n/queue?locale=fr&entity=ui');
@@ -3651,48 +3533,6 @@ describe('security-session regression cases', () => {
       ).length,
     ).toBe(0);
   });
-  it('requires a recent password check before optional-MFA secret enrollment', async () => {
-    const { client } = await account();
-    expect(
-      (await client.call('/v1/admin/auth/2fa/setup', 'POST', {})).status,
-    ).toBe(403);
-    expect(
-      (await client.call('/v1/admin/auth/reauth', 'POST', { password })).status,
-    ).toBe(200);
-    expect(
-      (await client.call('/v1/admin/auth/2fa/setup', 'POST', {})).status,
-    ).toBe(200);
-  });
-  it('does not resurrect a revoked pending session while an MFA check waits for the user lock', async () => {
-    const { user, client, secret } = await account('manager', true);
-    const blocker = await connection.pool.connect();
-    let pending: Promise<Response> | undefined;
-    try {
-      await blocker.query('begin');
-      await blocker.query('select id from admin_users where id=$1 for update', [
-        user.id,
-      ]);
-      pending = client.call('/v1/admin/auth/2fa/verify', 'POST', {
-        code: generateSync({ secret }),
-      });
-      await blockedOnUser();
-      await blocker.query('delete from sessions where user_id=$1', [user.id]);
-      await blocker.query('commit');
-      expect((await pending).status).toBe(401);
-      expect(
-        (
-          await connection.db
-            .select()
-            .from(s.sessions)
-            .where(eq(s.sessions.userId, user.id))
-        ).length,
-      ).toBe(0);
-    } finally {
-      await blocker.query('rollback');
-      blocker.release();
-      await pending;
-    }
-  });
   it('does not complete a login checked against a password replaced concurrently', async () => {
     const { user } = await account();
     const changed = await passwordHash(randomBytes(24).toString('base64url'));
@@ -3730,23 +3570,8 @@ describe('security-session regression cases', () => {
       await pending;
     }
   });
-  it('registers a device only after MFA, suppresses repeat alerts and supplies all seven email copies without raw secrets', async () => {
-    const { user, client, secret } = await account('manager', true);
-    expect(
-      (
-        await connection.db
-          .select()
-          .from(s.adminDevices)
-          .where(eq(s.adminDevices.userId, user.id))
-      ).length,
-    ).toBe(0);
-    expect(
-      (
-        await client.call('/v1/admin/auth/2fa/verify', 'POST', {
-          code: generateSync({ secret }),
-        })
-      ).status,
-    ).toBe(200);
+  it('registers a device at sign-in, suppresses repeat alerts and supplies all seven email copies without raw secrets', async () => {
+    const { user, client } = await account('manager');
     const raw = client.cookies.get('__Host-stella_device')!;
     const [device] = await connection.db
       .select()
@@ -3769,15 +3594,7 @@ describe('security-session regression cases', () => {
       );
       expect(messages).toHaveLength(1);
       expect(messages[0]!.text).not.toContain(raw);
-      expect(messages[0]!.text).not.toContain(secret);
     }
-    expect(
-      (
-        await client.call('/v1/admin/auth/2fa/verify', 'POST', {
-          code: generateSync({ secret }),
-        })
-      ).status,
-    ).toBe(409);
     const { user: editor, client: first } = await account();
     expect(
       (
@@ -3842,14 +3659,7 @@ describe('security-session regression cases', () => {
         })
       ).status,
     ).toBe(403);
-    const { client, user, secret } = await account('manager', true);
-    expect(
-      (
-        await client.call('/v1/admin/auth/2fa/verify', 'POST', {
-          code: generateSync({ secret }),
-        })
-      ).status,
-    ).toBe(200);
+    const { client } = await account('manager');
     expect(
       (
         await client.call('/v1/admin/privacy/requests/export', 'POST', {
@@ -3857,18 +3667,8 @@ describe('security-session regression cases', () => {
         })
       ).status,
     ).toBe(403);
-    const recovery = randomBytes(10).toString('hex');
-    await connection.db
-      .update(s.adminUsers)
-      .set({ recoveryCodesHash: [sha(recovery)] })
-      .where(eq(s.adminUsers.id, user.id));
     expect(
-      (
-        await client.call('/v1/admin/auth/reauth', 'POST', {
-          password,
-          code: recovery,
-        })
-      ).status,
+      (await client.call('/v1/admin/auth/reauth', 'POST', { password })).status,
     ).toBe(200);
     const exported = await client.call(
       '/v1/admin/privacy/requests/export',
@@ -4026,74 +3826,6 @@ describe('security-session regression cases', () => {
         })
       ).status,
     ).toBe(409);
-  });
-  it('operator 2FA reset: clears the authenticator, ends sessions, forces re-enrolment', async () => {
-    const email = 'reset-2fa-' + randomUUID() + '@example.test',
-      secret = generateSecret(),
-      [user] = await connection.db
-        .insert(s.adminUsers)
-        .values({
-          email,
-          name: 'QA reset',
-          role: 'manager',
-          passwordHash: await passwordHash(password),
-          totpEnabled: true,
-        })
-        .returning();
-    await connection.db
-      .update(s.adminUsers)
-      .set({
-        totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, user!.id),
-        recoveryCodesHash: [sha('lost-code')],
-      })
-      .where(eq(s.adminUsers.id, user!.id));
-    const before = new Client();
-    await before.call('/v1/admin/auth/login', 'POST', { email, password });
-    expect(
-      (
-        await before.call('/v1/admin/auth/2fa/verify', 'POST', {
-          code: generateSync({ secret }),
-        })
-      ).status,
-    ).toBe(200);
-    const run = (target: string) =>
-      new Promise<number>((done) =>
-        execFile(
-          process.execPath,
-          ['--import', 'tsx', 'scripts/admin-reset-2fa.ts', target],
-          { env: { ...process.env, MIGRATION_DATABASE_URL: migrationUrl } },
-        ).on('exit', (code) => done(code ?? 1)),
-      );
-    expect(await run('nobody-' + randomUUID() + '@example.test')).not.toBe(0);
-    expect(await run(email.toUpperCase())).toBe(0);
-    const [after] = await connection.db
-      .select()
-      .from(s.adminUsers)
-      .where(eq(s.adminUsers.id, user!.id));
-    expect(after!.totpEnabled).toBe(false);
-    expect(after!.totpSecretEnc).toBeNull();
-    expect(after!.recoveryCodesHash).toBeNull();
-    // Existing sessions are gone.
-    expect((await before.call('/v1/admin/me')).status).toBe(401);
-    // The audit log records the reset without secrets.
-    const [entry] = await connection.db
-      .select()
-      .from(s.auditLog)
-      .where(
-        and(
-          eq(s.auditLog.action, 'mfa.reset_by_operator'),
-          eq(s.auditLog.entityId, user!.id),
-        ),
-      );
-    expect(entry).toBeDefined();
-    // Password still works, but the admin stays closed until a new
-    // authenticator is enrolled.
-    const next = new Client();
-    expect(
-      (await next.call('/v1/admin/auth/login', 'POST', { email, password }))
-        .status,
-    ).toBe(200);
-    expect((await next.call('/v1/admin/requests')).status).toBe(403);
   });
 });
 describe('media, notifications, jobs and translation privacy', () => {
@@ -4771,10 +4503,6 @@ describe('travel guides, verification answers and visibility records', () => {
   // Own sessions: earlier tests end some of the shared role sessions.
   const fresh = async (role: (typeof roles)[number]) => {
     const email = role + '-p3-' + randomUUID() + '@example.test',
-      secret = generateSecret(),
-      // Owner, manager and developer must use two-step verification.
-      mandatory =
-        role === 'owner' || role === 'manager' || role === 'developer',
       [user] = await connection.db
         .insert(s.adminUsers)
         .values({
@@ -4782,27 +4510,14 @@ describe('travel guides, verification answers and visibility records', () => {
           name: 'QA phase 3 ' + role,
           role,
           passwordHash: await passwordHash(password),
-          totpEnabled: mandatory,
         })
         .returning();
-    if (mandatory)
-      await connection.db
-        .update(s.adminUsers)
-        .set({ totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, user!.id) })
-        .where(eq(s.adminUsers.id, user!.id));
+    expect(user).toBeTruthy();
     const client = new Client();
     expect(
       (await client.call('/v1/admin/auth/login', 'POST', { email, password }))
         .status,
     ).toBe(200);
-    if (mandatory)
-      expect(
-        (
-          await client.call('/v1/admin/auth/2fa/verify', 'POST', {
-            code: generateSync({ secret }),
-          })
-        ).status,
-      ).toBe(200);
     return client;
   };
 
@@ -5248,45 +4963,6 @@ describe('rate limit proof (audit 2026-12)', () => {
     ).toBe(401);
   });
 
-  it('two-step codes: 5 per 15 minutes per user; other users unaffected', async () => {
-    async function pending() {
-      const secret = generateSecret(),
-        email = 'mfa-proof-' + randomUUID() + '@example.test',
-        [user] = await connection.db
-          .insert(s.adminUsers)
-          .values({
-            email,
-            name: 'QA two-step limit',
-            role: 'manager',
-            passwordHash: await passwordHash(password),
-            totpEnabled: true,
-          })
-          .returning();
-      await connection.db
-        .update(s.adminUsers)
-        .set({ totpSecretEnc: seal(secret, cfg.TOTP_ENC_KEY, user!.id) })
-        .where(eq(s.adminUsers.id, user!.id));
-      const client = new Client();
-      expect(
-        (await client.call('/v1/admin/auth/login', 'POST', { email, password }))
-          .status,
-      ).toBe(200);
-      return { client, secret };
-    }
-    const a = await pending(),
-      b = await pending();
-    await proveLimit(5, () =>
-      a.client.call('/v1/admin/auth/2fa/verify', 'POST', { code: '000000' }),
-    );
-    expect(
-      (
-        await b.client.call('/v1/admin/auth/2fa/verify', 'POST', {
-          code: generateSync({ secret: b.secret }),
-        })
-      ).status,
-    ).toBe(200);
-  });
-
   it('password reset request: 5 per address; token use: 10 per address', async () => {
     const ip = 'reset-proof-' + randomUUID();
     await proveLimit(5, () =>
@@ -5360,6 +5036,21 @@ describe('public catalog cache (audit 2026-12 PERF-01)', () => {
       for (let i = 0; i < 20; i++) await amount(apps[0]!);
       expect(caches[0]!.stats.misses).toBe(misses);
       expect(caches[0]!.stats.hits).toBeGreaterThanOrEqual(20);
+
+      // Made-up locales are refused before any build: no miss, no entry, so
+      // ?locale= values cannot grow the cache or cost a build each.
+      const size = caches[0]!.stats.size;
+      for (let i = 0; i < 30; i++) {
+        const made = 'en-X' + i;
+        for (const path of [
+          '/v1/public/site?locale=' + made,
+          '/v1/public/search-index?locale=' + made,
+          '/v1/public/saved-trips?locale=' + made + '&slugs=' + target,
+        ])
+          expect((await apps[0]!.request(path)).status).toBe(404);
+      }
+      expect(caches[0]!.stats.misses).toBe(misses);
+      expect(caches[0]!.stats.size).toBe(size);
 
       // The edit lands in the database; the worker notifies before it asks the
       // website to refresh. Both processes drop their copy.

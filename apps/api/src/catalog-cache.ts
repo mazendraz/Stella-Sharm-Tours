@@ -24,7 +24,10 @@ export type CatalogCache = ReturnType<typeof createCatalogCache>;
 export function createCatalogCache({
   ttlMs = 30_000,
   now = Date.now,
-}: { ttlMs?: number; now?: () => number } = {}) {
+  // One entry per live locale and Cairo day: 7 core locales plus a few auto
+  // ones. The cap keeps memory bounded whatever keys callers pass.
+  maxEntries = 64,
+}: { ttlMs?: number; now?: () => number; maxEntries?: number } = {}) {
   const entries = new Map<
     string,
     { value: Promise<unknown>; expires: number }
@@ -57,6 +60,16 @@ export function createCatalogCache({
         return hit.value as Promise<T>;
       }
       misses++;
+      // Expired entries are otherwise only replaced when their own key is
+      // read again (e.g. yesterday's Cairo date never is): drop them, then
+      // the oldest entries while the cache is full.
+      const time = now();
+      for (const [k, entry] of entries)
+        if (entry.expires <= time) entries.delete(k);
+      for (const k of entries.keys()) {
+        if (entries.size < maxEntries) break;
+        entries.delete(k);
+      }
       const started = generation,
         value = load();
       entries.set(key, { value, expires: now() + ttlMs });

@@ -79,7 +79,7 @@ if ! compose up -d --wait --wait-timeout 180 api worker web admin caddy; then
   recover
   exit 1
 fi
-if ! ensure_admin_gate || ! compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile; then
+if ! compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile; then
   recover
   exit 1
 fi

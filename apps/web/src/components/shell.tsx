@@ -34,6 +34,8 @@ import { coreLocaleOptions, isCoreLocale } from '@stella/shared';
 // In-site page history, so Back returns to the previous Stella page and a
 // guest who landed here from a link or search gets a sensible parent page.
 const visited: string[] = [];
+// A tab hidden at least this long refreshes its page when shown again.
+const staleAfterHiddenMs = 10 * 60_000;
 function trackVisit(path: string) {
   if (visited.at(-1) === path) return;
   if (visited.at(-2) === path) visited.pop();
@@ -70,11 +72,22 @@ export function Shell({
     if (visited.length > 1) router.back();
     else router.push(parentPath(path, locale));
   }
+  // Refresh only when the visitor comes back to a tab left in the background
+  // for a while (phone in a pocket overnight). Navigation already loads fresh
+  // pages, and a request is always re-priced by the server (QUOTE_CHANGED).
+  // A timer refreshing every open tab each minute cost a full server render
+  // and ~50 KB of mobile data per tab per minute (audit 2026-12 N3).
   useEffect(() => {
-    const timer = setInterval(() => {
-      if (!document.hidden) router.refresh();
-    }, 60000);
-    return () => clearInterval(timer);
+    let hiddenAt = document.hidden ? Date.now() : 0;
+    const onVisibility = () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt >= staleAfterHiddenMs) {
+        hiddenAt = 0;
+        router.refresh();
+      } else hiddenAt = 0;
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [router]);
   const enhanced = useTripStore((s) => s.ready);
   const ids = useTripStore((s) => s.ids);
