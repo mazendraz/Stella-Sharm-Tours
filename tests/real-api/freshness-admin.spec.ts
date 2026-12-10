@@ -82,6 +82,23 @@ test('admin saves refresh cached trip pages in all seven languages', async ({}, 
         })
         .toBe(true);
   };
+  const { rows: prices } = await pool.query(
+    'select * from trip_prices where trip_id=$1 order by sort',
+    [trip.id],
+  );
+  const priceBody = (amount: number) => ({
+    rows: prices.map((p) => ({
+      id: p.id,
+      label: p.label,
+      amountEur: p.is_primary ? amount : Number(p.amount_eur),
+      unit: p.unit,
+      isPrimary: p.is_primary,
+      minQty: p.min_qty,
+      maxQty: p.max_qty,
+      validFrom: null,
+      validTo: null,
+    })),
+  });
   const marker = 'QA-' + id.slice(0, 8);
   const coverUrl = async () =>
     (
@@ -114,7 +131,26 @@ test('admin saves refresh cached trip pages in all seven languages', async ({}, 
     // Warm every language, so each check below starts from a cached page.
     for (const locale of locales) await html(locale);
 
-    // 1. Description, in all seven languages.
+    // 1. Price. RU/TR show dollars, so the euro amount is read from the
+    // page's embedded trip data, the same in every language.
+    const price = 987;
+    expect(
+      (await call(`/trips/${trip.id}/prices`, 'PUT', priceBody(price))).status,
+    ).toBe(200);
+    await everywhere('new price', (p) =>
+      new RegExp(`amount_eur\\\\?":${price}[,}]`).test(p.text),
+    );
+    expect(
+      (
+        await call(
+          `/trips/${trip.id}/prices`,
+          'PUT',
+          priceBody(Number(prices.find((p) => p.is_primary)!.amount_eur)),
+        )
+      ).status,
+    ).toBe(200);
+
+    // 2. Description, in all seven languages.
     const description = Object.fromEntries(
       locales.map((l) => [l, `${marker} ${l}`]),
     );
@@ -123,7 +159,7 @@ test('admin saves refresh cached trip pages in all seven languages', async ({}, 
     ).toBe(200);
     await everywhere('new description', (p) => p.text.includes(marker));
 
-    // 2. Photos: the first gallery photo becomes the cover.
+    // 3. Photos: the first gallery photo becomes the cover.
     const cover = media.find((m) => m.role === 'cover');
     const gallery = media.filter((m) => m.role === 'gallery');
     if (cover && gallery.length) {
@@ -150,7 +186,7 @@ test('admin saves refresh cached trip pages in all seven languages', async ({}, 
       ).toBe(200);
     }
 
-    // 3. Hiding and publishing again.
+    // 4. Hiding and publishing again.
     expect((await call(`/trips/${trip.id}/unpublish`, 'POST', {})).status).toBe(
       200,
     );
@@ -160,6 +196,11 @@ test('admin saves refresh cached trip pages in all seven languages', async ({}, 
     );
     await everywhere('published again', (p) => p.status === 200);
   } finally {
+    for (const p of prices)
+      await pool.query('update trip_prices set amount_eur=$1 where id=$2', [
+        p.amount_eur,
+        p.id,
+      ]);
     await pool.query('update trips set description=$1, status=$2 where id=$3', [
       trip.description,
       'published',
