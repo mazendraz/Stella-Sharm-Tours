@@ -82,7 +82,7 @@ services:
       BREACHED_PASSWORDS_FILE: /run/security/common-passwords-100k.txt
       WORKER_HEARTBEAT_FILE: /tmp/worker-heartbeat
       MALLOC_ARENA_MAX: 2
-    command: [node, --import, tsx, apps/api/src/worker-main.ts]
+    command: [node, --enable-source-maps, apps/api/dist/worker.mjs]
     depends_on: { api: { condition: service_healthy } }
     healthcheck:
       test: [CMD, node, /app/infra/healthcheck.mjs, worker]
