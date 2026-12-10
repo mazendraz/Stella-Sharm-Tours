@@ -84,7 +84,7 @@ ensure_admin_gate() {
   local password hash
   password=$(openssl rand -base64 18 | tr '+/' 'xy')
   hash=$(printf '%s\n' "$password" | compose exec -T caddy caddy hash-password)
-  [[ "$hash" == '$2a$'* ]] || { echo 'Admin gate password could not be hashed' >&2; return 1; }
+  [[ "$hash" == \$2a\$* ]] || { echo 'Admin gate password could not be hashed' >&2; return 1; }
   (umask 077; printf 'Admin gate: browser sign-in before the staff login\nuser: stella\npassword: %s\nChange it with: infra/admin-gate.sh <environment> --rotate\n' "$password" > "$ENV_DIR/admin-gate.txt")
   printf 'basic_auth {\n\tstella %s\n}\n' "$hash" | compose exec -T caddy sh -c 'umask 077; cat > /config/stella-admin-auth.caddy'
   echo "Admin gate created; password in $ENV_DIR/admin-gate.txt (owner-only)."
