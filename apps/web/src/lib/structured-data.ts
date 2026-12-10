@@ -12,6 +12,11 @@
  *   {pageUrl}#trip           a tour (TouristTrip)
  *   {pageUrl}#breadcrumb     the breadcrumb trail
  */
+import {
+  convertFromEur,
+  euroDisplay,
+  type PriceDisplay,
+} from '@stella/shared/display-currency';
 import type {
   Collection,
   Price,
@@ -138,8 +143,17 @@ const unitText: Record<Price['unit'], string> = {
   hour: 'hour',
 };
 
-/** Offers only for prices the admin has set; "on request" prices emit none. */
-export function offers(trip: Trip, url: string, origin: string): Node[] {
+/**
+ * Offers only for prices the admin has set; "on request" prices emit none.
+ * Amount and currency match what this visitor sees on the page (converted at
+ * the stored daily rate and rounded up; euros when no rate applies).
+ */
+export function offers(
+  trip: Trip,
+  url: string,
+  origin: string,
+  display: PriceDisplay = euroDisplay,
+): Node[] {
   return trip.prices
     .filter((p) => p.amount_eur !== null)
     .map((p) =>
@@ -147,12 +161,12 @@ export function offers(trip: Trip, url: string, origin: string): Node[] {
         '@type': 'Offer',
         name: p.label?.text,
         url,
-        price: p.amount_eur,
-        priceCurrency: 'EUR',
+        price: convertFromEur(p.amount_eur!, display),
+        priceCurrency: display.currency,
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          price: p.amount_eur,
-          priceCurrency: 'EUR',
+          price: convertFromEur(p.amount_eur!, display),
+          priceCurrency: display.currency,
           referenceQuantity: {
             '@type': 'QuantitativeValue',
             value: 1,
@@ -173,7 +187,12 @@ export function plain(text: string): string {
     .trim();
 }
 
-export function touristTrip(trip: Trip, url: string, origin: string): Node {
+export function touristTrip(
+  trip: Trip,
+  url: string,
+  origin: string,
+  display: PriceDisplay = euroDisplay,
+): Node {
   const images = [trip.cover, ...trip.gallery]
     .filter((m): m is NonNullable<typeof m> => Boolean(m))
     .map((m) => m.url)
@@ -207,7 +226,7 @@ export function touristTrip(trip: Trip, url: string, origin: string): Node {
       name: part.title.text,
       url: url.replace(/\/t\/[^/]+$/, '/t/' + part.slug),
     })),
-    offers: offers(trip, url, origin),
+    offers: offers(trip, url, origin, display),
   });
 }
 

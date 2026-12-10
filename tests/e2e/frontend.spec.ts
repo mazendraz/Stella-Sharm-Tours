@@ -10,8 +10,12 @@ import {
 import {
   displayCurrencyFor,
   formatPrice,
+  priceDisplay,
 } from '../../packages/shared/src/display-currency';
 import { screenPath } from '../screens';
+
+// Same rates as `exchangeRates` in tests/fixtures/catalog.mjs.
+const exchangeRates = { USD: 1.1, GBP: 0.85, date: '2026-12-01' };
 
 const itineraryStorage = 'stella.mytrip.v1';
 const quad = 'quad-bike-safari';
@@ -217,13 +221,18 @@ test('shows the dated primary option and asks for review when the estimate chang
     const errors: string[] = [];
     const logError = (error: Error) => errors.push(error.message);
     page.on('pageerror', logError);
-    // The sign follows the display-currency rule: English pages use the
-    // browser's English region (en-US → $, en-GB → £), other languages €.
+    // The currency follows the display-currency rule (English pages use the
+    // browser's English region: en-US → $, en-GB → £; RU/TR $; others €) and
+    // amounts are converted at the fixture's euro rates.
     const acceptLanguage = await page.evaluate(() =>
       navigator.languages.join(','),
     );
     const figure = (amount: number) =>
-      formatPrice(amount, locale, displayCurrencyFor(locale, acceptLanguage));
+      formatPrice(
+        amount,
+        locale,
+        priceDisplay(displayCurrencyFor(locale, acceptLanguage), exchangeRates),
+      );
     let original: Quote | undefined;
     let submissions = 0;
     let outdatedSubmission: string | undefined;

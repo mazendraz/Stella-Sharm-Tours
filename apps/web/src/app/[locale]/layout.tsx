@@ -8,6 +8,7 @@ import { getSite, getCollections, getContentList } from '@/lib/api';
 import { Shell } from '@/components/shell';
 import { CurrencyProvider } from '@/components/currency';
 import { getCurrency } from '@/lib/currency';
+import { priceDisplay } from '@stella/shared/display-currency';
 import { navCollection, shellSite } from '@stella/shared/card-trip';
 import { JsonLd } from '@/lib/seo';
 import { siteOrigin } from '@/lib/env';
@@ -50,7 +51,9 @@ export default async function LocaleLayout({
       locale={locale}
       timeZone="Africa/Cairo"
     >
-      <CurrencyProvider currency={await getCurrency()}>
+      <CurrencyProvider
+        currency={priceDisplay(await getCurrency(), site?.exchange_rates)}
+      >
         <Shell
           site={site && shellSite(site)}
           collections={collections.map(navCollection)}
