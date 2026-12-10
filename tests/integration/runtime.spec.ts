@@ -126,7 +126,9 @@ test('production-like proxy, runtime URLs, sitemap, media negotiation and privat
     headers: { Accept: 'image/avif;q=0,image/webp;q=0,image/jpeg' },
   });
   expect(jpeg.headers()['content-type']).toContain('image/jpeg');
-  expect(avif.headers()['cache-control']).toBe('public, max-age=3600');
+  expect(avif.headers()['cache-control']).toBe(
+    'public, max-age=31536000, immutable',
+  );
 });
 test('the same built image serves the runtime canonical, API and sitemap URLs in a second environment', async ({
   request,

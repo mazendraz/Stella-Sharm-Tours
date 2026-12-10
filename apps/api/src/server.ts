@@ -6,6 +6,7 @@ import { summarizeError } from '@stella/shared/error-summary';
 import { relative, resolve, isAbsolute } from 'node:path';
 import { connectDatabase } from '@stella/db';
 import { createApp } from './app';
+import { createPublicMediaSync } from './public-media-links';
 import { createCatalogCache, listenForCatalogChanges } from './catalog-cache';
 import { reapplyErasures } from './privacy';
 import { loadConfig } from './config';
@@ -24,12 +25,24 @@ if (
 const logger = pino({ level: cfg.LOG_LEVEL }),
   { db, pool } = connectDatabase(cfg.DATABASE_URL),
   catalogCache = createCatalogCache(),
-  catalogListener = listenForCatalogChanges(pool, catalogCache, (error) =>
-    logger.warn(
-      { error: summarizeError(error) },
-      'Catalog change listener lost; serving uncached until it reconnects',
+  // Published media are served by Caddy as files; keep the links current.
+  syncPublicMedia = createPublicMediaSync(db, cfg.MEDIA_ROOT),
+  resyncMedia = () =>
+    void syncPublicMedia().catch((error: unknown) =>
+      logger.error(
+        { error: summarizeError(error) },
+        'Published media links could not be updated',
+      ),
     ),
-  ),
+  catalogListener = listenForCatalogChanges(pool, catalogCache, {
+    onError: (error) =>
+      logger.warn(
+        { error: summarizeError(error) },
+        'Catalog change listener lost; serving uncached until it reconnects',
+      ),
+    // Worker jobs (new uploads processed) and other processes notify here.
+    onChange: resyncMedia,
+  }),
   app = createApp(
     db,
     cfg,
@@ -41,8 +54,11 @@ const logger = pino({ level: cfg.LOG_LEVEL }),
       );
       void reportOperationalError('api', 'unexpected_api_error');
     },
-    { catalogCache },
+    { catalogCache, syncPublicMedia },
   );
+// Safety net for changes made outside the API and worker (seed, scripts).
+resyncMedia();
+setInterval(resyncMedia, 60_000).unref();
 const server = serve(
   { fetch: app.fetch, port: cfg.PORT, hostname: cfg.HOST },
   () => logger.info({ port: cfg.PORT }, 'API ready'),

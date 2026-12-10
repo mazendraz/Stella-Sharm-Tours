@@ -88,9 +88,13 @@ export function createApp(
   db: Database,
   cfg: Config,
   onUnexpected: (error: unknown, route: string) => void = () => {},
-  options: { catalogCache?: CatalogCache } = {},
+  options: {
+    catalogCache?: CatalogCache;
+    /** Re-links published media files (public-media-links.ts). */
+    syncPublicMedia?: () => Promise<unknown>;
+  } = {},
 ) {
-  const catalogCache = options.catalogCache;
+  const { catalogCache, syncPublicMedia } = options;
   const app = new OpenAPIHono<ApiEnv>(),
     auth = authService(db, cfg);
   app.use('*', async (c, next) =>
@@ -188,11 +192,17 @@ export function createApp(
     }
     // Prices, trips, texts or media may have changed: drop the cached catalog
     // here and in every other API process. Refused requests change nothing.
-    if (write && catalogCache && c.res.status < 400) {
-      catalogCache.clear();
-      await notifyCatalogChange(db).catch((error: unknown) =>
-        onUnexpected(error, 'catalog-notify'),
+    if (write && c.res.status < 400) {
+      // Withdrawn or archived media stop being served before this answer.
+      await syncPublicMedia?.().catch((error: unknown) =>
+        onUnexpected(error, 'public-media-sync'),
       );
+      if (catalogCache) {
+        catalogCache.clear();
+        await notifyCatalogChange(db).catch((error: unknown) =>
+          onUnexpected(error, 'catalog-notify'),
+        );
+      }
     }
   });
   // The web server reads with one of two HMAC identities, each with its own
