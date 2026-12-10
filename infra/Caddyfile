@@ -30,32 +30,23 @@ www.{$WEB_HOST} {
   import security
   redir https://{$WEB_HOST}{uri} 308
 }
-# stella:admin-gate (audit 2026-12 SEC-01). The admin host asks for a browser
-# password before the staff sign-in and serves the staff API on the same
-# origin. The password is created on the server at deploy time
-# (infra/lib.sh ensure_admin_gate); the import is empty until then.
+# stella:admin-api-origin. The admin host serves the dashboard and, on the
+# same origin, the staff API (infra/lib.sh set_admin_api_origin). Staff sign in
+# with e-mail and password only (owner decision 2026-12-10): no browser
+# password in front. Login rate limits and lockout are in the API (auth.ts).
 {$ADMIN_HOST} {
   import security
   header X-Robots-Tag "noindex, nofollow"
-  # The health check stays outside the gate: the release smoke test and
-  # uptime monitors call it without the password. It returns only
-  # {"status":"ok","service":"admin"}.
-  handle /healthz {
-    reverse_proxy admin:3001
+  handle /v1/* {
+    request_body {
+      max_size 301MB
+    }
+    reverse_proxy api:4000 {
+      header_up X-Forwarded-For {remote_host}
+    }
   }
   handle {
-    import /config/stella-admin-auth*.caddy
-    handle /v1/* {
-      request_body {
-        max_size 301MB
-      }
-      reverse_proxy api:4000 {
-        header_up X-Forwarded-For {remote_host}
-      }
-    }
-    handle {
-      reverse_proxy admin:3001
-    }
+    reverse_proxy admin:3001
   }
 }
 {$API_HOST} {
