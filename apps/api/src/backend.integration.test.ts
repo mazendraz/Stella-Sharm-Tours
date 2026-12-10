@@ -5,8 +5,8 @@ import {
 } from '@testcontainers/postgresql';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { and, eq, sql, desc, inArray, isNull } from 'drizzle-orm';
-import { createHmac, randomBytes, randomUUID } from 'node:crypto';
-import { lstat, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { lstat, mkdir, mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execFile } from 'node:child_process';
@@ -45,7 +45,12 @@ import {
   notifyCatalogChange,
 } from './catalog-cache';
 import { hashPrivate, requestStatusToken } from './requests';
-import { createMediaImporter, processMedia, runTool } from './media';
+import {
+  createMediaImporter,
+  PHONE_CLIP_BUDGET_BYTES,
+  processMedia,
+  runTool,
+} from './media';
 import { passwordHash, sha, seal, unseal, sessionHash, aad } from './auth';
 import { visitorLimits } from '@stella/shared/rate-limits';
 import { generateSecret, generateSync } from 'otplib';
@@ -4302,6 +4307,63 @@ describe('media, notifications, jobs and translation privacy', () => {
     expect(preview.status).toBe(200);
     await preview.arrayBuffer();
   });
+  it('keeps the phone clip within its size budget and never touches the original (audit 2026-12)', async () => {
+    const path = resolve(root, 'busy-' + nonce + '.mp4');
+    await mkdir(root, { recursive: true });
+    // Hard-to-compress footage: moving test pattern plus heavy grain.
+    await runTool(cfg.FFMPEG_PATH, [
+      '-y',
+      '-f',
+      'lavfi',
+      '-i',
+      'testsrc2=s=720x1280:r=25:d=16,noise=alls=40:allf=t',
+      '-c:v',
+      'libx264',
+      '-preset',
+      'ultrafast',
+      '-b:v',
+      '8M',
+      '-pix_fmt',
+      'yuv420p',
+      path,
+    ]);
+    const form = new FormData();
+    form.set(
+      'file',
+      new Blob([new Uint8Array(await readFile(path))]),
+      'busy.mp4',
+    );
+    const response = await (
+      await login('editor')
+    ).call('/v1/admin/media', 'POST', form);
+    expect(response.status).toBe(202);
+    const { id } = await response.json();
+    const [stored] = await connection.db
+      .select()
+      .from(s.media)
+      .where(eq(s.media.id, id));
+    const original = () =>
+      readFile(stored!.originalPath).then((b) =>
+        createHash('sha256').update(b).digest('hex'),
+      );
+    const before = await original();
+    await processMedia(workerConnection.db, cfg, id);
+    // A second run (as scripts/reprocess-videos.ts queues) starts again from
+    // the same original and leaves it byte-for-byte unchanged.
+    await processMedia(workerConnection.db, cfg, id);
+    expect(await original()).toBe(before);
+    const [m] = await connection.db
+      .select()
+      .from(s.media)
+      .where(eq(s.media.id, id));
+    expect(m!.originalPath).toBe(stored!.originalPath);
+    expect(m!.sha256).toBe(before);
+    const variants = m!.variants as Record<string, string>;
+    const phone = await stat(
+      resolve(cfg.ORIGINALS_ROOT, 'previews', variants.mp4_v!),
+    );
+    expect(phone.size).toBeLessThanOrEqual(PHONE_CLIP_BUDGET_BYTES);
+  }, 600000);
   it('processes real video without audio or location metadata and keeps unknown-rights variants private', async () => {
     const path = resolve(root, 'synthetic-' + nonce + '.mp4');
     await mkdir(root, { recursive: true });
