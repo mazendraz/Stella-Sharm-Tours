@@ -6,6 +6,7 @@ export type Principal = {
   name: string;
   role: Role;
   sessionId: string;
+  mfaPassed: boolean;
   reauthAt: Date | null;
 };
 export type ApiEnv = {
