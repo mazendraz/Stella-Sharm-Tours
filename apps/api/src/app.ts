@@ -638,6 +638,11 @@ export function createApp(
   app.onError((error, c) => {
     if (error instanceof HTTPException) {
       const status = error.status;
+      // Every 429 tells the client when to retry (audit 2026-12). In-memory
+      // limiters set the exact value; PostgreSQL-backed ones get the shortest
+      // window they use, so an early retry is simply refused again.
+      if (status === 429 && !c.res.headers.get('Retry-After'))
+        c.header('Retry-After', '60');
       return c.json(
         {
           error: {
