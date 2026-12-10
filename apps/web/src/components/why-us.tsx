@@ -39,7 +39,11 @@ const reasons = [
 
 const LICENCE_PDF = '/trust/heroes-travel-license-1367.pdf';
 
-/** Fleet photos sent by the owner, converted to WebP at 480 and 960 px. */
+/**
+ * Fleet photos sent by the owner, converted to WebP at 480 and 960 px. The two
+ * coach photos (exterior and seats) showed another company's branding under
+ * "Our fleet" and were removed (audit 2026-12); see the client list.
+ */
 const fleet = [
   { file: 'hiace-front', w: 1088, h: 1445, alt: 'whyFleetAltHiaceFront' },
   {
@@ -57,7 +61,6 @@ const fleet = [
   { file: 'hiace-interior', w: 1088, h: 1446, alt: 'whyFleetAltHiaceInterior' },
   { file: 'chery-tiggo-sinai', w: 900, h: 1600, alt: 'whyFleetAltTiggoSinai' },
   { file: 'hiace-side', w: 900, h: 1600, alt: 'whyFleetAltHiaceSide' },
-  { file: 'coach-interior', w: 1280, h: 960, alt: 'whyFleetAltCoachInterior' },
   { file: 'hiace-highway', w: 1200, h: 1600, alt: 'whyFleetAltHiaceRoad' },
   {
     file: 'toyota-suv-mountains',
@@ -72,12 +75,6 @@ const fleet = [
     alt: 'whyFleetAltStellaMinibus',
   },
   { file: 'hiace-sunset', w: 1288, h: 1599, alt: 'whyFleetAltHiaceSunset' },
-  {
-    file: 'blue-coach-mountains',
-    w: 1280,
-    h: 960,
-    alt: 'whyFleetAltBlueCoach',
-  },
 ] as const;
 
 /** First letter of the reviewer's Google name, for the avatar circle. */
