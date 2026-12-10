@@ -95,7 +95,7 @@ export function AdminApp() {
         <Skeleton rows={3} />
       </main>
     );
-  if (!me) return <Auth key="signed-out" />;
+  if (!me?.mfa_passed) return <Auth key={me?.id ?? 'signed-out'} />;
   return (
     <ConfirmProvider>
       <GuardProvider>
