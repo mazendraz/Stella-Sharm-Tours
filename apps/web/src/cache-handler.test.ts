@@ -11,6 +11,14 @@ const page = (status: number) => ({
   status,
   segmentData: undefined,
 });
+type Cache = {
+  flushToDisk: boolean;
+  get(
+    key: string,
+    ctx: object,
+  ): Promise<{ value?: { status?: number } } | null>;
+  set(key: string, data: object, ctx: object): Promise<void>;
+};
 const ctx = { kind: 'APP_PAGE', isRoutePPREnabled: false, isFallback: false };
 
 describe('page cache (audit 2026-12 PERF-02)', () => {
@@ -21,7 +29,7 @@ describe('page cache (audit 2026-12 PERF-02)', () => {
     serverDistDir: '/nonexistent-stella-test',
     maxMemoryCacheSize: 1024 * 1024,
     revalidatedTags: [],
-  });
+  }) as unknown as Cache;
   it('never writes to disk', () => {
     expect(cache.flushToDisk).toBe(false);
   });
