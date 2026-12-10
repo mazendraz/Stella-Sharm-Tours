@@ -46,10 +46,13 @@ FROM runtime AS web
 COPY --from=build-web --chown=1000:1000 /app/apps/web/.next/standalone /app
 COPY --from=build-web --chown=1000:1000 /app/apps/web/.next/static /app/apps/web/.next/static
 COPY --chown=1000:1000 apps/web/public /app/apps/web/public
+COPY --chown=1000:1000 apps/web/server-csp.mjs apps/web/cache-handler.mjs /app/apps/web/
 WORKDIR /app/apps/web
 ENV HOSTNAME=0.0.0.0 PORT=3000
 EXPOSE 3000
-CMD ["node", "server.js"]
+# server-csp.mjs runs Next on 127.0.0.1:3109 and adds the per-page script
+# hashes to the Content-Security-Policy (audit 2026-12 PERF-02).
+CMD ["node", "server-csp.mjs", "node", "server.js"]
 
 FROM runtime AS admin
 LABEL org.stella.admin-ui="dashboard"
@@ -84,7 +87,7 @@ COPY --chown=1000:1000 data/journeys /app/data/journeys
 COPY --chown=1000:1000 assets/journeys /app/assets/journeys
 COPY --chown=1000:1000 assets/images/stock/sphinx.jpg assets/images/stock/sharm-bay.jpg /app/assets/images/stock/
 COPY --chown=1000:1000 assets/video-stock/stock-giza-pyramids-aerial.mp4 /app/assets/video-stock/
-COPY --chown=1000:1000 scripts/migrate.ts scripts/seed.ts scripts/seed-trip-stories.ts scripts/admin-grant-developer.ts scripts/admin-reset-2fa.ts scripts/reprocess-videos.ts /app/scripts/
+COPY --chown=1000:1000 scripts/migrate.ts scripts/seed.ts scripts/seed-trip-stories.ts scripts/admin-grant-developer.ts scripts/reprocess-videos.ts /app/scripts/
 ENV HOST=0.0.0.0 PORT=4000
 EXPOSE 4000
 COPY --from=build-server --chown=1000:1000 /app/apps/api/dist /app/apps/api/dist

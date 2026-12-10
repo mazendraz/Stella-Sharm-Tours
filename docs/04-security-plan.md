@@ -17,21 +17,21 @@ Goal: nothing breaks, nothing leaks, and a mistake in the admin can be undone. B
 
 ## 1. Threats we design against
 
-| Threat                                           | Mitigation                                                                                                              |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| Admin account takeover (phished/reused password) | argon2id, mandatory TOTP 2FA for owner/manager, lockout, new-device email alert, session list with "log out everywhere" |
-| Staff mistake (wrong price, deleted trip)        | revisions + one-tap Undo, soft delete, role limits, audit log, staging                                                  |
-| Spam / fake booking requests                     | honeypot, min fill time, rate limits, phone/email format checks, `spam` status                                          |
-| Injection (SQL, XSS)                             | Drizzle parameterised queries only, zod validation, React escaping, sanitised rich text, strict CSP                     |
-| Malicious upload                                 | magic-byte check, re-encode everything, no SVG/HTML, size limits, files served from a separate subdomain with `nosniff` |
-| Server compromise                                | SSH keys only, firewall, unattended upgrades, non-root containers, DB not public, secrets outside git                   |
-| Data loss                                        | encrypted off-site backups, monthly restore test                                                                        |
-| Data leak of customers' phone numbers            | least-privilege roles, IP hashing, log scrubbing, retention limit, HTTPS everywhere                                     |
+| Threat                                           | Mitigation                                                                                                                                                                   |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Admin account takeover (phished/reused password) | argon2id, breached-password blocklist, rate limits + progressive lockout, new-device email alert, session list with "log out everywhere" (no 2FA: owner decision 2026-12-10) |
+| Staff mistake (wrong price, deleted trip)        | revisions + one-tap Undo, soft delete, role limits, audit log, staging                                                                                                       |
+| Spam / fake booking requests                     | honeypot, min fill time, rate limits, phone/email format checks, `spam` status                                                                                               |
+| Injection (SQL, XSS)                             | Drizzle parameterised queries only, zod validation, React escaping, sanitised rich text, strict CSP                                                                          |
+| Malicious upload                                 | magic-byte check, re-encode everything, no SVG/HTML, size limits, files served from a separate subdomain with `nosniff`                                                      |
+| Server compromise                                | SSH keys only, firewall, unattended upgrades, non-root containers, DB not public, secrets outside git                                                                        |
+| Data loss                                        | encrypted off-site backups, monthly restore test                                                                                                                             |
+| Data leak of customers' phone numbers            | least-privilege roles, IP hashing, log scrubbing, retention limit, HTTPS everywhere                                                                                          |
 
 ## 2. Authentication (admin)
 
 - Passwords: argon2id (`m=19456, t=2, p=1` minimum), min 12 chars, checked against a local breached-password list (top 100k), no forced rotation.
-- **2FA (TOTP)** mandatory for `owner`, `manager` and `developer` (re-enabled 2026-12-10), optional-but-nagged for others. Secrets encrypted at rest (AES-256-GCM with `TOTP_ENC_KEY`). 10 one-time recovery codes, hashed.
+- **No 2FA, no admin browser password** (owner decision 2026-12-10, reversing the audit's SEC-01 fix): staff sign in with e-mail and password only. Accepted risk: a phished or reused staff password gives access to the dashboard; the controls are the password policy, the login limits below, new-device e-mails and "log out everywhere".
 - Login rate limit: 5 attempts / 15 min / account + 20 / 15 min / IP; then exponential lockout. Same generic error for wrong email or password.
 - Sessions: random 256-bit id, only HMAC-SHA-256 with `SESSION_SECRET` stored; rotating that secret immediately invalidates cookies. Cookie `__Host-stella_admin` (`Secure; HttpOnly; SameSite=Strict; Path=/`). Idle timeout 8 h, absolute 30 days; re-auth (password + TOTP) for sensitive actions: changing roles, users, contacts/WhatsApp number, exporting/erasing requests. The file-04 upgrade requires staff to log in again.
 - New-device recognition is notification-only, never authentication: a separate random Secure/HttpOnly/Strict cookie expires after 90 days; hashes only, maximum 20 recognized devices per user. Register/send only after complete authentication. Logout everywhere removes sessions and recognized devices. Email copy ships in all seven core locales.
@@ -67,7 +67,7 @@ Goal: nothing breaks, nothing leaks, and a mistake in the admin can be undone. B
 - Rate limiting: in-memory per container + Postgres-backed for login and requests.
 - Headers (Caddy):
   - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
-  - `Content-Security-Policy` (web): `default-src 'self'; img-src 'self' https://media.<domain> data:; media-src https://media.<domain>; script-src 'self' 'nonce-…'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://api.<domain> https://stats.<domain>; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://wa.me`
+  - `Content-Security-Policy` (web): `default-src 'self'; img-src 'self' https://media.<domain> data:; media-src https://media.<domain>; script-src 'self' 'sha256-…' (public web: hashes of Next's data-only inline scripts, added per page by `apps/web/server-csp.mjs`, because static pages cannot carry a per-request nonce; admin: per-request nonce, unchanged); style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://api.<domain> https://stats.<domain>; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://wa.me`
   - admin CSP: same idea, `connect-src` API only, `frame-ancestors 'none'`.
   - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self), geolocation=(), microphone=()` (camera allowed in admin for photo upload).
 - Fonts self-hosted via `next/font` (no request to Google from the visitor's browser — GDPR).

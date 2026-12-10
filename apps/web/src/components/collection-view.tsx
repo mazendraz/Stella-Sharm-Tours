@@ -12,7 +12,7 @@ import { TripCard } from './trip-card';
 import { money, track } from '@/lib/links';
 import { useTripStore } from './store';
 import { estimateTrip } from '@stella/shared/price';
-import { useCurrency } from './currency';
+import { PriceText } from './currency';
 type Group = Pick<
   CollectionDetail['collection'],
   'slug' | 'name' | 'short_name' | 'color'
@@ -24,7 +24,6 @@ export function CollectionView({
   data: CollectionDetail & { groups?: Group[] };
   preview?: boolean;
 }) {
-  const currency = useCurrency();
   const { collection: c, trips, combo } = data,
     t = useTranslations(),
     locale = useLocale();
@@ -136,9 +135,13 @@ export function CollectionView({
           <div>
             <b>
               <bdi>
-                {c.min_price_eur === null
-                  ? t('onRequest')
-                  : money(c.min_price_eur, locale, currency)}
+                {c.min_price_eur === null ? (
+                  t('onRequest')
+                ) : (
+                  <PriceText
+                    render={(d) => money(c.min_price_eur!, locale, d)}
+                  />
+                )}
               </bdi>
             </b>
             <span>{t('prices')}</span>
@@ -279,9 +282,15 @@ export function CollectionView({
               <Content value={combo.summary} />
               <strong className="combo-price">
                 <bdi>
-                  {estimateTrip(combo, 1).onRequest
-                    ? t('onRequest')
-                    : money(estimateTrip(combo, 1).amount, locale, currency)}
+                  {estimateTrip(combo, 1).onRequest ? (
+                    t('onRequest')
+                  ) : (
+                    <PriceText
+                      render={(d) =>
+                        money(estimateTrip(combo, 1).amount, locale, d)
+                      }
+                    />
+                  )}
                 </bdi>
               </strong>
             </p>

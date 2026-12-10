@@ -36,7 +36,6 @@ export const loginSchema = z.strictObject({
   email: z.email().max(254),
   password: z.string().min(1).max(256),
 });
-export const otpSchema = z.strictObject({ code: z.string().min(6).max(64) });
 export const resetRequestSchema = z.strictObject({ email: z.email().max(254) });
 export const privacyRequestSchema = z.strictObject({
   phone: z.string().regex(/^\+[1-9]\d{7,14}$/),

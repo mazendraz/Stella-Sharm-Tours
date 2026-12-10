@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getContentList, getSite } from '@/lib/api';
 import { metadataFor, JsonLd } from '@/lib/seo';
 import { siteOrigin } from '@/lib/env';
@@ -12,6 +12,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale } = await params,
     t = await getTranslations();
   return metadataFor(locale, '/guides', t('guides'), t('seoGuidesDescription'));
@@ -22,6 +23,7 @@ export default async function GuidesIndex({
 }: {
   params: Promise<{ locale: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale } = await params,
     [t, pages, site] = await Promise.all([
       getTranslations(),

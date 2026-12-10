@@ -1,6 +1,7 @@
+import { setRequestLocale } from 'next-intl/server';
 import { TripView } from '@/components/trip-view';
 import { priceDisplay } from '@stella/shared/display-currency';
-import { getCurrency } from '@/lib/currency';
+import { displayCurrencyFor } from '@stella/shared/display-currency';
 import { TripGuides } from '@/components/trip-guides';
 import { tripData } from '@/lib/route-data';
 import { getSite, getCollections } from '@/lib/api';
@@ -21,6 +22,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale, slug } = await params;
   const trip = await tripData(slug, locale),
     seo = tripSeo(trip, locale);
@@ -32,18 +34,23 @@ export async function generateMetadata({
     trip.cover?.url,
   );
 }
+// Built on the first visit, then served from the page cache until the worker
+// refreshes it (audit 2026-12 PERF-02). Without this export Next renders the
+// route for every visitor. Nothing is built ahead: the API is not reachable
+// at build time.
+export function generateStaticParams() {
+  return [];
+}
 export default async function TripPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string; slug: string }>;
-  searchParams: Promise<{ format?: string | string[] }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale, slug } = await params,
     trip = await tripData(slug, locale),
     site = await getSite(locale),
-    collections = await getCollections(locale).catch(() => []),
-    requestedPrivate = (await searchParams).format === 'private';
+    collections = await getCollections(locale).catch(() => []);
   const url = siteOrigin + '/' + locale + '/t/' + slug,
     home = siteOrigin + '/' + locale,
     inCollection = collectionName(collections, trip.collection);
@@ -57,7 +64,7 @@ export default async function TripPage({
       trip,
       url,
       siteOrigin,
-      priceDisplay(await getCurrency(), site.exchange_rates),
+      priceDisplay(displayCurrencyFor(locale, null), site.exchange_rates),
     ),
     breadcrumbs(url, [
       { name: site.name, url: home },
@@ -72,7 +79,6 @@ export default async function TripPage({
       <TripView
         trip={trip}
         whatsappUrl={whatsapp(whatsappNumberFor(locale, site.contacts))}
-        requestedPrivate={requestedPrivate}
       />
       <TripGuides slug={slug} locale={locale} />
       <JsonLd value={jsonLd} />

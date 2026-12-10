@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getPage, ApiError } from '@/lib/api';
 import { Content } from '@/components/text';
 import { Markdown } from '@/components/markdown';
@@ -10,6 +10,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; key: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale, key } = await params;
   if (!['terms', 'privacy', 'cancellation'].includes(key)) notFound();
   const t = await getTranslations();
@@ -23,11 +24,19 @@ export async function generateMetadata({
     };
   }
 }
+// Built on the first visit, then served from the page cache until the worker
+// refreshes it (audit 2026-12 PERF-02). Without this export Next renders the
+// route for every visitor. Nothing is built ahead: the API is not reachable
+// at build time.
+export function generateStaticParams() {
+  return [];
+}
 export default async function LegalPage({
   params,
 }: {
   params: Promise<{ locale: string; key: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale, key } = await params;
   if (!['terms', 'privacy', 'cancellation'].includes(key)) notFound();
   const t = await getTranslations();

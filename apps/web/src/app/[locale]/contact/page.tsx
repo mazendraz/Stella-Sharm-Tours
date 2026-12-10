@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { SocialIcon, isMapLink } from '@/components/social-icon';
 import { WhatsAppIcon } from '@/components/whatsapp-icon';
@@ -17,6 +17,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale } = await params;
   const t = await getTranslations();
   return metadataFor(
@@ -31,6 +32,7 @@ export default async function ContactPage({
 }: {
   params: Promise<{ locale: string }>;
 }) {
+  setRequestLocale((await params).locale);
   const { locale } = await params,
     t = await getTranslations();
   let site;
