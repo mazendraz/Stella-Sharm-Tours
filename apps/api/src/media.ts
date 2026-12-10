@@ -1,6 +1,14 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, readFile, stat, copyFile, rename, rm } from 'node:fs/promises';
+import {
+  chmod,
+  mkdir,
+  readFile,
+  stat,
+  copyFile,
+  rename,
+  rm,
+} from 'node:fs/promises';
 import { resolve, relative, isAbsolute } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { Transform, Readable } from 'node:stream';
@@ -323,6 +331,10 @@ export async function upload(c: Context<ApiEnv>, db: Database, cfg: Config) {
       }
       const target = inside(cfg.ORIGINALS_ROOT, 'originals', sha256);
       await mkdir(resolve(target, '..'), { recursive: true });
+      // Quarantine files are owner-only. A validated original becomes
+      // group-readable so the backup (host group stella-media, gid 1000) can
+      // copy it off-site; nobody else can read it (originals/ is 750).
+      await chmod(path, 0o640);
       await rename(path, target);
       moved = target;
       const [saved] = existing

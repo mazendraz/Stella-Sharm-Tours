@@ -147,6 +147,19 @@ bash infra/backup/restore-snapshot.sh SNAPSHOT_ID /srv/stella/recovery-YYYYMMDD
 `restore-snapshot.sh` requires an explicit snapshot ID and a **new** directory,
 runs `restic check` and verifies restored files.
 
+**Read access to originals (one-time, on a new server).** Uploaded originals
+belong to the app (uid/gid 1000). The backup runs as `deploy` and reads them
+through a read-only group; it never runs as root:
+
+```bash
+sudo groupadd -g 1000 stella-media   # the app's gid
+sudo usermod -aG stella-media deploy
+sudo chmod 750 /srv/stella/production/originals   # app writes, group reads, others nothing
+```
+
+Validated uploads are stored `0640` (owner writes, group reads). Without this
+the backup stops with "cannot read …/originals" instead of skipping files.
+
 **Local copy for testing and restore drills** (never on the production server):
 restore the dump into a throwaway PostgreSQL container on another machine, apply
 `infra/backup/scrub-local-copy.sql` (deletes requests, sessions, staff
