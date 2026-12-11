@@ -266,4 +266,30 @@ grep -Fq 'stella-monitor@production.service' "$STELLA_ROOT/alert-journal"
 grep -Fq 'https://alerts.example.test/hooks/synthetic-token' "$STELLA_ROOT/alert-config"
 if grep -Fq 'synthetic-token' "$STELLA_ROOT/alert-argv" "$STELLA_ROOT/alert-journal"; then exit 1; fi
 echo 'PASS: the alert sends only the unit event and keeps the webhook credential out of argv and logs.'
-echo '15 operational safety scenarios passed (simulated Docker and alert transport).'
+
+new_case alert-email
+unset STELLA_ALERT_WEBHOOK_FILE
+export STELLA_ALERT_WEBHOOK_FILE="$STELLA_ROOT/no-webhook" STELLA_ALERT_EMAIL_FILE="$STELLA_ROOT/alert-email" STELLA_ENV_DIR="$STELLA_ROOT/production/env"
+printf 'owner@example.test\n' > "$STELLA_ALERT_EMAIL_FILE"
+printf 'SMTP_PASSWORD=synthetic-smtp-secret\n' > "$STELLA_ENV_DIR/api.env"
+mkdir -p "$STELLA_ROOT/bin"
+cat > "$STELLA_ROOT/bin/docker" <<'FAKE'
+#!/usr/bin/env bash
+case "$1" in
+  inspect) echo 'ghcr.io/test/stella-api:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' ;;
+  run) printf '%s\n' "$*" > "$STELLA_ROOT/mail-argv"; env | grep '^ALERT_' > "$STELLA_ROOT/mail-env"; cat > "$STELLA_ROOT/mail-script"; [[ -z "${FAKE_MAIL_FAIL:-}" ]] ;;
+esac
+FAKE
+chmod +x "$STELLA_ROOT/bin/docker"
+PATH="$STELLA_ROOT/bin:$PATH" bash "$repo/infra/monitoring/alert.sh" stella-backup@production.service
+grep -Fq -- "--env-file $STELLA_ENV_DIR/api.env" "$STELLA_ROOT/mail-argv"
+grep -Fqx 'ALERT_TO=owner@example.test' "$STELLA_ROOT/mail-env"
+grep -Fqx 'ALERT_UNIT=stella-backup@production.service' "$STELLA_ROOT/mail-env"
+grep -Fq 'sendMail' "$STELLA_ROOT/mail-script"
+if grep -rFq 'synthetic-smtp-secret' "$STELLA_ROOT/mail-argv" "$STELLA_ROOT/mail-script" "$STELLA_ROOT/alert-journal" 2>/dev/null; then echo 'SMTP secret leaked'; exit 1; fi
+# Delivery failure with no webhook: the production alert fails loudly.
+if FAKE_MAIL_FAIL=1 PATH="$STELLA_ROOT/bin:$PATH" bash "$repo/infra/monitoring/alert.sh" stella-backup@production.service; then echo 'Failed e-mail alert reported success'; exit 1; fi
+grep -Fq 'Stella e-mail alert delivery failed' "$STELLA_ROOT/alert-journal"
+unset STELLA_ALERT_EMAIL_FILE STELLA_ENV_DIR
+echo 'PASS: the e-mail alert names only the unit, uses the production SMTP settings from the env file, and fails loudly when undelivered.'
+echo '16 operational safety scenarios passed (simulated Docker and alert transport).'

@@ -329,3 +329,14 @@ rotate affected secrets and SSH keys, recover approved content. Site down:
 check dependency probes, disk, worker/queue, then previous images. Data loss:
 restore and verify on a **local copy first**; production recovery is a separate
 deliberate operator action with a fresh safety backup and a maintenance window.
+
+### Alert e-mail (audit 2026-12)
+
+Alerts go to the address in `/etc/stella/alerts/email`, sent through the production SMTP settings in `env/api.env`. Set or change it with:
+
+```bash
+sudo install -d -m 700 /etc/stella/alerts && echo 'owner@example.com' | sudo tee /etc/stella/alerts/email >/dev/null && sudo chmod 600 /etc/stella/alerts/email
+sudo systemctl start stella-alert@test-from-runbook.service   # sends a test alert e-mail
+```
+
+If the SMTP login itself is broken, the alert can't be e-mailed. It is still logged as critical (`journalctl -p crit`), and the 5-minute monitor keeps failing until mail works again.
