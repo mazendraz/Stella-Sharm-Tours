@@ -285,3 +285,5 @@ DB/admin/worker acceptance gates. Full evidence: [frontend verification](fronten
 - A first-time visitor on a phone can find a trip, see its real price, and send a request in under 60 seconds.
 - Changing a price in the admin shows on the site within 60 seconds (on-demand revalidation via `revalidateTag`).
 - With JavaScript disabled, trip pages still render content and the WhatsApp link works.
+
+- [x] Use same-origin locale redirects behind reverse proxies.

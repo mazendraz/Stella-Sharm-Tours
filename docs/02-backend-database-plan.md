@@ -329,3 +329,5 @@ the parent-domain cookie example in integration §1. Stop after this file before
 Local results and open launch/performance/content limits are recorded in
 `docs/backend-verification.md`. Native copy, external providers, manual device
 accessibility and the strict LCP budget are not signed off by these checkmarks.
+
+- [x] Queue localized guest receipts independently of staff notifications.

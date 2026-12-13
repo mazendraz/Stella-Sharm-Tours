@@ -109,7 +109,7 @@
   "name": "Votre nom",
   "phone": "Numéro WhatsApp",
   "countryCode": "Indicatif du pays",
-  "email": "E-mail (facultatif)",
+  "email": "E-mail pour recevoir une copie (facultatif)",
   "hotel": "Hôtel / lieu de prise en charge",
   "area": "Zone de prise en charge",
   "other": "Autre",

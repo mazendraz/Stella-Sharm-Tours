@@ -279,9 +279,20 @@ function persistRequest(
           priceSnapshot: snapshot,
         })),
       );
+      const receipt =
+        b.email &&
+        (await consume(
+          tx,
+          'receipt:' + hashPrivate(b.email.toLowerCase(), cfg.IP_HASH_SALT),
+          5,
+          3600,
+        ));
       await tx.insert(s.outbox).values({
         name: 'notify.request.created',
-        data: { requestId: request!.id },
+        data: {
+          requestId: request!.id,
+          ...(receipt ? { receiptLocale: b.locale } : {}),
+        },
       });
       if (cfg.VAPID_PUBLIC_KEY)
         await tx.insert(s.outbox).values({

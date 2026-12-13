@@ -245,6 +245,68 @@ function SessionsSection() {
   );
 }
 
+type InstallPrompt = Event & { prompt(): Promise<unknown> };
+
+function InstallDashboard() {
+  const { t } = useAdmin();
+  const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
+  const [showHelp, setShowHelp] = useState(false);
+  const [installed, setInstalled] = useState(false);
+
+  useEffect(() => {
+    const onPrompt = (event: Event) => {
+      event.preventDefault();
+      setPrompt(event as InstallPrompt);
+    };
+    const onInstall = () => {
+      setInstalled(true);
+      setPrompt(null);
+      setShowHelp(false);
+    };
+    setInstalled(
+      window.matchMedia('(display-mode: standalone)').matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true,
+    );
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstall);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstall);
+    };
+  }, []);
+
+  if (installed) return null;
+  return (
+    <>
+      <button
+        type="button"
+        className="btn"
+        aria-expanded={showHelp}
+        aria-controls="dashboard-install-help"
+        onClick={async () => {
+          if (prompt) {
+            setPrompt(null);
+            try {
+              await prompt.prompt();
+              return;
+            } catch {
+              setShowHelp(true);
+              return;
+            }
+          }
+          setShowHelp(!showHelp);
+        }}
+      >
+        {t('installDashboard')}
+      </button>
+      <div id="dashboard-install-help" hidden={!showHelp}>
+        <p>{t('installApple')}</p>
+        <p>{t('installOther')}</p>
+      </div>
+    </>
+  );
+}
+
 function PushSection() {
   const { t, request, report, uiLocale, notify } = useAdmin(),
     query = useData<{ publicKey: string | null }>('/v1/admin/push/key'),
@@ -265,11 +327,14 @@ function PushSection() {
       active = false;
     };
   }, [query.data?.publicKey, supported]);
-  if (query.isPending) return null;
   return (
     <section className="panel" aria-labelledby="push-h">
       <h2 id="push-h">{t('notify')}</h2>
-      {!query.data?.publicKey || !supported ? (
+      <InstallDashboard />
+      <p className="muted">{t('pushWhen')}</p>
+      {query.isPending ? (
+        <Skeleton />
+      ) : !query.data?.publicKey || !supported ? (
         <p className="muted">{t('pushUnavailable')}</p>
       ) : (
         <>
@@ -281,8 +346,8 @@ function PushSection() {
             onClick={async () => {
               setBusy(true);
               try {
-                const registration = await navigator.serviceWorker.ready;
                 if (enabled) {
+                  const registration = await navigator.serviceWorker.ready;
                   const sub = await registration.pushManager.getSubscription();
                   if (sub) {
                     await request('/v1/admin/push/subscriptions', 'DELETE', {
@@ -298,6 +363,7 @@ function PushSection() {
                   notify(t('pushDenied'), { tone: 'error' });
                   return;
                 }
+                const registration = await navigator.serviceWorker.ready;
                 const key = Uint8Array.from(
                   atob(
                     query
@@ -306,10 +372,12 @@ function PushSection() {
                   ),
                   (c) => c.charCodeAt(0),
                 );
-                const sub = await registration.pushManager.subscribe({
-                  userVisibleOnly: true,
-                  applicationServerKey: key,
-                });
+                const sub =
+                  (await registration.pushManager.getSubscription()) ??
+                  (await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: key,
+                  }));
                 await request('/v1/admin/push/subscriptions', 'POST', {
                   ...sub.toJSON(),
                   locale: uiLocale,

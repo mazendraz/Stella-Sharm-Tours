@@ -24,6 +24,8 @@ run on the developer's Windows computer. Remote acceptance remains a launch gate
    both environments' `security/` directories (readable by UID 1000). Verify file
    modes/ownership. Set real owner/staff email, SMTP/TLS credentials, and Caddy's
    ACME contact. Worker translation keys remain absent for the seven core locales.
+   For Stella production, set `STAFF_NOTIFY_EMAIL` in `env/api.env` to
+   `info@stellasharmtours.com` alongside the authenticated SMTP settings.
 6. Resolve Node/Postgres/Caddy image tags to reviewed `@sha256` pins and record
    them in compose config/Docker build args. Registry SHA release tags are never
    reused. Set registry pull access with `docker login ghcr.io`; keep credentials

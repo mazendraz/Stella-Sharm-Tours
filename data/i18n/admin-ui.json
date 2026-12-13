@@ -1,4 +1,40 @@
 {
+  "installDashboard": [
+    "Install dashboard",
+    "Installa il pannello",
+    "Instalar el panel",
+    "Installer le tableau de bord",
+    "Dashboard installieren",
+    "Установить панель",
+    "Paneli yükle"
+  ],
+  "installApple": [
+    "iPhone or iPad: Open in Safari, tap Share, then Add to Home Screen. Open the icon, sign in and turn on notifications below.",
+    "Su iPhone o iPad, apri Safari, tocca Condividi e poi Aggiungi alla schermata Home. Apri l’app, accedi e attiva le notifiche qui sotto.",
+    "En iPhone o iPad, abre Safari, pulsa Compartir y luego Añadir a pantalla de inicio. Abre el icono, inicia sesión y activa las notificaciones abajo.",
+    "Sur iPhone ou iPad, ouvrez Safari, touchez Partager puis Sur l’écran d’accueil. Ouvrez l’icône, connectez-vous et activez les notifications ci-dessous.",
+    "Auf iPhone oder iPad: In Safari auf Teilen und dann auf Zum Home-Bildschirm tippen. Über das Symbol öffnen, anmelden und unten Mitteilungen aktivieren.",
+    "На iPhone или iPad откройте Safari, нажмите «Поделиться», затем «На экран Домой». Откройте панель через значок, войдите и включите уведомления ниже.",
+    "iPhone veya iPad’de Safari’de açın, Paylaş’a ve ardından Ana Ekrana Ekle’ye dokunun. Simgeden açın, giriş yapın ve aşağıdan bildirimleri etkinleştirin."
+  ],
+  "installOther": [
+    "Android or computer: Open the browser menu and choose Install or Add to Home Screen.",
+    "Su Android o computer, apri il menu del browser e scegli Installa o Aggiungi alla schermata Home.",
+    "En Android u ordenador, abre el menú del navegador y elige Instalar o Añadir a pantalla de inicio.",
+    "Sur Android ou ordinateur, ouvrez le menu du navigateur et choisissez Installer ou Ajouter à l’écran d’accueil.",
+    "Unter Android oder am Computer: Browsermenü öffnen und Installieren oder Zum Startbildschirm hinzufügen wählen.",
+    "На Android или компьютере откройте меню браузера и выберите «Установить» или «Добавить на главный экран».",
+    "Android veya bilgisayarda tarayıcı menüsünden Yükle ya da Ana ekrana ekle seçeneğini seçin."
+  ],
+  "pushWhen": [
+    "Each new booking request triggers a notification on devices with alerts enabled. Tap it to open the request. Check Requests for the full list.",
+    "Ogni nuova richiesta di prenotazione genera una notifica sui dispositivi abilitati. Tocca la notifica per aprire la richiesta. Trovi l’elenco completo in Richieste.",
+    "Cada nueva solicitud genera un aviso en los dispositivos con notificaciones activadas. Tócalo para abrir la solicitud. Consulta Solicitudes para ver la lista completa.",
+    "Chaque nouvelle demande déclenche une notification sur les appareils activés. Touchez-la pour ouvrir la demande. Retrouvez la liste complète dans Demandes.",
+    "Bei jeder neuen Buchungsanfrage erhalten aktivierte Geräte eine Mitteilung. Tippen Sie darauf, um die Anfrage zu öffnen. Die vollständige Liste steht unter Anfragen.",
+    "Каждая новая заявка отправляет уведомление на устройства, где оно включено. Нажмите на уведомление, чтобы открыть заявку. Полный список доступен в разделе заявок.",
+    "Her yeni rezervasyon talebi, bildirimleri açık cihazlara bir uyarı gönderir. Talebi açmak için bildirime dokunun. Tam listeyi Talepler bölümünde bulabilirsiniz."
+  ],
 "dashboard":["Staff dashboard","Area staff","Panel del equipo","Espace équipe","Teamübersicht","Панель сотрудников","Ekip paneli"],
 "requests":["Requests","Richieste","Solicitudes","Demandes","Anfragen","Заявки","Talepler"],
 "trips":["Trips","Escursioni","Excursiones","Excursions","Ausflüge","Экскурсии","Turlar"],

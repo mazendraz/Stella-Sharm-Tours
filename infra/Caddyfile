@@ -19,6 +19,7 @@ import /etc/caddy/stella/common.caddy
   @internal path /api/revalidate /readyz
   respond @internal 404
   reverse_proxy web:3000 {
+    header_down Location "^https?://localhost:[0-9]+/" "https://{$WEB_HOST}/"
     header_up X-Forwarded-For {remote_host}
     # Ride out the few seconds a release recreates the container.
     lb_try_duration 10s

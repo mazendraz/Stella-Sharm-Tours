@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Guide staff through dashboard installation and per-device booking alerts from the account screen.
+- Use the Stella info mailbox for public contact details and new production mail configuration.
+- Keep homepage language redirects on the public host. Send separate localized booking request receipts to guests who provide email.
 - **Handover document** (`docs/HANDOVER.md`, English and Arabic, no secrets): what runs where, releasing and rolling back, backups and restore, alerts, 2-step verification and the reset command, the accounts the client must own, and the rule to change every password and key after handover.
 - **Operator alerts by e-mail** (owner decision 2026-12: same Gmail SMTP as bookings, no Telegram). When `/etc/stella/alerts/email` holds an address, a failed backup, monitor or other Stella unit sends one e-mail naming only the unit. It runs in a one-off container of the current API image with the production SMTP settings, so it still arrives when the worker or API is the thing that failed. The webhook stays optional. Without either, production failures are logged as critical and the alert unit fails. Operations suite: 16 scenarios.
 - **Home page: no blocked script after a page refresh** (follow-up to static pages). When the home page was regenerated on the server, the "Explore the journeys" stories could arrive after the rest of the page and needed React's small inline reveal script, which has no CSP hash, so browsers blocked it: two CSP errors in the console on every home visit in all seven languages, and the stories appeared only after the whole page had loaded, pushing "Journeys" down. The stories now render in order with the page (no Suspense boundary; visitors get the cached page, so nothing waits). A unit test keeps `<Suspense>` out of server components.

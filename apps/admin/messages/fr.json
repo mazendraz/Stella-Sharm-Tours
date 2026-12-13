@@ -1,4 +1,8 @@
 {
+  "installDashboard": "Installer le tableau de bord",
+  "installApple": "Sur iPhone ou iPad, ouvrez Safari, touchez Partager puis Sur l’écran d’accueil. Ouvrez l’icône, connectez-vous et activez les notifications ci-dessous.",
+  "installOther": "Sur Android ou ordinateur, ouvrez le menu du navigateur et choisissez Installer ou Ajouter à l’écran d’accueil.",
+  "pushWhen": "Chaque nouvelle demande déclenche une notification sur les appareils activés. Touchez-la pour ouvrir la demande. Retrouvez la liste complète dans Demandes.",
   "dashboard": "Espace équipe",
   "requests": "Demandes",
   "trips": "Excursions",

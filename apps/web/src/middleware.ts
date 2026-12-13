@@ -103,7 +103,12 @@ export async function middleware(request: NextRequest) {
       : saved && live.has(saved)
         ? saved
         : (preferences.find((p) => live.has(p.code) && p.q > 0)?.code ?? 'en');
-    return setCsp(NextResponse.redirect(new URL('/' + locale, request.url)));
+    // The upstream address may be localhost behind a reverse proxy.
+    const origin =
+      process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || request.url;
+    const response = NextResponse.redirect(new URL('/' + locale, origin));
+    response.headers.set('Cache-Control', 'private, no-store');
+    return setCsp(response);
   }
   if (!live.has(segment))
     return setCsp(new NextResponse(null, { status: 404 }));

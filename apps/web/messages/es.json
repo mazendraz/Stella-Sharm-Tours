@@ -109,7 +109,7 @@
   "name": "Tu nombre",
   "phone": "Número de WhatsApp",
   "countryCode": "Prefijo internacional",
-  "email": "Correo (opcional)",
+  "email": "Correo para recibir una copia (opcional)",
   "hotel": "Hotel / detalles de recogida",
   "area": "Zona de recogida",
   "other": "Otra",

@@ -1027,7 +1027,11 @@ describe('real PostgreSQL catalog and requests', () => {
     expect(
       tasks.some(
         (t) =>
-          JSON.stringify(t.data) === JSON.stringify({ requestId: stored!.id }),
+          JSON.stringify(t.data) ===
+          JSON.stringify({
+            requestId: stored!.id,
+            ...(stored!.email ? { receiptLocale: stored!.locale } : {}),
+          }),
       ),
     ).toBe(true);
     expect(JSON.stringify(tasks)).not.toContain('Synthetic QA visitor');

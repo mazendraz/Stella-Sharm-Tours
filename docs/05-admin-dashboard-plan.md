@@ -161,6 +161,7 @@ POST   /preview-link {path}
 - Next.js App Router, client components for forms, **TanStack Query** for server state with optimistic updates on status toggles and price edits.
 - Forms: react-hook-form + zod resolver (same schemas as API).
 - UI primitives: Radix (Dialog/Sheet, Popover, Select, Switch, Tabs), `dnd-kit` for reorder, `sonner` for toasts.
+- [x] Account settings explain dashboard installation and how to enable booking alerts per device. Live device delivery remains an acceptance check.
 - PWA: manifest, icons, service worker for shell caching, Web Push (VAPID keys in env) for new requests.
 - Every page has a skeleton loading state and an empty state with the next action.
 
