@@ -36,9 +36,11 @@ import {
   configuredProviders,
   type WorkerConfig,
 } from './translate';
+import { receiptMessage } from './receipt';
 export const queueNames = [
   'media.process',
   'notify.request.created',
+  'notify.request.receipt',
   'notify.request.push',
   'notify.request.push.device',
   'auth.reset',
@@ -119,6 +121,18 @@ export async function dispatchOutbox(
         retryDelay: 30,
         retryBackoff: true,
       } satisfies NonNullable<Parameters<PgBoss['send']>[2]>;
+      // Both jobs commit with the outbox update, then retry independently.
+      if (
+        row.name === 'notify.request.created' &&
+        typeof data.receiptLocale === 'string'
+      ) {
+        await boss.send(
+          'notify.request.receipt',
+          { requestId: data.requestId, locale: data.receiptLocale },
+          options,
+        );
+        delete data.receiptLocale;
+      }
       if (row.name === 'i18n.translate_entity') {
         delete data.fields;
         await boss.sendDebounced(
@@ -589,6 +603,43 @@ export async function startWorker(
         const b = z.strictObject({ mediaId: z.uuid() }).parse(job.data);
         await processMedia(db, cfg, b.mediaId);
         await revalidateWeb(db, cfg, ['site', 'collections']);
+      } else if (name === 'notify.request.receipt') {
+        const { requestId, locale } = z
+          .strictObject({ requestId: z.uuid(), locale: z.string() })
+          .parse(job.data);
+        await db.transaction(async (tx) => {
+          const {
+            rows: [r],
+          } = await tx.execute<{
+            id: string;
+            ref: string;
+            email: string | null;
+            start_date: string;
+            adults: number;
+            children: number;
+          }>(
+            sql`select * from public.worker_request_notification(${requestId}::uuid)`,
+          );
+          if (!r?.email) return;
+          const items = await tx
+            .select({ title: s.trips.title })
+            .from(s.bookingRequestItems)
+            .innerJoin(s.trips, eq(s.bookingRequestItems.tripId, s.trips.id))
+            .where(eq(s.bookingRequestItems.requestId, requestId))
+            .orderBy(s.bookingRequestItems.dayIndex);
+          const message = receiptMessage(
+            cfg.SMTP_FROM,
+            locale,
+            r,
+            items.map((i) => i.title),
+          );
+          if (message)
+            try {
+              await mailer.sendMail(message);
+            } catch {
+              throw new Error('Customer receipt delivery failed');
+            }
+        });
       } else if (name === 'notify.request.created') {
         const requestId = z
           .strictObject({ requestId: z.uuid() })

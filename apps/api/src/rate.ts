@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { Database } from '@stella/db';
 import { rateBuckets } from '@stella/db/schema';
 export async function consume(
-  db: Database,
+  db: Pick<Database, 'insert'>,
   key: string,
   limit: number,
   seconds: number,
