@@ -1,4 +1,8 @@
 {
+  "installDashboard": "Installa il pannello",
+  "installApple": "Su iPhone o iPad, apri Safari, tocca Condividi e poi Aggiungi alla schermata Home. Apri l’app, accedi e attiva le notifiche qui sotto.",
+  "installOther": "Su Android o computer, apri il menu del browser e scegli Installa o Aggiungi alla schermata Home.",
+  "pushWhen": "Ogni nuova richiesta di prenotazione genera una notifica sui dispositivi abilitati. Tocca la notifica per aprire la richiesta. Trovi l’elenco completo in Richieste.",
   "dashboard": "Area staff",
   "requests": "Richieste",
   "trips": "Escursioni",

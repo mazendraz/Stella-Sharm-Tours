@@ -1,4 +1,8 @@
 {
+  "installDashboard": "Instalar el panel",
+  "installApple": "En iPhone o iPad, abre Safari, pulsa Compartir y luego Añadir a pantalla de inicio. Abre el icono, inicia sesión y activa las notificaciones abajo.",
+  "installOther": "En Android u ordenador, abre el menú del navegador y elige Instalar o Añadir a pantalla de inicio.",
+  "pushWhen": "Cada nueva solicitud genera un aviso en los dispositivos con notificaciones activadas. Tócalo para abrir la solicitud. Consulta Solicitudes para ver la lista completa.",
   "dashboard": "Panel del equipo",
   "requests": "Solicitudes",
   "trips": "Excursiones",

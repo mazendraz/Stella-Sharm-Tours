@@ -1,4 +1,8 @@
 {
+  "installDashboard": "Install dashboard",
+  "installApple": "iPhone or iPad: Open in Safari, tap Share, then Add to Home Screen. Open the icon, sign in and turn on notifications below.",
+  "installOther": "Android or computer: Open the browser menu and choose Install or Add to Home Screen.",
+  "pushWhen": "Each new booking request triggers a notification on devices with alerts enabled. Tap it to open the request. Check Requests for the full list.",
   "dashboard": "Staff dashboard",
   "requests": "Requests",
   "trips": "Trips",

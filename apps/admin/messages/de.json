@@ -1,4 +1,8 @@
 {
+  "installDashboard": "Dashboard installieren",
+  "installApple": "Auf iPhone oder iPad: In Safari auf Teilen und dann auf Zum Home-Bildschirm tippen. Über das Symbol öffnen, anmelden und unten Mitteilungen aktivieren.",
+  "installOther": "Unter Android oder am Computer: Browsermenü öffnen und Installieren oder Zum Startbildschirm hinzufügen wählen.",
+  "pushWhen": "Bei jeder neuen Buchungsanfrage erhalten aktivierte Geräte eine Mitteilung. Tippen Sie darauf, um die Anfrage zu öffnen. Die vollständige Liste steht unter Anfragen.",
   "dashboard": "Teamübersicht",
   "requests": "Anfragen",
   "trips": "Ausflüge",

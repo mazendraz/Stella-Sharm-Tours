@@ -1,4 +1,8 @@
 {
+  "installDashboard": "Paneli yükle",
+  "installApple": "iPhone veya iPad’de Safari’de açın, Paylaş’a ve ardından Ana Ekrana Ekle’ye dokunun. Simgeden açın, giriş yapın ve aşağıdan bildirimleri etkinleştirin.",
+  "installOther": "Android veya bilgisayarda tarayıcı menüsünden Yükle ya da Ana ekrana ekle seçeneğini seçin.",
+  "pushWhen": "Her yeni rezervasyon talebi, bildirimleri açık cihazlara bir uyarı gönderir. Talebi açmak için bildirime dokunun. Tam listeyi Talepler bölümünde bulabilirsiniz.",
   "dashboard": "Ekip paneli",
   "requests": "Talepler",
   "trips": "Turlar",
