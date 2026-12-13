@@ -53,6 +53,7 @@ const migration = hex(),
   salt = hex(),
   revalidate = hex();
 // Production is the only environment (staging retired, audit 2026-12).
+const privateMail = domain === 'stellasharmtours.com';
 const dbName = 'stella_prod';
 const web = domain;
 const admin = `admin.${domain}`;
@@ -122,13 +123,15 @@ await write(
     MEDIA_PUBLIC_URL: `https://${media}`,
     // Gmail: smtp.gmail.com, 465, SECURE=true, and an App Password (never the
     // account password). The worker refuses REPLACE_ values (OPS-02).
-    SMTP_HOST: 'REPLACE_SMTP_HOST',
+    SMTP_HOST: privateMail ? 'mail.privateemail.com' : 'REPLACE_SMTP_HOST',
     SMTP_PORT: 587,
     SMTP_SECURE: 'false',
-    SMTP_USER: 'REPLACE_SMTP_USER',
-    SMTP_PASSWORD: 'REPLACE_SMTP_APP_PASSWORD',
-    SMTP_FROM: `website@${domain}`,
-    STAFF_NOTIFY_EMAIL: `staff@${domain}`,
+    SMTP_USER: privateMail ? `info@${domain}` : 'REPLACE_SMTP_USER',
+    SMTP_PASSWORD: privateMail
+      ? 'REPLACE_SMTP_PASSWORD'
+      : 'REPLACE_SMTP_APP_PASSWORD',
+    SMTP_FROM: privateMail ? `info@${domain}` : `website@${domain}`,
+    STAFF_NOTIFY_EMAIL: privateMail ? `info@${domain}` : `staff@${domain}`,
     SEED_OWNER_EMAIL: OWNER_EMAIL,
   }),
 );

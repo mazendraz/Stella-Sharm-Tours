@@ -94,7 +94,7 @@ type Options = {
 // Official contact channels sent by the owner on 2026-11-14.
 const businessContacts = {
   phone: '+201095989932',
-  email: 'stellasharmtour@gmail.com',
+  email: 'info@stellasharmtours.com',
 };
 const businessSocial = [
   { label: 'Instagram', url: 'https://www.instagram.com/stellasharmtours/' },
