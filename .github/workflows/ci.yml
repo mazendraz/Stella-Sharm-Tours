@@ -245,16 +245,20 @@ jobs:
           # Dashboard booking mode: restart the fixture in that mode with a
           # fresh web server (its page cache lives in memory), then run the
           # @dashboard tests against it.
+          # pnpm does not always pass the signal on: free the ports directly.
           kill "$fixture_pid" "$web_pid" 2>/dev/null || true
+          fuser -k 3000/tcp 4100/tcp 2>/dev/null || true
           for attempt in $(seq 1 20); do
             if ! curl -fsS http://127.0.0.1:3000/healthz >/dev/null 2>&1 && ! curl -fsS http://127.0.0.1:4100/healthz >/dev/null 2>&1; then break; fi
-            if (( attempt == 20 )); then fuser -k 3000/tcp 4100/tcp || true; fi
+            if (( attempt == 20 )); then echo 'Fixture/web did not stop'; exit 1; fi
             sleep 1
           done
           STELLA_FIXTURE_BOOKING_MODE=dashboard pnpm preview:fixture > "$RUNNER_TEMP/fixture-dashboard.log" 2>&1 & fixture_pid=$!
           pnpm --filter @stella/web start > "$RUNNER_TEMP/web-dashboard.log" 2>&1 & web_pid=$!
           for attempt in $(seq 1 45); do
-            if curl -fsS http://127.0.0.1:3000/healthz >/dev/null && curl -fsS http://127.0.0.1:4100/v1/public/site | grep -q '"booking_mode":"dashboard"'; then break; fi
+            # Read the body first: `curl | grep -q` fails under pipefail.
+            site=$(curl -fsS http://127.0.0.1:4100/v1/public/site 2>/dev/null || true)
+            if curl -fsS http://127.0.0.1:3000/healthz >/dev/null 2>&1 && [[ "$site" == *'"booking_mode":"dashboard"'* ]]; then break; fi
             if (( attempt == 45 )); then echo 'Dashboard-mode fixture/web readiness failed'; exit 1; fi
             sleep 1
           done

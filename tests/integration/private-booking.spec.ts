@@ -207,7 +207,8 @@ test('seven-language Private discovery persists an on-request quote and local st
         .locator('.confirmation')
         .getByRole('button', { name: messages.close, exact: true })
         .click();
-      await expect(page.getByRole('dialog')).toHaveCount(0);
+      // Only the request sheet closes; the trip panel behind it stays open.
+      await expect(page.locator('.confirmation')).toHaveCount(0);
     }
 
     // The owner switches to dashboard booking in the admin: no deploy.
