@@ -20,10 +20,16 @@ export type GuestQuote = {
 };
 
 /** Overall Google rating at capture time (data/google-reviews.json meta). */
-export const googleRating = {
+export const googleRatingAtCapture = {
   rating: 5.0,
   count: 499,
   capturedAt: '2026-11-26',
+};
+
+// Count supplied by the owner on 2026-12-17, independently of the archived quotes.
+export const googleRating = {
+  rating: googleRatingAtCapture.rating,
+  count: 700,
 };
 
 export const googleListingUrl =

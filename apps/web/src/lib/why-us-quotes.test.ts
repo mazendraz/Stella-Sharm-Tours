@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   googleListingUrl,
   googleRating,
+  googleRatingAtCapture,
   guestQuotes,
   quotesFor,
 } from './why-us-quotes';
@@ -48,9 +49,10 @@ describe('why-us guest quotes', () => {
     expect(googleListingUrl).toBe(source.meta.listingUrl);
   });
 
-  it('shows the rating and count captured from Google', () => {
+  it('keeps the archived count separate from the owner update', () => {
     expect(googleRating.rating).toBe(source.meta.ratingAtCapture);
-    expect(googleRating.count).toBe(source.meta.reviewCountAtCapture);
+    expect(googleRatingAtCapture.count).toBe(source.meta.reviewCountAtCapture);
+    expect(googleRating.count).toBe(700);
   });
 
   it('shows twelve quotes in every core language and Arabic, own language first', () => {

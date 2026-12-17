@@ -33,6 +33,7 @@ export type ShellSite = Pick<
   | 'locales'
   | 'contacts'
   | 'address'
+  | 'map_image'
   | 'legal_entity'
   | 'pickup_areas'
   | 'booking_min_days_ahead'
@@ -44,6 +45,7 @@ export function shellSite(site: Site): ShellSite {
     locales: site.locales,
     contacts: site.contacts,
     address: site.address,
+    map_image: site.map_image,
     legal_entity: site.legal_entity,
     pickup_areas: site.pickup_areas,
     booking_min_days_ahead: site.booking_min_days_ahead,

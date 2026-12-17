@@ -2,6 +2,8 @@
 
 Source of truth for the look: `reference/mockup/E-Mobile.dc.html` (phone) and `reference/mockup/E-Home.dc.html` (desktop). They are self-contained HTML prototypes: the markup inside `<x-dc>` is the layout, the `<style>` block is the CSS, and the `class Component` script shows the interaction logic. Re-implement them as React components; do not copy the prototype runtime.
 
+- [x] Compact footer map and named Google Maps destination across locales.
+
 ---
 
 ## 1. Design system

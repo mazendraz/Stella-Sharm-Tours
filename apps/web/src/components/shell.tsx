@@ -25,6 +25,7 @@ import type { ShellSite } from '@stella/shared/card-trip';
 
 import dynamic from 'next/dynamic';
 import { useTripStore } from './store';
+import { Media } from '@/components/media';
 import { officeMap, track, whatsapp } from '@/lib/links';
 import { whatsappNumberFor } from '@stella/shared/whatsapp';
 import type { SavedTrip } from '@/lib/saved-trips';
@@ -389,6 +390,39 @@ export function Shell({
                       </li>
                     ))}
                 </ul>
+              )}
+              <a
+                className="office-map-link footer-map"
+                href={officeMap.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span className="office-map">
+                  {site?.map_image ? (
+                    <Media media={site.map_image} sizes="420px" />
+                  ) : (
+                    <img
+                      src={officeMap.image}
+                      alt=""
+                      width={1200}
+                      height={700}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                  <span className="office-map-pin" aria-hidden="true">
+                    <SocialIcon label="Google Maps" size={18} />
+                  </span>
+                  <span className="office-map-cta">{t('brand')} ↗</span>
+                </span>
+                <span className="sr-only">
+                  {t('openInMaps')} {t('whyNewTab')}
+                </span>
+              </a>
+              {!site?.map_image && (
+                <small className="footer-map-credit">
+                  © OpenStreetMap contributors
+                </small>
               )}
             </div>
             <nav

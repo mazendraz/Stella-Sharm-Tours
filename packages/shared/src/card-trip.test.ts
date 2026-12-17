@@ -127,6 +127,7 @@ describe('client payload projections', () => {
       'has_hero',
       'legal_entity',
       'locales',
+      'map_image',
       'pickup_areas',
       'social',
     ]);

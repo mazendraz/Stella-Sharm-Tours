@@ -3187,6 +3187,27 @@ body:has(.panel-with-footer) .trip-navigation-page {
   font-size: 13px;
   font-weight: 700;
 }
+.footer-map {
+  inline-size: min(100%, 420px);
+  margin-block-start: 12px;
+}
+.footer-map .office-map {
+  block-size: 134px;
+}
+.footer-map .office-map-pin {
+  inline-size: 34px;
+  block-size: 34px;
+}
+.footer-map .office-map-cta {
+  inset-block-end: 9px;
+  inset-inline-end: 9px;
+  min-block-size: 32px;
+  color: var(--ink);
+}
+.footer-map-credit {
+  color: var(--ink-2);
+  font-size: 11px;
+}
 .office-map-credit {
   margin-block: 6px 18px;
   font-size: 11px;
