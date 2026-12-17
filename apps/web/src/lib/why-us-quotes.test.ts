@@ -8,10 +8,12 @@ import {
   guestQuotes,
   quotesFor,
 } from './why-us-quotes';
+import { officeMap } from './links';
 
 type Source = {
   meta: {
     listingUrl: string;
+    mapsUrl: string;
     ratingAtCapture: number;
     reviewCountAtCapture: number;
   };
@@ -45,8 +47,10 @@ describe('why-us guest quotes', () => {
     }
   });
 
-  it('links to the Google listing from the source file', () => {
-    expect(googleListingUrl).toBe(source.meta.listingUrl);
+  it('links to the Google place itself (by CID) from the source file', () => {
+    expect(googleListingUrl).toBe(source.meta.mapsUrl);
+    // Footer, contact page and Why Stella open the same selected place.
+    expect(officeMap.url).toBe(source.meta.mapsUrl);
   });
 
   it('keeps the archived count separate from the owner update', () => {

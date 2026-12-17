@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Map and review links open Stella's own Google Maps place (by CID), already selected in the Maps app.
+
 - Linked the compact footer map and office to the named Stella listing and updated the owner-supplied review count.
 
 - Mobile Why Stella overview: the history and contact cards use icon artwork instead of fleet photos.

@@ -22,12 +22,14 @@ export function whatsapp(number: string | null, message?: string) {
     : null;
 }
 /**
- * Office pin (Stella Sharm Tours on Google Maps, Old Market). The static map
+ * Office pin: Stella Sharm Tours' own Google Maps place (by its CID, as in
+ * data/google-reviews.json), so the Maps app opens the place already
+ * selected, not a search near coordinates (owner, 2026-12-17). The static map
  * in /public/map is rendered from OpenStreetMap around this point; an admin
  * upload in Settings (map_image) replaces the picture, not the destination.
  */
 export const officeMap = {
-  url: 'https://www.google.com/maps/place/Stella+sharm+tours+by+heroes+travel/@27.8669836,34.2939161,19.75z/data=!3m5!1s0x14533b00629c9acd:0x45ce161e00e9f2bf!8m2!3d27.8669735!4d34.293776!16s%2Fg%2F11msgw0xlv',
+  url: 'https://www.google.com/maps?cid=5029982151939584703',
   image: '/map/office.webp',
 };
 /** "+201095989932" → "+20 109 598 9932" for display; other numbers unchanged. */

@@ -32,8 +32,9 @@ export const googleRating = {
   count: 700,
 };
 
+// The place by its CID: the Maps app opens Stella's card already selected.
 export const googleListingUrl =
-  'https://www.google.com/maps/place/Stella+sharm+tours+by+heroes+travel/@27.8669735,34.293776,17z/data=!4m8!3m7!1s0x14533b00629c9acd:0x45ce161e00e9f2bf!8m2!3d27.8669735!4d34.293776!9m1!1b1!16s%2Fg%2F11msgw0xlv';
+  'https://www.google.com/maps?cid=5029982151939584703';
 
 export const guestQuotes: Record<string, GuestQuote[]> = {
   en: [
