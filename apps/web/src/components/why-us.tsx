@@ -208,7 +208,7 @@ export async function WhyUs({
             },
             {
               title: t('whyMobileSince'),
-              photo: '/fleet/chery-tiggo-pyramids-480.webp',
+              art: 'history',
               content: (
                 <>
                   <p>{t('whyYearsText')}</p>
@@ -247,7 +247,7 @@ export async function WhyUs({
             },
             {
               title: t('contact'),
-              photo: '/fleet/land-cruisers-desert-480.webp',
+              art: 'contact',
               content: (
                 <>
                   {(['Direct', 'Support', 'Prices', 'Guides'] as const).map(

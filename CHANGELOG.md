@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Mobile Why Stella overview: the history and contact cards use icon artwork instead of fleet photos.
+
 - English and Russian guests can also contact Stella and send booking drafts via Telegram.
 
 - Compact mobile homepage company overview with swipe cards, a details sheet and expandable Google reviews before stories.

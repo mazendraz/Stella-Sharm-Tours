@@ -249,3 +249,49 @@
     500 13px/1.35 var(--font-body),
     sans-serif;
 }
+
+@media (max-width: 767.98px) {
+  .mobile .card[data-art] {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block-start: 98px;
+    background:
+      radial-gradient(ellipse at 95% 0%, #946332, transparent 72%),
+      linear-gradient(125deg, #28354b, #101d36);
+  }
+  .mobile .card[data-art='contact'] {
+    background:
+      radial-gradient(ellipse at 95% 0%, #128688, transparent 75%),
+      linear-gradient(125deg, #163e58, #0c203d);
+  }
+  .symbol {
+    position: absolute;
+    inset-block-start: 19px;
+    inset-inline-start: 19px;
+    color: #ffe0a2;
+  }
+  .card[data-art='contact'] .symbol {
+    color: #bcfff2;
+  }
+  .card .symbol svg {
+    border: 0;
+    padding: 0;
+    border-radius: 0;
+  }
+  .card[data-art]::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-inline-end: -30px;
+    inset-block-start: -45px;
+    width: 138px;
+    height: 138px;
+    border: 1px solid #ffffff30;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 23px #ffffff0b,
+      0 0 0 46px #ffffff09,
+      0 0 0 69px #ffffff07;
+  }
+}
