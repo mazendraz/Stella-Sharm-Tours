@@ -247,9 +247,10 @@ jobs:
           # @dashboard tests against it.
           # pnpm does not always pass the signal on: free the ports directly.
           kill "$fixture_pid" "$web_pid" 2>/dev/null || true
-          fuser -k 3000/tcp 4100/tcp 2>/dev/null || true
+          # The web wrapper also runs Next on an internal port (PORT + 109).
+          fuser -k 3000/tcp 3109/tcp 4100/tcp 2>/dev/null || true
           for attempt in $(seq 1 20); do
-            if ! curl -fsS http://127.0.0.1:3000/healthz >/dev/null 2>&1 && ! curl -fsS http://127.0.0.1:4100/healthz >/dev/null 2>&1; then break; fi
+            if ! fuser 3000/tcp 3109/tcp 4100/tcp >/dev/null 2>&1; then break; fi
             if (( attempt == 20 )); then echo 'Fixture/web did not stop'; exit 1; fi
             sleep 1
           done
