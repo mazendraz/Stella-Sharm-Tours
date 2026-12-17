@@ -3,6 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowUpRight,
   CalendarDays,
+  MessagesSquare,
+  History,
   MapPin,
   ShieldCheck,
   X,
@@ -14,8 +16,9 @@ type Panel = {
   subtitle?: string;
   title: string;
   content: ReactNode;
-  photo?: string;
-};
+} & (
+  { photo: string; art?: never } | { art: 'history' | 'contact'; photo?: never }
+);
 export function WhyMobile({
   panels,
   more,
@@ -100,13 +103,27 @@ export function WhyMobile({
             className={styles.card}
             aria-haspopup="dialog"
             onClick={() => show(i)}
-            style={{
-              backgroundImage:
-                'linear-gradient(0deg,rgba(8,19,38,.93),transparent 80%),url(' +
-                panels[i]!.photo +
-                ')',
-            }}
+            data-art={panels[i]!.art}
+            style={
+              panels[i]!.photo
+                ? {
+                    backgroundImage:
+                      'linear-gradient(0deg,rgba(8,19,38,.93),transparent 80%),url(' +
+                      panels[i]!.photo +
+                      ')',
+                  }
+                : undefined
+            }
           >
+            {panels[i]!.art && (
+              <span aria-hidden="true" className={styles.symbol}>
+                {panels[i]!.art === 'history' ? (
+                  <History size={58} strokeWidth={1.4} />
+                ) : (
+                  <MessagesSquare size={58} strokeWidth={1.4} />
+                )}
+              </span>
+            )}
             <span>
               {panels[i]!.title}
               {panels[i]!.subtitle && <small>{panels[i]!.subtitle}</small>}
