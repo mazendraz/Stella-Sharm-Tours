@@ -1,4 +1,10 @@
 {
+  "bookingMode": "Buchungsmodus",
+  "bookingModeHint": "Jede Anfrage wird in beiden Fällen hier gespeichert. Änderungen gelten auf der Website innerhalb einer Minute, ohne neues Release.",
+  "bookingMode_direct": "Direktnachricht",
+  "bookingModeDesc_direct": "Gäste senden ihre Buchung per WhatsApp oder Telegram. Die Anfrage wird zusätzlich hier als offene Anfrage gespeichert.",
+  "bookingMode_dashboard": "Buchung über das Dashboard",
+  "bookingModeDesc_dashboard": "Gäste senden die Anfrage auf der Website und erhalten eine Referenznummer. Das Team bearbeitet sie hier; WhatsApp ist optional.",
   "installDashboard": "Dashboard installieren",
   "installApple": "Auf iPhone oder iPad: In Safari auf Teilen und dann auf Zum Home-Bildschirm tippen. Über das Symbol öffnen, anmelden und unten Mitteilungen aktivieren.",
   "installOther": "Unter Android oder am Computer: Browsermenü öffnen und Installieren oder Zum Startbildschirm hinzufügen wählen.",

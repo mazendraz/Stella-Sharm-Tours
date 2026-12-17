@@ -1,4 +1,6 @@
 'use client';
+import { TelegramIcon } from './telegram-icon';
+import { telegram } from '@/lib/telegram';
 import { WhatsAppIcon } from '@/components/whatsapp-icon';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -21,7 +23,7 @@ import { Content } from './text';
 import { Media } from './media';
 import { AddButton } from './add-button';
 import { useTripStore } from './store';
-import { estimateTrip } from '@stella/shared/price';
+import { estimateTrip, childOnRequest } from '@stella/shared/price';
 import { money, track } from '@/lib/links';
 import { PriceText } from './currency';
 const TripStory = dynamic(() => import('./trip-story'));
@@ -47,6 +49,14 @@ export function TripView({
   const locale = useLocale(),
     t = useTranslations();
   const enhanced = useTripStore((s) => s.ready);
+  const [origin, setOrigin] = useState('');
+  useEffect(() => setOrigin(location.origin), []);
+  const enquiry = [
+    t('waMsgTrip', { title: trip.title.text }),
+    origin + '/' + locale + '/t/' + trip.slug,
+    t('bestMessage'),
+  ].join('\n');
+  const tg = telegram(locale, enquiry);
   const [slide, setSlide] = useState(0);
   const gallery = trip.gallery.length
     ? trip.gallery
@@ -227,7 +237,21 @@ export function TripView({
             ))}
           {trip.prices.some(
             (p) => p.unit === 'person' && p.amount_eur !== null,
-          ) && <p className="small-text">{t('childPriceFallback')}</p>}
+          ) && (
+            <p className="small-text">
+              {t(
+                trip.prices.some(
+                  (p) => p.unit === 'child' && p.amount_eur !== null,
+                )
+                  ? trip.slug === 'dolphin-show'
+                    ? 'showAge'
+                    : 'childLimit'
+                  : childOnRequest(trip.slug)
+                    ? 'childRequest'
+                    : 'childPriceFallback',
+              )}
+            </p>
+          )}
         </section>
         {trip.description && (
           <p className="body-copy">
@@ -312,10 +336,21 @@ export function TripView({
           </section>
         )}
         <p className="small-text">{t('noPayment')}</p>
+        <p>{t('priceNote')}</p>
+        <strong>{t('multiOffer')}</strong>
         {whatsappUrl && (
-          <a className="text-link wa-link" href={whatsappUrl}>
+          <a
+            className="text-link wa-link"
+            href={whatsappUrl + '?text=' + encodeURIComponent(enquiry)}
+          >
             <WhatsAppIcon size={16} />
-            {t('whatsapp')}
+            {t('bestPrice')}
+          </a>
+        )}
+        {tg && (
+          <a className="text-link tg-link" href={tg}>
+            <TelegramIcon />
+            {t('telegramContact')}
           </a>
         )}
       </div>

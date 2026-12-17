@@ -16,6 +16,12 @@ import { Reveal } from '@/components/reveal';
 import { ReviewRail } from '@/components/review-rail';
 import { TrustGallery, type GalleryItem } from '@/components/trust-gallery';
 import { googleListingUrl, googleRating, quotesFor } from '@/lib/why-us-quotes';
+import { WhyMobile, ReviewText } from './why-mobile';
+import styles from './why-mobile.module.css';
+import { TelegramIcon } from './telegram-icon';
+import { WhatsAppIcon } from './whatsapp-icon';
+import { telegram } from '@/lib/telegram';
+import { officeMap, whatsapp } from '@/lib/links';
 import './why-us.css';
 
 /**
@@ -40,11 +46,16 @@ const reasons = [
 const LICENCE_PDF = '/trust/heroes-travel-license-1367.pdf';
 
 /**
- * Fleet photos sent by the owner, converted to WebP at 480 and 960 px. The two
- * coach photos (exterior and seats) showed another company's branding under
- * "Our fleet" and were removed (audit 2026-12); see the client list.
+ * Fleet photos sent by the owner, converted to WebP at 480 and 960 px.
  */
 const fleet = [
+  {
+    file: 'blue-coach-mountains',
+    w: 1280,
+    h: 960,
+    alt: 'whyFleetAltBlueCoach',
+  },
+  { file: 'coach-interior', w: 1280, h: 960, alt: 'whyFleetAltCoachInterior' },
   { file: 'hiace-front', w: 1088, h: 1445, alt: 'whyFleetAltHiaceFront' },
   {
     file: 'chery-tiggo-pyramids',
@@ -84,12 +95,49 @@ function initial(author: string) {
 }
 
 export async function WhyUs({
+  transferNumber,
   variant = 'home',
 }: {
   /** Contact keeps the rating card but leaves out the review rail. */
+  transferNumber: string | null;
   variant?: 'home' | 'contact';
 }) {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const message = t('transferMessage');
+  const wa = whatsapp(transferNumber, message),
+    tg = telegram(locale, message);
+  const transfers = (
+    <div className="fleet-transfers">
+      <h3>{t('transferTitle')}</h3>
+      <p>{t('transferText')}</p>
+      <small>{t('transferHint')}</small>
+      <div>
+        {wa && (
+          <a
+            className="button wa"
+            href={wa}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <WhatsAppIcon size={18} />
+            {t('transferRequest')} · WhatsApp
+          </a>
+        )}
+        {tg && (
+          <a
+            className="button ink"
+            href={tg}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <TelegramIcon size={18} />
+            Telegram
+          </a>
+        )}
+        {!wa && !tg && <a href={'/' + locale + '/contact'}>{t('contact')}</a>}
+      </div>
+    </div>
+  );
   const quotes = variant === 'home' ? quotesFor(locale) : [];
   const rating = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 1,
@@ -121,17 +169,102 @@ export async function WhyUs({
 
   return (
     <section
-      className={`section why-us why-us-${variant}`}
+      className={`section why-us why-us-${variant} ${variant === 'home' ? styles.home : ''}`}
       aria-labelledby={headingId}
     >
       <Reveal>
-        <p className="kicker section-kicker">{t('whyKicker')}</p>
+        <p className={`kicker section-kicker ${styles.desktopIntro}`}>
+          {t('whyKicker')}
+        </p>
         <div className="section-heading">
           <h2 id={headingId}>{t('whyTitle')}</h2>
-          <p>{t('whySub')}</p>
+          <p className={styles.desktopIntro}>{t('whySub')}</p>
         </div>
       </Reveal>
 
+      {variant === 'home' && (
+        <WhyMobile
+          title={t('whyTitle')}
+          more={t('whyMobileMore')}
+          close={t('close')}
+          panels={[
+            {
+              title: t('whyMobileLicence'),
+              photo: licenceItems[0]!.thumb,
+              content: (
+                <>
+                  <p>{t('whyLicenceText')}</p>
+                  <p>Heroes Travel · 1367 · 2005</p>
+                  <TrustGallery
+                    items={licenceItems}
+                    labels={galleryLabels}
+                    variant="licence"
+                  />
+                  <a href={LICENCE_PDF} target="_blank" rel="noopener">
+                    {t('whyLicenceView')}
+                  </a>
+                </>
+              ),
+            },
+            {
+              title: t('whyMobileSince'),
+              photo: '/fleet/chery-tiggo-pyramids-480.webp',
+              content: (
+                <>
+                  <p>{t('whyYearsText')}</p>
+                  <p>{t('whySub')}</p>
+                  <p>{t('whyClosingText')}</p>
+                </>
+              ),
+            },
+            {
+              title: t('whyMobileOffice'),
+              photo: officeMap.image,
+              content: (
+                <>
+                  <p>{t('whyOfficeText')}</p>
+                  <a href={officeMap.url} target="_blank" rel="noopener">
+                    {t('openInMaps')}
+                  </a>
+                </>
+              ),
+            },
+            {
+              title: t('whyFleetKicker'),
+              subtitle: t('transferArea'),
+              photo: '/fleet/stella-minibus-desert-480.webp',
+              content: (
+                <>
+                  <p>{t('whyFleetText')}</p>
+                  <TrustGallery
+                    items={fleetItems}
+                    labels={{ ...galleryLabels, rail: t('whyFleetTitle') }}
+                    variant="fleet"
+                  />
+                  {transfers}
+                </>
+              ),
+            },
+            {
+              title: t('contact'),
+              photo: '/fleet/land-cruisers-desert-480.webp',
+              content: (
+                <>
+                  {(['Direct', 'Support', 'Prices', 'Guides'] as const).map(
+                    (key) => (
+                      <div key={key}>
+                        <h3>{t(`why${key}Title`)}</h3>
+                        <p>{t(`why${key}Text`)}</p>
+                      </div>
+                    ),
+                  )}
+                  <a href={'/' + locale + '/contact'}>{t('contact')}</a>
+                </>
+              ),
+            },
+          ]}
+        />
+      )}
       {/* Proof first: the Ministry of Tourism licence, viewable by anyone. */}
       <Reveal className="licence-card">
         <div className="licence-copy">
@@ -218,8 +351,12 @@ export async function WhyUs({
           labels={{ ...galleryLabels, rail: t('whyFleetTitle') }}
           variant="fleet"
         />
+        {transfers}
       </div>
 
+      {variant === 'home' && (
+        <h3 className={styles.reviews}>{t('whyGuests')}</h3>
+      )}
       {/* Google summary: rating and count come from data/google-reviews.json. */}
       <div className="why-rating-card">
         <div className="why-rating">
@@ -270,7 +407,11 @@ export async function WhyUs({
                   </span>
                   {/* dir="auto": a quote keeps its own direction on RTL pages. */}
                   <blockquote lang={q.lang} dir="auto">
-                    <p>{q.text}</p>
+                    <ReviewText
+                      text={q.text}
+                      more={t('whyMobileRead')}
+                      less={t('whyMobileLess')}
+                    />
                   </blockquote>
                 </figure>
               </li>

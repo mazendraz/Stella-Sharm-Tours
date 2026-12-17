@@ -1,0 +1,251 @@
+.mobile,
+.read,
+.reviews {
+  display: none;
+}
+@media (max-width: 767.98px) {
+  .home > :global(.licence-card),
+  .home > :global(.why-grid),
+  .home > :global(.why-trusted),
+  .home > :global(.fleet-block),
+  .home > :global(.why-closing) {
+    display: none;
+  }
+  .home .desktopIntro {
+    display: none;
+  }
+  .mobile {
+    display: block;
+    color: var(--private);
+    margin-block: 16px 28px;
+    overflow-wrap: anywhere;
+  }
+  .mobile button,
+  .read {
+    cursor: pointer;
+    min-block-size: 44px;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-block-end: 18px;
+  }
+  .facts button {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    padding: 4px;
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+  .facts button + button {
+    border-inline-start: 1px solid var(--line);
+  }
+  .facts svg {
+    color: #986412;
+  }
+  .rail {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .rail::after {
+    content: '';
+    flex: 0 0 max(0px, 14% - 12px);
+  }
+  .mobile .card {
+    flex: 0 0 86%;
+    min-inline-size: 0;
+    min-block-size: clamp(175px, 48vw, 205px);
+    border-radius: 20px;
+    scroll-snap-align: start;
+    background: var(--private) center/cover;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: start;
+    padding: 18px;
+    color: white;
+    font:
+      600 25px/1.2 var(--font-display),
+      serif;
+  }
+  .card:focus-visible {
+    outline: 3px solid white;
+    outline-offset: -6px;
+  }
+  .card svg {
+    flex: none;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    padding: 6px;
+  }
+  .dots,
+  .more,
+  .sheet header,
+  .sheet button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dots button {
+    inline-size: 44px;
+    display: grid;
+    place-items: center;
+  }
+  .dots button::before {
+    content: '';
+    background: var(--line-strong);
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 10px;
+  }
+  .dots button[aria-current='true']::before {
+    inline-size: 20px;
+    background: #996510;
+  }
+  .more {
+    gap: 10px;
+    border: 1px solid currentColor;
+    inline-size: 100%;
+    border-radius: 14px;
+    padding: 12px;
+    font-weight: 700;
+  }
+  .sheet {
+    position: fixed;
+    inset: auto 0 0;
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    max-height: 85dvh;
+    overscroll-behavior: contain;
+    padding: 0 22px calc(24px + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 24px 24px 0 0;
+    background: var(--paper-2);
+    color: var(--ink);
+  }
+  .sheet::backdrop {
+    background: #10182d88;
+  }
+  html:has(.sheet[open]) {
+    overflow: hidden;
+  }
+  .sheet header {
+    position: sticky;
+    top: 0;
+    background: var(--paper-2);
+    justify-content: space-between;
+    padding-block: 12px;
+    z-index: 3;
+    touch-action: none;
+  }
+  .sheet button {
+    min-width: 44px;
+  }
+  .sheet details {
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 80px;
+    padding-bottom: 8px;
+  }
+  .sheet summary {
+    cursor: pointer;
+    padding-block: 15px;
+    font-weight: 700;
+  }
+  .sheet p {
+    margin-block: 0 12px;
+  }
+  .sheet a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    font-weight: 650;
+  }
+  .sheet h3 {
+    font-size: 18px;
+    margin-block: 14px 6px;
+  }
+  .reviews {
+    display: block;
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+    margin-bottom: 14px;
+    font:
+      600 25px/1.2 var(--font-display),
+      serif;
+  }
+  .home :global(.why-rating-card) {
+    gap: 10px;
+    padding: 16px;
+    margin-block-end: 8px;
+    background: var(--paper-2);
+  }
+  .home :global(.why-rating-score) strong {
+    font-size: 32px;
+  }
+  .home :global(.why-rating-kicker) {
+    display: none;
+  }
+  .home :global(.why-quote-list) {
+    align-items: start;
+  }
+  .home :global(.why-quote) {
+    gap: 8px;
+  }
+  .preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  .read {
+    display: block;
+    font-weight: 650;
+    text-decoration: underline;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rail {
+      scroll-behavior: smooth;
+    }
+    .sheet[open] {
+      animation: up 0.22s ease-out;
+    }
+  }
+}
+@keyframes up {
+  from {
+    transform: translateY(20px);
+    opacity: 0.4;
+  }
+}
+/* Contain absolutely positioned accessible labels in the scrolling rail. */
+@media (max-width: 767.98px) {
+  .home :global(.why-quotes) {
+    position: relative;
+  }
+}
+@media (max-width: 767.98px) {
+  .home :global(.section-heading) {
+    margin-block-end: 14px;
+  }
+  .home :global(.why-quote-list) > li {
+    min-width: 0;
+  }
+}
+.card small {
+  display: block;
+  margin-block-start: 6px;
+  font:
+    500 13px/1.35 var(--font-body),
+    sans-serif;
+}

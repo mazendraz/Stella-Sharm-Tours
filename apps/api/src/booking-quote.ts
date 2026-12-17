@@ -246,6 +246,7 @@ export async function calculateBookingQuote(db: Reader, input: QuoteInput) {
       prices: pricesFor(trip.id, date),
     }));
     const pricing = {
+      slug: trip.slug,
       prices: active,
       kind: trip.kind,
       format: trip.format,
@@ -254,6 +255,14 @@ export async function calculateBookingQuote(db: Reader, input: QuoteInput) {
       parts: partRates,
     };
     const hours = row?.unit === 'hour' ? (item.hours ?? 1) : 1;
+    if (
+      input.children &&
+      input.child_ages?.length !== input.children &&
+      [active, ...partRates.map((part) => part.prices)].some((rates) =>
+        rates.some((rate) => rate.unit === 'child' && rate.amount_eur !== null),
+      )
+    )
+      fail(422, 'INVALID_REQUEST');
     const estimate = estimateTrip(
       pricing,
       input.adults,
@@ -261,6 +270,7 @@ export async function calculateBookingQuote(db: Reader, input: QuoteInput) {
       input.format,
       explicit?.id,
       hours,
+      input.child_ages,
     );
     const amount = Math.round(estimate.amount);
     const details = {
@@ -304,6 +314,7 @@ export async function calculateBookingQuote(db: Reader, input: QuoteInput) {
         JSON.stringify({
           adults: input.adults,
           children: input.children,
+          child_ages: input.child_ages,
           rates: selected.map(({ details, snapshot }) => [
             details.trip_slug,
             details.day_index,

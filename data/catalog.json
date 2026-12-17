@@ -210,6 +210,11 @@
           "label": null,
           "amount_eur": 55,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 40,
+          "unit": "child"
         }
       ],
       "highlights": [
@@ -264,6 +269,11 @@
           "label": null,
           "amount_eur": 90,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 80,
+          "unit": "child"
         }
       ],
       "highlights": [
@@ -321,6 +331,11 @@
           "label": null,
           "amount_eur": 250,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 225,
+          "unit": "child"
         }
       ],
       "conflicts": [],
@@ -379,6 +394,11 @@
           "label": null,
           "amount_eur": 195,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 160,
+          "unit": "child"
         }
       ],
       "conflicts": [],
@@ -448,6 +468,11 @@
           "label": null,
           "amount_eur": 200,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 170,
+          "unit": "child"
         }
       ],
       "itinerary": [
@@ -586,6 +611,11 @@
           "label": null,
           "amount_eur": 260,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 220,
+          "unit": "child"
         }
       ],
       "itinerary": [
@@ -675,6 +705,11 @@
           "label": null,
           "amount_eur": 40,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 25,
+          "unit": "child"
         }
       ],
       "conflicts": [],
@@ -760,6 +795,11 @@
           "label": null,
           "amount_eur": 40,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 25,
+          "unit": "child"
         }
       ],
       "highlights": [
@@ -810,6 +850,11 @@
           "label": null,
           "amount_eur": 240,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 220,
+          "unit": "child"
         }
       ],
       "itinerary": [
@@ -920,6 +965,11 @@
           "label": null,
           "amount_eur": 320,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 300,
+          "unit": "child"
         }
       ],
       "conflicts": [],
@@ -1003,6 +1053,11 @@
           "label": null,
           "amount_eur": 25,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 15,
+          "unit": "child"
         }
       ],
       "highlights": [
@@ -1166,6 +1221,11 @@
           "label": null,
           "amount_eur": 35,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 20,
+          "unit": "child"
         }
       ],
       "itinerary": [
@@ -1248,6 +1308,11 @@
           "label": null,
           "amount_eur": 75,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 40,
+          "unit": "child"
         }
       ],
       "itinerary": [
@@ -1323,6 +1388,11 @@
           "label": null,
           "amount_eur": 45,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 30,
+          "unit": "child"
         }
       ],
       "itinerary": [],
@@ -1384,6 +1454,11 @@
           "label": null,
           "amount_eur": 35,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 15,
+          "unit": "child"
         }
       ],
       "includes": [
@@ -1433,6 +1508,11 @@
           "label": null,
           "amount_eur": 35,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 15,
+          "unit": "child"
         }
       ],
       "family": true,
@@ -1479,6 +1559,11 @@
           "label": null,
           "amount_eur": 15,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 10,
+          "unit": "child"
         }
       ],
       "family": true,
@@ -1728,6 +1813,11 @@
           "label": "Double",
           "amount_eur": 55,
           "unit": "quad"
+        },
+        {
+          "label": null,
+          "amount_eur": 20,
+          "unit": "child"
         }
       ],
       "includes": [
@@ -1778,6 +1868,11 @@
           "label": null,
           "amount_eur": 60,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 50,
+          "unit": "child"
         }
       ],
       "includes": [
@@ -2088,6 +2183,11 @@
           "label": null,
           "amount_eur": 35,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 20,
+          "unit": "child"
         }
       ],
       "includes": [
@@ -2139,6 +2239,11 @@
           "label": null,
           "amount_eur": 55,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 40,
+          "unit": "child"
         }
       ],
       "includes": [
@@ -2190,6 +2295,11 @@
           "label": null,
           "amount_eur": 35,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 15,
+          "unit": "child"
         }
       ],
       "itinerary": [
@@ -2426,6 +2536,11 @@
           "label": "+ 30 min swim with dolphins",
           "amount_eur": 120,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 15,
+          "unit": "child"
         }
       ],
       "family": true,
@@ -2470,6 +2585,11 @@
           "label": null,
           "amount_eur": 30,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 20,
+          "unit": "child"
         }
       ],
       "includes": [
@@ -2519,6 +2639,11 @@
           "label": null,
           "amount_eur": 55,
           "unit": "person"
+        },
+        {
+          "label": null,
+          "amount_eur": 30,
+          "unit": "child"
         }
       ],
       "family": true,

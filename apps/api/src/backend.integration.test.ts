@@ -1286,7 +1286,7 @@ describe('real PostgreSQL catalog and requests', () => {
     ]);
   });
   it('uses the adult rate for blank child prices and honors dated child prices', async () => {
-    const slug = 'cairo-plane-1-day';
+    const slug = 'water-activities';
     const [trip] = await connection.db
       .select()
       .from(s.trips)
@@ -1307,6 +1307,7 @@ describe('real PostgreSQL catalog and requests', () => {
         start_date: date,
         adults: 2,
         children: 1,
+        child_ages: [7],
         format: 'group',
         locale: 'en',
       });
@@ -2409,6 +2410,53 @@ describe('admin security and real mutations', () => {
     const csv = await owner.call('/v1/admin/requests/export.csv');
     expect(csv.status).toBe(200);
     expect(await csv.text()).toContain("'=SUM(1,2)");
+  });
+  it('switches the public booking mode from the admin without a deploy', async () => {
+    const mode = async () =>
+      (await (await app.request('/v1/public/site')).json()).booking_mode;
+    // No stored value: direct messaging is the default.
+    await connection.db
+      .delete(s.settings)
+      .where(eq(s.settings.key, 'booking_mode'));
+    expect(await mode()).toBe('direct');
+    try {
+      // A protected owner setting: only after a fresh password check.
+      expect(
+        (await owner.call('/v1/admin/auth/reauth', 'POST', { password }))
+          .status,
+      ).toBe(200);
+      expect(
+        (
+          await owner.call('/v1/admin/settings', 'PUT', {
+            booking_mode: 'email',
+          })
+        ).status,
+      ).toBe(422);
+      expect(
+        (
+          await owner.call('/v1/admin/settings', 'PUT', {
+            booking_mode: 'dashboard',
+          })
+        ).status,
+      ).toBe(200);
+      // The cached public catalog is refreshed by the write itself.
+      expect(await mode()).toBe('dashboard');
+      expect(
+        (await (await owner.call('/v1/admin/settings')).json()).booking_mode,
+      ).toBe('dashboard');
+      expect(
+        (
+          await owner.call('/v1/admin/settings', 'PUT', {
+            booking_mode: 'direct',
+          })
+        ).status,
+      ).toBe(200);
+      expect(await mode()).toBe('direct');
+    } finally {
+      await connection.db
+        .delete(s.settings)
+        .where(eq(s.settings.key, 'booking_mode'));
+    }
   });
   it('shows waiting requests and confirmations from their actual status change', async () => {
     const path = '/v1/admin/requests/overview';

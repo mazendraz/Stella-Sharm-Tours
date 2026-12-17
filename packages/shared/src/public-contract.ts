@@ -152,6 +152,8 @@ export const siteSchema = z.object({
   address: textSchema.nullable(),
   hours: textSchema.nullable(),
   legal_entity: textSchema.nullable(),
+  // Absent in older payloads: treat as 'direct' (WhatsApp/Telegram first).
+  booking_mode: z.enum(['direct', 'dashboard']).optional(),
   home: z.object({
     private_heading: textSchema,
     private_text: textSchema,

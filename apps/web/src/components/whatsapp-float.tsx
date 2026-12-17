@@ -1,6 +1,8 @@
 'use client';
+import { TelegramIcon } from './telegram-icon';
+import { telegram } from '@/lib/telegram';
 import { usePathname } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { WhatsAppIcon } from './whatsapp-icon';
 import { useTripStore } from './store';
@@ -44,26 +46,38 @@ export function WhatsAppFloat({
     origin && (page.kind === 'trip' || page.kind === 'collection')
       ? origin + path
       : null;
-  const href = whatsapp(
-    number,
-    whatsappMessage(page, (key, values) => t(key, values), {
-      title,
-      trips,
-      url,
-    }),
-  );
-  if (!href) return null;
+  const message = whatsappMessage(page, (key, values) => t(key, values), {
+    title,
+    trips,
+    url,
+  });
+  const href = whatsapp(number, message),
+    tg = telegram(useLocale(), message);
   return (
-    <a
-      className="wa-float"
-      href={href}
-      aria-label={t('waFloat')}
-      title={t('waFloat')}
-      onClick={() =>
-        track('whatsapp_click', { source: 'float', page: page.kind })
-      }
-    >
-      <WhatsAppIcon size={28} />
-    </a>
+    <>
+      {href && (
+        <a
+          className="wa-float"
+          href={href}
+          aria-label={t('waFloat')}
+          title={t('waFloat')}
+          onClick={() =>
+            track('whatsapp_click', { source: 'float', page: page.kind })
+          }
+        >
+          <WhatsAppIcon size={28} />
+        </a>
+      )}
+      {tg && (
+        <a
+          className="tg-float"
+          href={tg}
+          aria-label={t('telegramContact')}
+          title={t('telegramContact')}
+        >
+          <TelegramIcon size={29} />
+        </a>
+      )}
+    </>
   );
 }

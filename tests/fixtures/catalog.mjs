@@ -237,5 +237,11 @@ export function site(locale = 'en') {
     ],
     social: [],
     exchange_rates: exchangeRates,
+    // CI runs the browser suite in the default mode, then restarts the
+    // fixture with STELLA_FIXTURE_BOOKING_MODE=dashboard for @dashboard tests.
+    booking_mode:
+      process.env.STELLA_FIXTURE_BOOKING_MODE === 'dashboard'
+        ? 'dashboard'
+        : 'direct',
   };
 }

@@ -1,4 +1,6 @@
 'use client';
+import { TelegramIcon } from './telegram-icon';
+import { telegram } from '@/lib/telegram';
 import { WhatsAppIcon } from '@/components/whatsapp-icon';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -8,47 +10,65 @@ import type { FormEvent } from 'react';
 import type { ShellSite } from '@stella/shared/card-trip';
 import {
   bookingSchema,
-  minBookingDate,
-  maxBookingDate,
   confirmationSchema,
   quoteChangedSchema,
+  minBookingDate,
+  maxBookingDate,
   quoteSchema,
   requiresPrivateRequest,
   stayDays,
+  type Booking,
+  type Confirmation,
   type Quote,
   type QuoteInput,
+  submissionDetails,
 } from '@stella/shared/booking';
 import { lastPlannedDay, planDays } from '@stella/shared/days';
 import { normalizeBookingPhone } from '@stella/shared/phone';
-import { money, track } from '@/lib/links';
+import { money, track, whatsapp } from '@/lib/links';
 import { bookingSubmissionId, bookingTabSeed } from '@/lib/booking-submission';
+import { tripTotals } from '@/lib/multi-trip';
 import { Panel, Stepper } from './primitives';
 import { useTripStore } from './store';
 import { Content } from './text';
 import { DateRange } from './date-range';
 import { countries, popular } from './countries';
 import { CountryPicker } from './country-picker';
+import { useApiOrigin } from './runtime-config';
+import { useCurrency } from './currency';
 import { RequestSummaryCard } from './request-summary';
 import type { RequestSummary } from '@/lib/request-summary';
 import { rememberSentRequest, statusTokenSchema } from '@/lib/sent-requests';
-import { useApiOrigin } from './runtime-config';
-import { useCurrency } from './currency';
+
+/** The chat the guest picked; 'copy' copies the message instead. */
+type Channel = 'whatsapp' | 'telegram' | 'copy';
+const channels: readonly string[] = ['whatsapp', 'telegram', 'copy'];
+
 export default function RequestSheet({
   site,
 }: {
-  site: Pick<ShellSite, 'pickup_areas' | 'booking_min_days_ahead'> | null;
+  site: Pick<
+    ShellSite,
+    'pickup_areas' | 'booking_min_days_ahead' | 'booking_mode'
+  > | null;
 }) {
+  // Direct messaging (default, owner 2026-12): the guest's WhatsApp or
+  // Telegram message is the booking; the request is also recorded as a
+  // pending inquiry. Dashboard: the saved request and its reference lead.
+  const mode = site?.booking_mode ?? 'direct';
   const currency = useCurrency();
   const apiOrigin = useApiOrigin();
   const t = useTranslations(),
     locale = useLocale(),
-    router = useRouter();
+    router = useRouter(),
+    number = useTripStore((s) => s.whatsappNumber);
   const state = useTripStore((s) => s.request),
     rest = useTripStore((s) => s.rest),
     form = useRef<HTMLFormElement>(null),
     dateField = useRef<HTMLFieldSetElement>(null);
   const [adults, setAdults] = useState(state?.adults ?? 1),
     [children, setChildren] = useState(0),
+    [ages, setAges] = useState<string[]>([]),
     [pickedFormat, setFormat] = useState<'group' | 'private'>(
       state?.format ?? 'group',
     ),
@@ -68,13 +88,15 @@ export default function RequestSheet({
     [phoneInput, setPhoneInput] = useState(''),
     [area, setArea] = useState(''),
     [errors, setErrors] = useState<Record<string, string>>({}),
+    [copied, setCopied] = useState(false),
+    [fallback, setFallback] = useState(''),
+    [priceId, setPriceId] = useState(''),
+    [hours, setHours] = useState(1),
     [busy, setBusy] = useState(false),
     [ready, setReady] = useState(false),
     [failure, setFailure] = useState<
       'requestError' | 'requestRateLimited' | null
-    >(null),
-    [priceId, setPriceId] = useState(''),
-    [hours, setHours] = useState(1);
+    >(null);
   const [quoteAttempt, setQuoteAttempt] = useState(0);
   const [quoteResult, setQuoteResult] = useState<{
     key: string;
@@ -82,18 +104,31 @@ export default function RequestSheet({
     value: Quote | null;
     revised?: boolean;
   } | null>(null);
-  const [success, setSuccess] = useState<
-    import('@stella/shared/booking').Confirmation | null
-  >(null);
+  const [success, setSuccess] = useState<Confirmation | null>(null);
   const [summary, setSummary] = useState<RequestSummary | null>(null);
+  // Direct mode: the message that was opened, and the saved reference once
+  // the background save answers (it may never, which must not matter).
+  const [direct, setDirect] = useState<{
+    channel: Channel;
+    url: string | null;
+    message: string;
+  } | null>(null);
+  const [recorded, setRecorded] = useState<string | null>(null);
   const opened = useRef(Date.now()),
     tabSeed = useRef<string | null>(null),
     abort = useRef<AbortController | null>(null),
-    quoteNotice = useRef<HTMLParagraphElement>(null);
+    quoteNotice = useRef<HTMLParagraphElement>(null),
+    doneHeading = useRef<HTMLHeadingElement>(null),
+    // Details already recorded from this sheet: sending them again (another
+    // chat, a second tap) opens the chat but never saves a second request.
+    recordedKey = useRef<string | null>(null);
   const privateRequired = requiresPrivateRequest(state?.trips ?? []);
   const format = privateRequired ? 'private' : pickedFormat;
+  const agesReady = ages.length === children && !ages.includes('');
+  const ageFields =
+    children && agesReady ? { child_ages: ages.map(Number) } : {};
   const quoteInput: QuoteInput | null =
-    state && date
+    state && date && agesReady
       ? {
           items: state.trips.map((trip) => ({
             trip_slug: trip.slug,
@@ -107,15 +142,21 @@ export default function RequestSheet({
           ...(state.preserveOrder ? { preserve_order: true } : {}),
           adults,
           children,
+          ...ageFields,
           format,
           locale,
         }
       : null;
   const quoteBody = quoteInput ? JSON.stringify(quoteInput) : '';
   const quoteKey = quoteBody + '/' + quoteAttempt;
+  // Date, pickup and guest controls use buttons, so form change alone misses them.
+  useEffect(() => {
+    setFallback('');
+    setCopied(false);
+  }, [quoteKey, area, end, country, currency.currency, currency.rate]);
   const currentQuote = quoteResult?.key === quoteKey ? quoteResult : null;
-  const quote = currentQuote?.value;
   const quoteChanged = currentQuote?.revised === true;
+  const quote = currentQuote?.value;
   const phone = normalizeBookingPhone(phoneInput, country);
   useEffect(() => {
     if (!quoteBody) return;
@@ -149,8 +190,12 @@ export default function RequestSheet({
   }, [quoteChanged, quote?.quote_id]);
   useEffect(() => () => abort.current?.abort(), []);
   useEffect(() => {
+    if (direct) doneHeading.current?.focus();
+  }, [direct]);
+  useEffect(() => {
     if (!state) return;
     opened.current = Date.now();
+    // The API refuses requests sent within 3 s of opening (bot guard).
     setReady(false);
     const timer = setTimeout(() => setReady(true), 3000);
     return () => clearTimeout(timer);
@@ -192,15 +237,93 @@ export default function RequestSheet({
       return next;
     });
   }
+  const totals = tripTotals(
+    trips.map((x) => x.slug),
+    quote?.known_eur ?? 0,
+    locale,
+    currency,
+  );
+  async function post(booking: Booking, init: RequestInit = {}) {
+    tabSeed.current ??= bookingTabSeed();
+    const submissionId = await bookingSubmissionId(booking, tabSeed.current);
+    return fetch(new URL('/v1/requests', apiOrigin), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...booking, submission_id: submissionId }),
+      credentials: 'same-origin',
+      cache: 'no-store',
+      ...init,
+    });
+  }
+  /** Keeps a saved request for the done page and My trip's status list. */
+  function keep(body: unknown, sent: RequestSummary) {
+    const confirmed = confirmationSchema.parse(body);
+    const statusKey = statusTokenSchema.safeParse(body);
+    try {
+      sessionStorage.setItem(
+        'stella.confirmation.' + confirmed.ref,
+        JSON.stringify({
+          ...confirmed,
+          summary: sent,
+          expires: Date.now() + 30 * 60 * 1000,
+        }),
+      );
+    } catch {
+      /* The confirmation remains displayed before navigation. */
+    }
+    // My trip lists the request with its live status (owner, 2026-11-29).
+    if (statusKey.success)
+      rememberSentRequest({
+        ref: confirmed.ref,
+        token: statusKey.data.status_token,
+        at: Date.now(),
+        whatsapp_url: confirmed.whatsapp_url,
+        summary: sent,
+      });
+    useTripStore.getState().completeRequest(
+      confirmed.ref,
+      trips.map((trip) => trip.slug),
+    );
+    return confirmed;
+  }
+  /**
+   * Direct mode: save the pending inquiry in the background. The chat is
+   * already open, so a refused, failed or slow save is only reported to
+   * analytics; the guest's message reaches the team either way.
+   */
+  async function record(booking: Booking, sent: RequestSummary) {
+    try {
+      // keepalive lets the save finish while the chat app takes over.
+      let response = await post(booking, { keepalive: true });
+      if (response.status === 409) {
+        const revised = quoteChangedSchema.safeParse(
+          await response.json().catch(() => null),
+        );
+        // Prices changed since the quote: record with the current one.
+        if (revised.success)
+          response = await post(
+            { ...booking, quote_id: revised.data.quote.quote_id },
+            { keepalive: true },
+          );
+      }
+      if (!response.ok) throw new Error('request ' + response.status);
+      const confirmed = keep(await response.json(), sent);
+      setRecorded(confirmed.ref);
+      track('request_submit_ok');
+    } catch {
+      track('request_submit_error');
+    }
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (abort.current || !ready) return;
+
     const data = new FormData(event.currentTarget);
     const submittedPhone = normalizeBookingPhone(
       String(data.get('phone') ?? ''),
       country,
     );
-    const ages = String(data.get('child_ages') ?? '').trim();
+    if (!agesReady) return;
     const parsed = bookingSchema.safeParse({
       ...quoteInput,
       mode: single ? 'single' : 'multi',
@@ -225,9 +348,7 @@ export default function RequestSheet({
       rest_days: rest,
       adults,
       children,
-      ...(ages
-        ? { child_ages: ages.split(',').map((v) => Number(v.trim())) }
-        : {}),
+      ...ageFields,
       format,
       pickup_area: area,
       hotel: String(data.get('hotel') ?? ''),
@@ -288,25 +409,120 @@ export default function RequestSheet({
       return;
     }
     setErrors({});
+    const b = parsed.data;
+    const lines = quote.items.map((item, i) => {
+      const title =
+        trips.find((x) => x.slug === item.trip_slug)?.title.text ||
+        item.trip_slug;
+      const option = item.price_options.find(
+        (x) => x.id === item.selected_price_id,
+      );
+      return [
+        String(i + 1) + '. ' + title,
+        serviceLabel(item.service_date, item.service_end_date),
+        option?.label?.text,
+        option?.unit === 'hour' ? t('hours') + ' ' + hours : null,
+        item.amount_eur === null
+          ? t('onRequest')
+          : money(item.amount_eur, locale, currency),
+      ]
+        .filter(Boolean)
+        .join(' · ');
+    });
+    const message = [
+      '*Stella Sharm Tours — ' + t('request') + '*',
+      ...lines,
+      t('date') +
+        ': ' +
+        serviceLabel(b.start_date, b.end_date || lastService || b.start_date),
+      t(b.format),
+      t('requestGuests', { adults: b.adults, children: b.children }),
+      b.child_ages?.length
+        ? t('childAges') + ': ' + b.child_ages.join(', ')
+        : null,
+      t('area') + ': ' + b.pickup_area,
+      b.hotel && t('hotel') + ': ' + b.hotel,
+      t('name') + ': ' + b.name,
+      t('phone') + ': ' + b.phone,
+      b.email,
+      locale,
+      b.notes && t('yourNotes') + ': ' + b.notes,
+      totals.saving &&
+        totals.subtotal + ' · ' + t('multiOffer') + ' (−' + totals.saving + ')',
+      quote.estimate_eur === null && quote.known_eur
+        ? t('pricedTripsSubtotal') + ': ' + totals.total
+        : null,
+      t('estimate') +
+        ': ' +
+        (quote.estimate_eur === null ? t('onRequest') : totals.total),
+      t('bestMessage'),
+    ]
+      .filter(Boolean)
+      .join('\n');
+    const titles = new Map(trips.map((trip) => [trip.slug, trip.title.text]));
+    const sent: RequestSummary = {
+      name: b.name,
+      start: b.start_date,
+      end: b.end_date ?? lastService ?? b.start_date,
+      adults: b.adults,
+      children: b.children,
+      format: b.format,
+      area: b.pickup_area,
+      hotel: b.hotel ?? '',
+      items: quote.items.map((item) => ({
+        title: titles.get(item.trip_slug) ?? item.trip_slug,
+        start: item.service_date,
+        end: item.service_end_date,
+        amount: item.amount_eur,
+      })),
+      known: quote.known_eur,
+      estimate: quote.estimate_eur,
+    };
+    setSummary(sent);
+    if (mode === 'dashboard') {
+      await submitToDashboard(b, sent);
+      return;
+    }
+    const submitter = (
+      event.nativeEvent as SubmitEvent
+    ).submitter?.getAttribute('value');
+    const channel = (
+      submitter && channels.includes(submitter) ? submitter : 'whatsapp'
+    ) as Channel;
+    const url =
+      channel === 'telegram'
+        ? telegram(locale, message)
+        : channel === 'whatsapp'
+          ? whatsapp(number, message)
+          : null;
+    // Open the chat first, inside the tap, so no pop-up blocker stops it and
+    // no database or e-mail problem can delay it.
+    if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    const key = JSON.stringify(submissionDetails(b));
+    if (recordedKey.current !== key) {
+      recordedKey.current = key;
+      void record(b, sent);
+    }
+    if (!url) {
+      setFallback(message);
+      navigator.clipboard
+        ?.writeText(message)
+        .then(() => setCopied(true))
+        .catch(() => setCopied(false));
+      return;
+    }
+    setFallback('');
+    setCopied(false);
+    setDirect({ channel, url, message });
+  }
+  /** Dashboard mode: the saved request leads; WhatsApp follows if wanted. */
+  async function submitToDashboard(booking: Booking, sent: RequestSummary) {
     setFailure(null);
     setBusy(true);
     const controller = new AbortController();
     abort.current = controller;
     try {
-      tabSeed.current ??= bookingTabSeed();
-      const submissionId = await bookingSubmissionId(
-        parsed.data,
-        tabSeed.current,
-      );
-      if (controller.signal.aborted) return;
-      const response = await fetch(new URL('/v1/requests', apiOrigin), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...parsed.data, submission_id: submissionId }),
-        credentials: 'same-origin',
-        cache: 'no-store',
-        signal: controller.signal,
-      });
+      const response = await post(booking, { signal: controller.signal });
       if (!response.ok) {
         const problem = await response.json().catch(() => null);
         const revised = quoteChangedSchema.safeParse(problem);
@@ -333,55 +549,8 @@ export default function RequestSheet({
         track('request_submit_error');
         return;
       }
-      const body: unknown = await response.json();
-      const confirmed = confirmationSchema.parse(body);
-      const statusKey = statusTokenSchema.safeParse(body);
-      const titles = new Map(trips.map((trip) => [trip.slug, trip.title.text]));
-      const sent: RequestSummary = {
-        name: parsed.data.name,
-        start: parsed.data.start_date,
-        end: parsed.data.end_date ?? lastService ?? parsed.data.start_date,
-        adults: parsed.data.adults,
-        children: parsed.data.children,
-        format: parsed.data.format,
-        area: parsed.data.pickup_area,
-        hotel: parsed.data.hotel ?? '',
-        items: quote.items.map((item) => ({
-          title: titles.get(item.trip_slug) ?? item.trip_slug,
-          start: item.service_date,
-          end: item.service_end_date,
-          amount: item.amount_eur,
-        })),
-        known: quote.known_eur,
-        estimate: quote.estimate_eur,
-      };
-      setSummary(sent);
-      try {
-        sessionStorage.setItem(
-          'stella.confirmation.' + confirmed.ref,
-          JSON.stringify({
-            ...confirmed,
-            summary: sent,
-            expires: Date.now() + 30 * 60 * 1000,
-          }),
-        );
-      } catch {
-        /* The confirmation remains displayed before navigation. */
-      }
-      // My trip lists the request with its live status (owner, 2026-11-29).
-      if (statusKey.success)
-        rememberSentRequest({
-          ref: confirmed.ref,
-          token: statusKey.data.status_token,
-          at: Date.now(),
-          whatsapp_url: confirmed.whatsapp_url,
-          summary: sent,
-        });
+      const confirmed = keep(await response.json(), sent);
       track('request_submit_ok');
-      useTripStore.getState().completeRequest(
-        confirmed.ref,
-        trips.map((trip) => trip.slug),
-      );
       setSuccess(confirmed);
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return;
@@ -424,7 +593,7 @@ export default function RequestSheet({
     <Panel
       open
       onClose={() => useTripStore.getState().closeRequest()}
-      title={t(success ? 'sent' : 'requestTrip')}
+      title={t(success ? 'sent' : direct ? 'messageReady' : 'requestTrip')}
       returnTo={state.opener}
       onEscapeKeyDown={(event) => {
         if (!countryOpen) return;
@@ -461,12 +630,65 @@ export default function RequestSheet({
               </button>
             </div>
           </div>
+        ) : direct ? (
+          <div className="confirmation">
+            <span className="confirmation-badge" aria-hidden="true">
+              <Check size={26} strokeWidth={2.4} />
+            </span>
+            <h2 ref={doneHeading} tabIndex={-1}>
+              {t('messageReady')}
+            </h2>
+            <p>{t('messageReadySub')}</p>
+            {recorded && summary ? (
+              <RequestSummaryCard reference={recorded} summary={summary} />
+            ) : (
+              <pre className="message-preview">{direct.message}</pre>
+            )}
+            <div className="confirmation-actions">
+              {direct.url && (
+                <a
+                  className={
+                    'button ' + (direct.channel === 'telegram' ? 'tg' : 'wa')
+                  }
+                  href={direct.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {direct.channel === 'telegram' ? (
+                    <TelegramIcon />
+                  ) : (
+                    <WhatsAppIcon size={19} />
+                  )}
+                  {t(
+                    direct.channel === 'telegram'
+                      ? 'openTelegram'
+                      : 'openWhatsapp',
+                  )}
+                </a>
+              )}
+              <button
+                className="button line"
+                onClick={() => useTripStore.getState().closeRequest()}
+              >
+                {t('close')}
+              </button>
+            </div>
+          </div>
         ) : (
           <>
             <p className="kicker">{t('request')}</p>
             <h2>{single ? <Content value={trip.title} /> : t('myTrip')}</h2>
             <p className="small-text">{t('noPayment')}</p>
-            <form ref={form} onSubmit={submit} noValidate>
+            <p>{t('priceNote')}</p>
+            <form
+              onChange={() => {
+                setFallback('');
+                setCopied(false);
+              }}
+              ref={form}
+              onSubmit={submit}
+              noValidate
+            >
               <fieldset>
                 <legend>{t('format')}</legend>
                 {privateRequired ? (
@@ -518,10 +740,36 @@ export default function RequestSheet({
               <Stepper
                 label={t('children')}
                 value={children}
-                onChange={setChildren}
+                onChange={(n) => {
+                  setChildren(n);
+                  setAges((old) =>
+                    Array.from({ length: n }, (_, i) => old[i] ?? ''),
+                  );
+                }}
                 max={40}
               />
-              {children > 0 && field('child_ages', t('childAges'))}
+              {ages.map((age, i) => (
+                <label className="field" key={i}>
+                  {t('childAges')} {i + 1}
+                  <select
+                    required
+                    value={age}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setAges((old) =>
+                        old.map((a, j) => (i === j ? value : a)),
+                      );
+                    }}
+                  >
+                    <option value="">—</option>
+                    {Array.from({ length: 18 }, (_, n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
               {quotedItem && quotedItem.price_options.length > 1 && (
                 <fieldset className="price-options">
                   <legend>{t('priceOption')}</legend>
@@ -706,10 +954,18 @@ export default function RequestSheet({
                 aria-live="polite"
                 aria-atomic="true"
               >
+                {totals.saving && (
+                  <div className="estimate-subtotal">
+                    <del>{totals.subtotal}</del>
+                    <strong>
+                      {t('multiOffer')} (−{totals.saving})
+                    </strong>
+                  </div>
+                )}
                 {quote?.estimate_eur === null && quote.known_eur > 0 && (
                   <div className="estimate-subtotal">
                     <span>{t('pricedTripsSubtotal')}</span>
-                    <bdi>{money(quote.known_eur, locale, currency)}</bdi>
+                    <bdi>{totals.total}</bdi>
                   </div>
                 )}
                 <div className="estimate">
@@ -719,7 +975,7 @@ export default function RequestSheet({
                       {quote.estimate_eur === null ? (
                         t('onRequest')
                       ) : (
-                        <bdi>{money(quote.estimate_eur, locale, currency)}</bdi>
+                        <bdi>{totals.total}</bdi>
                       )}
                     </strong>
                   ) : (
@@ -727,9 +983,11 @@ export default function RequestSheet({
                       {t(
                         !date
                           ? 'quoteChooseDate'
-                          : currentQuote
-                            ? 'quoteUnavailable'
-                            : 'quoteLoading',
+                          : !agesReady
+                            ? 'childAges'
+                            : currentQuote
+                              ? 'quoteUnavailable'
+                              : 'quoteLoading',
                       )}
                     </span>
                   )}
@@ -754,12 +1012,54 @@ export default function RequestSheet({
                   {t(failure)}
                 </p>
               )}
-              <button
-                className="button ink wide"
-                disabled={busy || !ready || (!!date && !quote)}
-              >
-                {t(busy ? 'sending' : 'sendRequest')}
-              </button>
+              {mode === 'dashboard' ? (
+                <button
+                  className="button ink wide"
+                  disabled={busy || !ready || !agesReady || (!!date && !quote)}
+                >
+                  {t(busy ? 'sending' : 'submitRequest')}
+                </button>
+              ) : (
+                <>
+                  <p>{t('sendHint')}</p>
+                  <button
+                    className="button wa wide"
+                    value="whatsapp"
+                    disabled={
+                      !number || !ready || !agesReady || (!!date && !quote)
+                    }
+                  >
+                    <WhatsAppIcon size={19} />
+                    {t('sendRequest')}
+                  </button>
+                  {telegram(locale) && (
+                    <button
+                      type="submit"
+                      value="telegram"
+                      className="button tg wide"
+                      disabled={!ready || !agesReady || (!!date && !quote)}
+                    >
+                      <TelegramIcon />
+                      {t('sendTelegram')}
+                    </button>
+                  )}
+                  <button
+                    className="button line wide"
+                    value="copy"
+                    disabled={!ready || !agesReady || (!!date && !quote)}
+                  >
+                    {t(copied && fallback ? 'copiedDetails' : 'copyDetails')}
+                  </button>
+                  {fallback && (
+                    <textarea
+                      readOnly
+                      aria-label={t('copyDetails')}
+                      value={fallback}
+                      onFocus={(e) => e.target.select()}
+                    />
+                  )}
+                </>
+              )}
             </form>
           </>
         )}

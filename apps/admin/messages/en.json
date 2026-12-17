@@ -1,4 +1,10 @@
 {
+  "bookingMode": "Booking mode",
+  "bookingModeHint": "Every request is saved here either way. Changes apply to the website within a minute, without a new release.",
+  "bookingMode_direct": "Direct messaging",
+  "bookingModeDesc_direct": "Guests send their booking on WhatsApp or Telegram. The request is also saved here as a pending inquiry.",
+  "bookingMode_dashboard": "Dashboard booking",
+  "bookingModeDesc_dashboard": "Guests send the request on the website and get a reference number. Staff handle it here, and WhatsApp is optional.",
   "installDashboard": "Install dashboard",
   "installApple": "iPhone or iPad: Open in Safari, tap Share, then Add to Home Screen. Open the icon, sign in and turn on notifications below.",
   "installOther": "Android or computer: Open the browser menu and choose Install or Add to Home Screen.",

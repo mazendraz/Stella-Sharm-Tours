@@ -47,6 +47,25 @@ const make = (
     ],
   }) as Trip;
 describe('estimates', () => {
+  it('applies age limits per excursion and excludes dolphin swim upgrades', () => {
+    const trip = make('person', 25);
+    trip.prices.push(
+      {
+        ...trip.prices[0]!,
+        unit: 'child',
+        id: 'child',
+        is_primary: false,
+        amount_eur: 15,
+      },
+      { ...trip.prices[0]!, id: 'swim', is_primary: false, amount_eur: 90 },
+    );
+    const total = (id = 'base') =>
+      estimateTrip(trip, 1, 4, 'group', id, 1, [7, 8, 9, 10]).amount;
+    expect(total()).toBe(95);
+    trip.slug = 'dolphin-show';
+    expect(total()).toBe(115);
+    expect(total('swim')).toBe(450);
+  });
   it('counts children at the adult price when there is no child row', () =>
     expect(estimateTrip(make(), 2, 1).amount).toBe(30));
   it('inherits the selected per-person price when the child rate is blank', () => {

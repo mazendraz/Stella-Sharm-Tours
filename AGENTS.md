@@ -21,7 +21,11 @@ To start: follow `CODEX_PROMPT.md`.
 ## Hard rules
 
 - **No Supabase, no Firebase, no hosted BaaS.** PostgreSQL runs locally (Docker) in dev and on the client's VPS in production.
-- **No online payments.** Bookings are _requests_: stored in our DB, staff notified, customer gets a prefilled WhatsApp message. Never add a payment form.
+- **No online payments.** Bookings are _requests_. Never add a payment form.
+- **Booking mode is an admin setting** (`settings.booking_mode`, Settings → Booking rules; owner, 2026-12-17). Switching it needs no code change or deploy:
+  - **Direct messaging (default, also when no value is stored):** WhatsApp and Telegram (Telegram for EN/RU only) are the primary booking channels. On submit, the guest's chat opens immediately with the complete prefilled booking message. The request is then recorded in the background as a pending inquiry (`status = 'new'`, not a confirmed booking), with the usual staff email, push alert, guest receipt and My trip status. A failed, refused or slow save must never block or delay the chat. The same details are saved only once: same `submission_id` per tab plus a client guard. No admin approval comes before the guest can contact the company.
+  - **Dashboard booking:** the original flow. The request is saved first, the guest gets a reference and a confirmation screen, and WhatsApp is an optional follow-up.
+  - Keep both paths working: the admin requests screen, booking records, notifications, receipts and My trip serve both modes.
 - **Mobile first.** Every screen is designed and tested at 390×844 first, then scaled up. Most customers arrive on phones.
 - **Private tours are a headline feature** (client priority): second hero slide in the seed right after "All of Egypt" (owner, 2026-11-28), a Private section at the top of home, a Private collection, and a Group | Private switch in every collection. Spec: `docs/01-frontend-plan.md` §3.0.
 - **Look: bright, warm, optimistic** — light overlays, colour-graded media.

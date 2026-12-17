@@ -19730,6 +19730,13 @@
                       "max_children"
                     ],
                     "additionalProperties": false
+                  },
+                  "booking_mode": {
+                    "type": "string",
+                    "enum": [
+                      "direct",
+                      "dashboard"
+                    ]
                   }
                 },
                 "additionalProperties": false
@@ -22170,6 +22177,13 @@
                       "required": [
                         "text",
                         "lang"
+                      ]
+                    },
+                    "booking_mode": {
+                      "type": "string",
+                      "enum": [
+                        "direct",
+                        "dashboard"
                       ]
                     },
                     "home": {
@@ -31563,6 +31577,15 @@
                     "type": "string",
                     "minLength": 2,
                     "maxLength": 16
+                  },
+                  "child_ages": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 17
+                    },
+                    "maxItems": 40
                   }
                 },
                 "required": [

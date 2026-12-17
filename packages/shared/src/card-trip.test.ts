@@ -112,6 +112,7 @@ describe('client payload projections', () => {
       legal_entity: null,
       pickup_areas: ['Naama Bay'],
       booking_min_days_ahead: 2,
+      booking_mode: 'dashboard',
       social: [{ label: 'Instagram', url: 'https://instagram.com/x' }],
       hero_slides: [{ id: 's' }],
       featured_trips: [trip],
@@ -121,6 +122,7 @@ describe('client payload projections', () => {
     expect(Object.keys(shell).sort()).toEqual([
       'address',
       'booking_min_days_ahead',
+      'booking_mode',
       'contacts',
       'has_hero',
       'legal_entity',
@@ -130,6 +132,8 @@ describe('client payload projections', () => {
     ]);
     expect(shell.has_hero).toBe(true);
     expect(shell.booking_min_days_ahead).toBe(2);
+    // The request sheet needs the admin's booking mode.
+    expect(shell.booking_mode).toBe('dashboard');
     expect(shellSite({ ...site, hero_slides: [] }).has_hero).toBe(false);
   });
 });

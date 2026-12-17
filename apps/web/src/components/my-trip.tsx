@@ -17,7 +17,8 @@ import { estimateTrips } from '@stella/shared/price';
 import { useTripStore } from './store';
 import { Content } from './text';
 import { Media } from './media';
-import { money } from '@/lib/links';
+import { TripOffer } from './trip-offer';
+import { tripTotals } from '@/lib/multi-trip';
 import { useTripReorder } from './trip-reorder';
 import { useCurrency } from './currency';
 import { SentRequests } from './sent-requests';
@@ -91,11 +92,18 @@ export function MyTrip({ overlay = false }: { overlay?: boolean }) {
     moveSaved(slug, target, visibleOrder);
     setLastMoved(slug);
   }
+  const totals = tripTotals(
+    trips.map((x) => x.slug),
+    estimate.amount,
+    locale,
+    currency,
+  );
   const { list, drag, grip } = useTripReorder(moveTrip);
   return (
     <Root className="wrap builder" id={overlay ? undefined : 'main'}>
       <p className="kicker">{t('myTrip')}</p>
       <h1>{t(ids.length ? 'build' : 'emptyTrip')}</h1>
+      <TripOffer count={trips.length} />
       {/* Requests sent from this device, with their status. */}
       {ready && <SentRequests />}
       {!ready ? (
@@ -276,10 +284,19 @@ export function MyTrip({ overlay = false }: { overlay?: boolean }) {
           <div className="builder-total">
             {canRequest && (
               <div className="estimate-summary">
+                <p className="small-text">{t('priceNote')}</p>
+                {totals.saving && (
+                  <div className="estimate-subtotal">
+                    <del>{totals.subtotal}</del>
+                    <strong>
+                      {t('multiOffer')} (−{totals.saving})
+                    </strong>
+                  </div>
+                )}
                 {estimate.onRequest && estimate.amount > 0 && (
                   <div className="estimate-subtotal">
                     <span>{t('pricedTripsSubtotal')}</span>
-                    <bdi>{money(estimate.amount, locale, currency)}</bdi>
+                    <bdi>{totals.total}</bdi>
                   </div>
                 )}
                 <div className="estimate">
@@ -288,7 +305,7 @@ export function MyTrip({ overlay = false }: { overlay?: boolean }) {
                     {estimate.onRequest ? (
                       t('onRequest')
                     ) : (
-                      <bdi>{money(estimate.amount, locale, currency)}</bdi>
+                      <bdi>{totals.total}</bdi>
                     )}
                   </strong>
                 </div>

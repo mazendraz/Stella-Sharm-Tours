@@ -1,4 +1,10 @@
 {
+  "bookingMode": "Modo de reserva",
+  "bookingModeHint": "Cada solicitud se guarda aquí en ambos casos. Los cambios llegan a la web en un minuto, sin una nueva versión.",
+  "bookingMode_direct": "Mensajería directa",
+  "bookingModeDesc_direct": "Los clientes envían su reserva por WhatsApp o Telegram. La solicitud también se guarda aquí como consulta pendiente.",
+  "bookingMode_dashboard": "Reserva desde el panel",
+  "bookingModeDesc_dashboard": "Los clientes envían la solicitud en la web y reciben un número de referencia. El equipo la gestiona aquí; WhatsApp es opcional.",
   "installDashboard": "Instalar el panel",
   "installApple": "En iPhone o iPad, abre Safari, pulsa Compartir y luego Añadir a pantalla de inicio. Abre el icono, inicia sesión y activa las notificaciones abajo.",
   "installOther": "En Android u ordenador, abre el menú del navegador y elige Instalar o Añadir a pantalla de inicio.",

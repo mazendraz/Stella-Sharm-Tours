@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- English and Russian guests can also contact Stella and send booking drafts via Telegram.
+
+- Compact mobile homepage company overview with swipe cards, a details sheet and expandable Google reviews before stories.
+
+- Set 25 editable child rates, six adult-rate defaults and two on-request child policies. Quote each child by age, with a separate under-eight cutoff for the dolphin show and no swim discount.
+
+- Booking mode setting (Settings → Booking rules). Direct messaging (default) opens the guest's localized WhatsApp or Telegram draft at once and records the request in the background as a pending inquiry. A failed save never blocks the chat, and the same details are saved once. Dashboard booking keeps the original save-first flow. Show indicative pricing and 15% off three or more distinct excursions.
+
 - Guide staff through dashboard installation and per-device booking alerts from the account screen.
 - Use the Stella info mailbox for public contact details and new production mail configuration.
 - Keep homepage language redirects on the public host. Send separate localized booking request receipts to guests who provide email.

@@ -8,6 +8,12 @@ test('real catalog, request persistence contract, local SMTP and accessible conf
   expect((await request.get('http://localhost:4000/readyz')).ok()).toBe(true);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  // Direct messaging (default): answer the chat app locally.
+  await page
+    .context()
+    .route(/^https:\/\/wa\.me\//, (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<title>chat</title>' }),
+    );
   await page.goto('/en');
   await expect(
     page
@@ -24,30 +30,36 @@ test('real catalog, request persistence contract, local SMTP and accessible conf
   await sheet.locator('#booking-country').click();
   await sheet.locator('[data-country-option=EG]').click();
   await sheet
-    .getByLabel('WhatsApp number', { exact: true })
+    .getByLabel('Contact number', { exact: true })
     .fill(
       '105550000' +
         ({ mobile: '1', tablet: '2', desktop: '3' }[info.project.name] ?? '4'),
     );
-  await expect(
-    sheet.getByRole('button', { name: 'Send request', exact: true }),
-  ).toBeEnabled();
+  const send = sheet.getByRole('button', {
+    name: 'Send booking request via WhatsApp',
+    exact: true,
+  });
+  await expect(send).toBeEnabled();
   const responsePromise = page.waitForResponse(
     (response) =>
       response.url() === 'http://localhost:4000/v1/requests' &&
       response.request().method() === 'POST',
   );
-  await sheet
-    .getByRole('button', { name: 'Send request', exact: true })
-    .click();
+  const popup = page.waitForEvent('popup');
+  await send.click();
+  const chat = await popup;
+  await chat.waitForURL(/^https:\/\/wa\.me\//);
+  expect(new URL(chat.url()).searchParams.get('text')).toContain(name);
+  await chat.close();
   const response = await responsePromise;
   expect(response.status()).toBe(201);
   const result = await response.json();
   expect(result.ref).toMatch(/^STL-[0-9A-HJKMNP-TV-Z]{10}$/);
   expect(result.estimate_eur).toBe(15);
   await expect(sheet.locator('.confirmation h2')).toHaveText(
-    'Your request is in.',
+    'Your booking message is ready',
   );
+  await expect(sheet.locator('.request-summary')).toContainText(result.ref);
   await expect(
     sheet.getByRole('link', { name: 'Continue on WhatsApp' }),
   ).toHaveAttribute('href', /^https:\/\/wa.me\//);
@@ -67,10 +79,11 @@ test('real catalog, request persistence contract, local SMTP and accessible conf
   const { pool } = await localDatabase();
   try {
     const stored = await pool.query(
-      'select r.estimate_eur,i.price_snapshot from booking_requests r join booking_request_items i on i.request_id=r.id where r.ref=$1',
+      'select r.estimate_eur,r.status,i.price_snapshot from booking_requests r join booking_request_items i on i.request_id=r.id where r.ref=$1',
       [result.ref],
     );
     expect(stored.rowCount).toBe(1);
+    expect(stored.rows[0].status).toBe('new');
     expect(Number(stored.rows[0].estimate_eur)).toBe(result.estimate_eur);
     expect(stored.rows[0].price_snapshot.prices.length).toBeGreaterThan(0);
   } finally {

@@ -68,6 +68,7 @@ const quoteFields = z
   })
   .strict();
 export const quoteInputSchema = quoteFields.extend({
+  child_ages: z.array(z.number().int().min(0).max(17)).max(40).optional(),
   start_date: z.iso.date().refine(bookingStartDateIsValid, 'date'),
 });
 
