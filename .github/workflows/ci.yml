@@ -255,11 +255,15 @@ jobs:
           done
           STELLA_FIXTURE_BOOKING_MODE=dashboard pnpm preview:fixture > "$RUNNER_TEMP/fixture-dashboard.log" 2>&1 & fixture_pid=$!
           pnpm --filter @stella/web start > "$RUNNER_TEMP/web-dashboard.log" 2>&1 & web_pid=$!
-          for attempt in $(seq 1 45); do
+          for attempt in $(seq 1 90); do
             # Read the body first: `curl | grep -q` fails under pipefail.
             site=$(curl -fsS http://127.0.0.1:4100/v1/public/site 2>/dev/null || true)
             if curl -fsS http://127.0.0.1:3000/healthz >/dev/null 2>&1 && [[ "$site" == *'"booking_mode":"dashboard"'* ]]; then break; fi
-            if (( attempt == 45 )); then echo 'Dashboard-mode fixture/web readiness failed'; exit 1; fi
+            if (( attempt == 90 )); then
+              echo 'Dashboard-mode fixture/web readiness failed'
+              tail -n 40 "$RUNNER_TEMP/fixture-dashboard.log" "$RUNNER_TEMP/web-dashboard.log"
+              exit 1
+            fi
             sleep 1
           done
           pnpm exec playwright test --project "$PROJECT" --grep @dashboard

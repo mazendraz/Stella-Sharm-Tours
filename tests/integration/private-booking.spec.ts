@@ -21,11 +21,10 @@ async function sheetShows(page: Page, messages: Messages, button: string) {
         await page
           .getByRole('button', { name: messages.request, exact: true })
           .click();
-        return page
-          .getByRole('dialog')
-          .last()
-          .getByRole('button', { name: button, exact: true })
-          .count();
+        const sheet = page.getByRole('dialog').last();
+        // count() does not wait: let the sheet finish opening first.
+        await expect(sheet.locator('.range-day:enabled').first()).toBeVisible();
+        return sheet.getByRole('button', { name: button, exact: true }).count();
       },
       { timeout: 60000 },
     )
