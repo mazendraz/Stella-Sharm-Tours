@@ -287,3 +287,7 @@ DB/admin/worker acceptance gates. Full evidence: [frontend verification](fronten
 - With JavaScript disabled, trip pages still render content and the WhatsApp link works.
 
 - [x] Use same-origin locale redirects behind reverse proxies.
+
+- [x] WhatsApp-only booking with copy fallback, flexible pricing and My Trips progress for 15% off three or more distinct excursions (owner update, December 2026).
+
+- [x] English and Russian only: Telegram alongside WhatsApp for floating contact, price enquiries and booking drafts.

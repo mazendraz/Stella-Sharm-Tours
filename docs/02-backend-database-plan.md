@@ -1,5 +1,7 @@
 # 02 · Backend & database plan (`apps/api`, `packages/db`)
 
+- [x] Migration 0028 seeds 25 child rates and checks eight non-fixed rates. Require ages for child pricing and apply the under-10 rule per excursion (under 8 for the dolphin show only).
+
 **PostgreSQL is self-hosted.** Dev: Docker container on the developer's machine. Prod: Docker container on the client's VPS, bound to the private Docker network only (never `0.0.0.0:5432`). No Supabase / Firebase / hosted DB.
 
 ---

@@ -1,4 +1,5 @@
 'use client';
+import { TripOffer } from './trip-offer';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -41,12 +42,13 @@ export function TripNavigation({
       {count > 0 && path !== builder && (
         <Link
           href={builder}
-          className="saved-trip-shortcut"
+          className="saved-trip-shortcut offer-link"
           data-mytrip="true"
           onClick={() => track('mytrip_open')}
         >
           <Map size={19} aria-hidden="true" />
-          {t('openMyTrip', { count })}
+          <span>{t('openMyTrip', { count })}</span>
+          <TripOffer count={count} />
         </Link>
       )}
       {count === 0 && requestPage && path !== requestPage && (

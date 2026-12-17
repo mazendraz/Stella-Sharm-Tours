@@ -7,12 +7,16 @@ export function primaryPrice(trip: Pick<Trip, 'prices'>): Price | undefined {
   );
 }
 type PricedTrip = Pick<Trip, 'prices' | 'format' | 'private_surcharge_pct'> & {
+  slug?: string;
   kind?: Trip['kind'];
   parts?: readonly Pick<
     Trip['parts'][number],
-    'prices' | 'format' | 'private_surcharge_pct'
+    'prices' | 'format' | 'private_surcharge_pct' | 'slug'
   >[];
 };
+export function childOnRequest(slug?: string) {
+  return slug === 'cairo-plane-2-days-private' || slug === 'camping-nabq';
+}
 export function estimateTrip(
   trip: PricedTrip,
   adults: number,
@@ -20,6 +24,7 @@ export function estimateTrip(
   format: 'group' | 'private' = 'group',
   priceId?: string,
   hours = 1,
+  ages?: readonly number[],
 ): Estimate {
   const row = priceId
     ? trip.prices.find((p) => p.id === priceId)
@@ -35,6 +40,7 @@ export function estimateTrip(
         const partFormat = part.format ?? 'both';
         const next = estimateTrip(
           {
+            slug: part.slug,
             prices: part.prices ?? [],
             format: partFormat,
             private_surcharge_pct: part.private_surcharge_pct ?? null,
@@ -42,6 +48,9 @@ export function estimateTrip(
           adults,
           children,
           partFormat === 'private' ? 'private' : format,
+          undefined,
+          1,
+          ages,
         );
         return {
           amount: sum.amount + next.amount,
@@ -64,9 +73,19 @@ export function estimateTrip(
     const child = trip.prices.find(
       (p) => p.unit === 'child' && p.amount_eur !== null,
     );
+    const show = trip.slug === 'dolphin-show';
+    const limit = show ? 8 : 10;
+    const eligible =
+      show && row.id !== primaryPrice(trip)?.id
+        ? 0
+        : ages
+          ? ages.slice(0, children).filter((age) => age < limit).length
+          : children;
+    if (eligible && !child && childOnRequest(trip.slug))
+      return { amount: 0, onRequest: true };
     total =
-      cents * adults +
-      Math.round((child?.amount_eur ?? row.amount_eur) * 100) * children;
+      cents * (people - eligible) +
+      Math.round((child?.amount_eur ?? row.amount_eur) * 100) * eligible;
   } else if (row.unit === 'hour') total = cents * hours;
   else total = cents * (row.max_qty ? Math.ceil(people / row.max_qty) : 1);
   if (format === 'private' && trip.format !== 'private')

@@ -86,7 +86,7 @@ export default async function Home({
                 </div>
               </section>
             )}
-            <WhyUs />
+            <WhyUs transferNumber={whatsappNumberFor(locale, site.contacts)} />
             {/* No Suspense boundary here: one that resolves after the shell
                 is streamed with React's inline $RC script, which has no CSP
                 hash, so the browser blocks it (audit PERF-02 follow-up). */}

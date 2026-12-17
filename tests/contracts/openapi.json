@@ -31563,6 +31563,15 @@
                     "type": "string",
                     "minLength": 2,
                     "maxLength": 16
+                  },
+                  "child_ages": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 17
+                    },
+                    "maxItems": 40
                   }
                 },
                 "required": [

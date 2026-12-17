@@ -70,6 +70,7 @@ export function TripCard({
               <Content value={trip.title} />
             </Link>
           </h3>
+          <small className="card-offer">{t('multiOffer')}</small>
           {trip.summary && (
             <p>
               <Content value={trip.summary} />

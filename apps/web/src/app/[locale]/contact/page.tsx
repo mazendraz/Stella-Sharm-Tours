@@ -182,7 +182,10 @@ export default async function ContactPage({
         ])}
       />
       {/* Licence, reasons, fleet and Google rating (owner, 2026-11-29). */}
-      <WhyUs variant="contact" />
+      <WhyUs
+        transferNumber={whatsappNumberFor(locale, site.contacts)}
+        variant="contact"
+      />
     </main>
   );
 }

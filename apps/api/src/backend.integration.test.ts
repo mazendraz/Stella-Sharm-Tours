@@ -1286,7 +1286,7 @@ describe('real PostgreSQL catalog and requests', () => {
     ]);
   });
   it('uses the adult rate for blank child prices and honors dated child prices', async () => {
-    const slug = 'cairo-plane-1-day';
+    const slug = 'water-activities';
     const [trip] = await connection.db
       .select()
       .from(s.trips)
@@ -1307,6 +1307,7 @@ describe('real PostgreSQL catalog and requests', () => {
         start_date: date,
         adults: 2,
         children: 1,
+        child_ages: [7],
         format: 'group',
         locale: 'en',
       });
