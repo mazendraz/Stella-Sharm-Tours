@@ -1,4 +1,8 @@
 {
+  "submitRequest": "Talebi gönder",
+  "messageReady": "Rezervasyon mesajınız hazır",
+  "messageReadySub": "Ekibimizin alması için sohbette gönder'e dokunun. Uygulama açılmadıysa aşağıdaki düğmeyi kullanın.",
+  "openTelegram": "Telegram'da devam et",
   "compareRasMohammed": "Ras Muhammed turları arasında ne fark var?",
   "moveTripEarlier": "{trip} turunu öne al",
   "moveTripLater": "{trip} turunu sonraya al",

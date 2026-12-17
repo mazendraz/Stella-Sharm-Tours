@@ -1,4 +1,8 @@
 {
+  "submitRequest": "Enviar solicitud",
+  "messageReady": "Tu mensaje de reserva está listo",
+  "messageReadySub": "Pulsa enviar en el chat para que nuestro equipo lo reciba. Si la app no se abrió, usa el botón de abajo.",
+  "openTelegram": "Continuar en Telegram",
   "compareRasMohammed": "¿En qué se diferencian las excursiones a Ras Mohammed?",
   "moveTripEarlier": "Adelantar {trip}",
   "moveTripLater": "Retrasar {trip}",

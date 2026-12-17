@@ -208,6 +208,12 @@ test('real booking uses the runtime API address and delivers only to isolated Ma
   page,
   request,
 }, info) => {
+  // Direct messaging (default): answer the chat app locally.
+  await page
+    .context()
+    .route(/^https:\/\/wa\.me\//, (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<title>chat</title>' }),
+    );
   await page.goto('/en/t/quad-bike-safari');
   await page.getByRole('button', { name: 'Request', exact: true }).click();
   const sheet = page.getByRole('dialog').last();
@@ -219,7 +225,7 @@ test('real booking uses the runtime API address and delivers only to isolated Ma
   await sheet.locator('#booking-country').click();
   await sheet.locator('[data-country-option=EG]').click();
   await sheet
-    .getByLabel('WhatsApp number', { exact: true })
+    .getByLabel('Contact number', { exact: true })
     .fill(
       '105559990' +
         ({ mobile: '1', tablet: '2', desktop: '3' }[info.project.name] ?? '4'),
@@ -229,14 +235,19 @@ test('real booking uses the runtime API address and delivers only to isolated Ma
       response.url() === 'http://localhost:4984/v1/requests' &&
       response.request().method() === 'POST',
   );
+  const popup = page.waitForEvent('popup');
   await sheet
-    .getByRole('button', { name: 'Send request', exact: true })
+    .getByRole('button', {
+      name: 'Send booking request via WhatsApp',
+      exact: true,
+    })
     .click();
+  await (await popup).close();
   const response = await sent;
   expect(response.status()).toBe(201);
   const value = await response.json();
   await expect(sheet.locator('.confirmation h2')).toHaveText(
-    'Your request is in.',
+    'Your booking message is ready',
   );
   await expect
     .poll(

@@ -1,4 +1,10 @@
 {
+  "bookingMode": "Mode de réservation",
+  "bookingModeHint": "Chaque demande est enregistrée ici dans les deux cas. Les changements s’appliquent au site en une minute, sans nouvelle mise en production.",
+  "bookingMode_direct": "Messagerie directe",
+  "bookingModeDesc_direct": "Les clients envoient leur réservation sur WhatsApp ou Telegram. La demande est aussi enregistrée ici comme demande en attente.",
+  "bookingMode_dashboard": "Réservation via le tableau de bord",
+  "bookingModeDesc_dashboard": "Les clients envoient la demande sur le site et reçoivent un numéro de référence. L’équipe la traite ici ; WhatsApp est facultatif.",
   "installDashboard": "Installer le tableau de bord",
   "installApple": "Sur iPhone ou iPad, ouvrez Safari, touchez Partager puis Sur l’écran d’accueil. Ouvrez l’icône, connectez-vous et activez les notifications ci-dessous.",
   "installOther": "Sur Android ou ordinateur, ouvrez le menu du navigateur et choisissez Installer ou Ajouter à l’écran d’accueil.",

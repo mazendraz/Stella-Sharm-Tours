@@ -36,6 +36,7 @@ export type ShellSite = Pick<
   | 'legal_entity'
   | 'pickup_areas'
   | 'booking_min_days_ahead'
+  | 'booking_mode'
   | 'social'
 > & { has_hero: boolean };
 export function shellSite(site: Site): ShellSite {
@@ -46,6 +47,7 @@ export function shellSite(site: Site): ShellSite {
     legal_entity: site.legal_entity,
     pickup_areas: site.pickup_areas,
     booking_min_days_ahead: site.booking_min_days_ahead,
+    booking_mode: site.booking_mode,
     social: site.social,
     has_hero: site.hero_slides.length > 0,
   };

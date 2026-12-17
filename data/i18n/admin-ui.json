@@ -1,4 +1,58 @@
 {
+  "bookingMode": [
+    "Booking mode",
+    "Modalità di prenotazione",
+    "Modo de reserva",
+    "Mode de réservation",
+    "Buchungsmodus",
+    "Режим бронирования",
+    "Rezervasyon modu"
+  ],
+  "bookingModeHint": [
+    "Every request is saved here either way. Changes apply to the website within a minute, without a new release.",
+    "Ogni richiesta viene comunque salvata qui. Le modifiche arrivano sul sito entro un minuto, senza un nuovo rilascio.",
+    "Cada solicitud se guarda aquí en ambos casos. Los cambios llegan a la web en un minuto, sin una nueva versión.",
+    "Chaque demande est enregistrée ici dans les deux cas. Les changements s’appliquent au site en une minute, sans nouvelle mise en production.",
+    "Jede Anfrage wird in beiden Fällen hier gespeichert. Änderungen gelten auf der Website innerhalb einer Minute, ohne neues Release.",
+    "Каждый запрос в любом случае сохраняется здесь. Изменения появляются на сайте в течение минуты, без нового релиза.",
+    "Her talep her iki durumda da burada kaydedilir. Değişiklikler yeni bir sürüm olmadan bir dakika içinde sitede geçerli olur."
+  ],
+  "bookingMode_direct": [
+    "Direct messaging",
+    "Messaggi diretti",
+    "Mensajería directa",
+    "Messagerie directe",
+    "Direktnachricht",
+    "Прямые сообщения",
+    "Doğrudan mesajlaşma"
+  ],
+  "bookingModeDesc_direct": [
+    "Guests send their booking on WhatsApp or Telegram. The request is also saved here as a pending inquiry.",
+    "Gli ospiti inviano la prenotazione su WhatsApp o Telegram. La richiesta viene salvata anche qui come richiesta in attesa.",
+    "Los clientes envían su reserva por WhatsApp o Telegram. La solicitud también se guarda aquí como consulta pendiente.",
+    "Les clients envoient leur réservation sur WhatsApp ou Telegram. La demande est aussi enregistrée ici comme demande en attente.",
+    "Gäste senden ihre Buchung per WhatsApp oder Telegram. Die Anfrage wird zusätzlich hier als offene Anfrage gespeichert.",
+    "Гости отправляют бронирование в WhatsApp или Telegram. Запрос также сохраняется здесь как ожидающий.",
+    "Misafirler rezervasyonu WhatsApp veya Telegram'dan gönderir. Talep ayrıca burada bekleyen talep olarak kaydedilir."
+  ],
+  "bookingMode_dashboard": [
+    "Dashboard booking",
+    "Prenotazione dal pannello",
+    "Reserva desde el panel",
+    "Réservation via le tableau de bord",
+    "Buchung über das Dashboard",
+    "Бронирование через панель",
+    "Panel üzerinden rezervasyon"
+  ],
+  "bookingModeDesc_dashboard": [
+    "Guests send the request on the website and get a reference number. Staff handle it here, and WhatsApp is optional.",
+    "Gli ospiti inviano la richiesta dal sito e ricevono un numero di riferimento. Lo staff la gestisce qui; WhatsApp è facoltativo.",
+    "Los clientes envían la solicitud en la web y reciben un número de referencia. El equipo la gestiona aquí; WhatsApp es opcional.",
+    "Les clients envoient la demande sur le site et reçoivent un numéro de référence. L’équipe la traite ici ; WhatsApp est facultatif.",
+    "Gäste senden die Anfrage auf der Website und erhalten eine Referenznummer. Das Team bearbeitet sie hier; WhatsApp ist optional.",
+    "Гости отправляют запрос на сайте и получают номер. Команда обрабатывает его здесь, WhatsApp — по желанию.",
+    "Misafirler talebi sitede gönderir ve bir referans numarası alır. Ekip talebi burada yönetir; WhatsApp isteğe bağlıdır."
+  ],
   "installDashboard": [
     "Install dashboard",
     "Installa il pannello",

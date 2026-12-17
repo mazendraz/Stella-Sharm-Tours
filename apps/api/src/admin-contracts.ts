@@ -174,6 +174,9 @@ export const settingsInput = z.strictObject({
       max_children: z.number().int().min(0).max(40),
     })
     .optional(),
+  // Direct messaging (default): WhatsApp/Telegram lead and requests are
+  // recorded as pending inquiries. Dashboard: the staff dashboard leads.
+  booking_mode: z.enum(['direct', 'dashboard']).optional(),
 });
 export const adminContracts: AdminContract[] = [
   { method: 'get', path: '/audit-actors', permission: 'audit' },

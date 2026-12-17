@@ -8,7 +8,7 @@ import { obj, rows, type Row } from '../lib/content';
 import { loc, locOut, markReviewed, type Loc } from '../lib/loc';
 import { useEditor } from '../lib/editor';
 import { EditorLayout } from '../components/ui/editor';
-import { FormField, I18nField } from '../components/ui/field';
+import { FieldGroup, FormField, I18nField } from '../components/ui/field';
 import { SortableList } from '../components/ui/sortable';
 import { useConfirm } from '../components/ui/dialog';
 import { Callout, LoadError } from '../components/ui/states';
@@ -39,9 +39,13 @@ type SettingsState = {
     maxAdults: string;
     maxChildren: string;
     pickup: string[];
+    mode: BookingMode;
   };
   social: { items: Social[] };
 };
+
+type BookingMode = 'direct' | 'dashboard';
+const bookingModes: BookingMode[] = ['direct', 'dashboard'];
 
 export function SettingsScreen({
   contactOnly = false,
@@ -75,6 +79,8 @@ export function SettingsScreen({
         pickup: Array.isArray(d.pickup_areas)
           ? (d.pickup_areas as string[])
           : [],
+        // No saved value means direct messaging, the owner's default.
+        mode: d.booking_mode === 'dashboard' ? 'dashboard' : 'direct',
       },
       social: {
         items: rows(d.social).map((s, i) => ({
@@ -154,6 +160,7 @@ export function SettingsScreen({
             max_children: Number(v.maxChildren),
           },
           pickup_areas: v.pickup,
+          booking_mode: v.mode,
         }),
       social: (v) =>
         put({
@@ -378,6 +385,40 @@ export function SettingsScreen({
                 label: labels.booking,
                 content: (
                   <>
+                    <FieldGroup
+                      legend={t('bookingMode')}
+                      hint={t('bookingModeHint')}
+                    >
+                      <div className="role-options">
+                        {bookingModes.map((mode) => (
+                          <label
+                            key={mode}
+                            className={
+                              'role-option' +
+                              (v.booking.mode === mode ? ' on' : '')
+                            }
+                          >
+                            <input
+                              type="radio"
+                              name="booking-mode"
+                              value={mode}
+                              checked={v.booking.mode === mode}
+                              onChange={() =>
+                                editor.set('booking', { ...v.booking, mode })
+                              }
+                            />
+                            <span>
+                              <span className="strong">
+                                {t('bookingMode_' + mode)}
+                              </span>
+                              <span className="muted small">
+                                {t('bookingModeDesc_' + mode)}
+                              </span>
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </FieldGroup>
                     <div className="field-row-3">
                       <FormField
                         label={t('minNotice')}

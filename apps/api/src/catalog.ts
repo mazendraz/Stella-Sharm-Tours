@@ -492,6 +492,8 @@ export async function loadCatalog(
     address: settingText('address', settings.address),
     hours: settingText('hours', settings.hours),
     legal_entity: settingText('legal_entity', settings.legal_entity),
+    booking_mode:
+      settings.booking_mode === 'dashboard' ? 'dashboard' : 'direct',
     home: Object.fromEntries(
       [
         'private_heading',

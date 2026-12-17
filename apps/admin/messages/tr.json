@@ -1,4 +1,10 @@
 {
+  "bookingMode": "Rezervasyon modu",
+  "bookingModeHint": "Her talep her iki durumda da burada kaydedilir. Değişiklikler yeni bir sürüm olmadan bir dakika içinde sitede geçerli olur.",
+  "bookingMode_direct": "Doğrudan mesajlaşma",
+  "bookingModeDesc_direct": "Misafirler rezervasyonu WhatsApp veya Telegram'dan gönderir. Talep ayrıca burada bekleyen talep olarak kaydedilir.",
+  "bookingMode_dashboard": "Panel üzerinden rezervasyon",
+  "bookingModeDesc_dashboard": "Misafirler talebi sitede gönderir ve bir referans numarası alır. Ekip talebi burada yönetir; WhatsApp isteğe bağlıdır.",
   "installDashboard": "Paneli yükle",
   "installApple": "iPhone veya iPad’de Safari’de açın, Paylaş’a ve ardından Ana Ekrana Ekle’ye dokunun. Simgeden açın, giriş yapın ve aşağıdan bildirimleri etkinleştirin.",
   "installOther": "Android veya bilgisayarda tarayıcı menüsünden Yükle ya da Ana ekrana ekle seçeneğini seçin.",

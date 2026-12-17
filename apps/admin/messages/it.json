@@ -1,4 +1,10 @@
 {
+  "bookingMode": "Modalità di prenotazione",
+  "bookingModeHint": "Ogni richiesta viene comunque salvata qui. Le modifiche arrivano sul sito entro un minuto, senza un nuovo rilascio.",
+  "bookingMode_direct": "Messaggi diretti",
+  "bookingModeDesc_direct": "Gli ospiti inviano la prenotazione su WhatsApp o Telegram. La richiesta viene salvata anche qui come richiesta in attesa.",
+  "bookingMode_dashboard": "Prenotazione dal pannello",
+  "bookingModeDesc_dashboard": "Gli ospiti inviano la richiesta dal sito e ricevono un numero di riferimento. Lo staff la gestisce qui; WhatsApp è facoltativo.",
   "installDashboard": "Installa il pannello",
   "installApple": "Su iPhone o iPad, apri Safari, tocca Condividi e poi Aggiungi alla schermata Home. Apri l’app, accedi e attiva le notifiche qui sotto.",
   "installOther": "Su Android o computer, apri il menu del browser e scegli Installa o Aggiungi alla schermata Home.",

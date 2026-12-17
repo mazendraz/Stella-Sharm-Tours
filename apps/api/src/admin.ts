@@ -2238,6 +2238,9 @@ export function registerAdmin(
           max_children: z.number().int().min(0).max(40),
         })
         .optional(),
+      // Direct messaging (default): WhatsApp/Telegram lead and requests are
+      // recorded as pending inquiries. Dashboard: the staff dashboard leads.
+      booking_mode: z.enum(['direct', 'dashboard']).optional(),
     });
     const b = await parse(c, schema);
     await db.transaction(async (tx) => {

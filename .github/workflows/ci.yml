@@ -241,7 +241,24 @@ jobs:
           xargs -r -P 4 -I{} curl -fsS -o /dev/null --max-time 120 \
             -H 'Accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8' {} < "$RUNNER_TEMP/media-urls" \
             || echo '::warning::Some fixture images could not be pre-encoded'
-          pnpm exec playwright test --project "$PROJECT"
+          pnpm exec playwright test --project "$PROJECT" --grep-invert @dashboard
+          # Dashboard booking mode: restart the fixture in that mode with a
+          # fresh web server (its page cache lives in memory), then run the
+          # @dashboard tests against it.
+          kill "$fixture_pid" "$web_pid" 2>/dev/null || true
+          for attempt in $(seq 1 20); do
+            if ! curl -fsS http://127.0.0.1:3000/healthz >/dev/null 2>&1 && ! curl -fsS http://127.0.0.1:4100/healthz >/dev/null 2>&1; then break; fi
+            if (( attempt == 20 )); then fuser -k 3000/tcp 4100/tcp || true; fi
+            sleep 1
+          done
+          STELLA_FIXTURE_BOOKING_MODE=dashboard pnpm preview:fixture > "$RUNNER_TEMP/fixture-dashboard.log" 2>&1 & fixture_pid=$!
+          pnpm --filter @stella/web start > "$RUNNER_TEMP/web-dashboard.log" 2>&1 & web_pid=$!
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:3000/healthz >/dev/null && curl -fsS http://127.0.0.1:4100/v1/public/site | grep -q '"booking_mode":"dashboard"'; then break; fi
+            if (( attempt == 45 )); then echo 'Dashboard-mode fixture/web readiness failed'; exit 1; fi
+            sleep 1
+          done
+          pnpm exec playwright test --project "$PROJECT" --grep @dashboard
       - name: Tests leave tracked files unchanged
         run: git diff --exit-code --stat
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

@@ -209,10 +209,10 @@ test('request validation, public boundaries and localized 404', async ({
   await page.goto('/en/t/quad-bike-safari');
   await page.getByRole('button', { name: 'Request', exact: true }).click();
   const sheet = page.getByRole('dialog');
-  await expect(
-    sheet.getByRole('button', { name: 'Send request' }),
-  ).toBeEnabled();
-  await sheet.getByRole('button', { name: 'Send request' }).press('Enter');
+  // Direct messaging is the default: the WhatsApp button validates first.
+  const send = sheet.getByRole('button', { name: en.sendRequest, exact: true });
+  await expect(send).toBeEnabled();
+  await send.press('Enter');
   await expect(sheet.locator('.range-field .field-error')).toBeVisible();
   const firstDay = sheet.locator('.range-day:enabled').first();
   await expect(firstDay).toBeFocused();

@@ -1,4 +1,8 @@
 {
+  "submitRequest": "Anfrage senden",
+  "messageReady": "Ihre Buchungsnachricht ist bereit",
+  "messageReadySub": "Tippen Sie im Chat auf Senden, damit unser Team die Nachricht erhält. Falls sich die App nicht geöffnet hat, nutzen Sie die Schaltfläche unten.",
+  "openTelegram": "Weiter zu Telegram",
   "compareRasMohammed": "Wie unterscheiden sich die Ausflüge nach Ras Mohammed?",
   "moveTripEarlier": "{trip} nach oben verschieben",
   "moveTripLater": "{trip} nach unten verschieben",

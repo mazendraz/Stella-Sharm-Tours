@@ -1,4 +1,8 @@
 {
+  "submitRequest": "Envoyer la demande",
+  "messageReady": "Votre message de réservation est prêt",
+  "messageReadySub": "Appuyez sur envoyer dans la discussion pour que notre équipe le reçoive. Si l’application ne s’est pas ouverte, utilisez le bouton ci-dessous.",
+  "openTelegram": "Continuer sur Telegram",
   "compareRasMohammed": "Quelles sont les différences entre les excursions à Ras Mohammed ?",
   "moveTripEarlier": "Avancer {trip}",
   "moveTripLater": "Reculer {trip}",
