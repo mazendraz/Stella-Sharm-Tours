@@ -293,3 +293,5 @@ DB/admin/worker acceptance gates. Full evidence: [frontend verification](fronten
 - [x] Direct-messaging booking (default): the WhatsApp/Telegram draft opens at once, the request is recorded in the background as a pending inquiry, with copy fallback, flexible pricing and My Trips progress for 15% off three or more distinct excursions (owner update, December 2026). The admin Booking mode setting switches back to dashboard booking without a deploy.
 
 - [x] English and Russian only: Telegram alongside WhatsApp for floating contact, price enquiries and booking drafts.
+
+- [x] List Dolphin Show child admission before swim options.

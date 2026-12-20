@@ -214,6 +214,12 @@ export function TripView({
           <h2>{t('prices')}</h2>
           {trip.prices
             .filter((p) => p.unit !== 'child' || p.amount_eur !== null)
+            .sort((a, b) => {
+              if (trip.slug !== 'dolphin-show') return 0;
+              const rank = (p: typeof a) =>
+                p.unit === 'child' ? 1 : p.id === trip.prices[0]?.id ? 0 : 2;
+              return rank(a) - rank(b);
+            })
             .map((p) => (
               <div className="price-row" key={p.id}>
                 <span>

@@ -38,7 +38,13 @@ import { mediaUploadAccept } from '../lib/media-upload-preview';
 import { MediaUploadReview } from './media-upload-review';
 import './content-workflows.css';
 
-const rightsOptions = ['owned', 'licensed', 'permission', 'unknown'] as const;
+const rightsOptions = [
+  'owned',
+  'licensed',
+  'permission',
+  'admin_upload',
+  'unknown',
+] as const;
 
 export function MediaLibrary() {
   const { t, tp, locale } = useAdmin(),
@@ -373,7 +379,9 @@ export function MediaDetail({ id }: { id: string }) {
             ...(locOut(v.alt) ? { alt: locOut(v.alt) } : {}),
             credit: v.credit.trim() || null,
             license: v.license.trim() || null,
-            rightsStatus: v.rightsStatus,
+            ...(v.rightsStatus === 'admin_upload'
+              ? {}
+              : { rightsStatus: v.rightsStatus }),
             autoEnhance: v.autoEnhance,
           })
         ).revisions,
@@ -556,11 +564,17 @@ export function MediaDetail({ id }: { id: string }) {
                             })
                           }
                         >
-                          {rightsOptions.map((r) => (
-                            <option key={r} value={r}>
-                              {t('rights_' + r)}
-                            </option>
-                          ))}
+                          {rightsOptions
+                            .filter(
+                              (r) =>
+                                r !== 'admin_upload' ||
+                                row?.rightsStatus === 'admin_upload',
+                            )
+                            .map((r) => (
+                              <option key={r} value={r}>
+                                {t('rights_' + r)}
+                              </option>
+                            ))}
                         </select>
                       )}
                     </FormField>

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Migration 0029 makes new dashboard images usable after processing without manual rights selection. Videos and earlier records retain existing rules.
+
+- Link blocked uploads to their usage rights settings and refresh processing previews before selection.
+
+- Keep new uploads visible in the admin picker and prevent confirming old selections during upload.
+- List Dolphin Show child admission before swim options.
+
 - Map and review links open Stella's own Google Maps place (by CID), already selected in the Maps app.
 
 - Linked the compact footer map and office to the named Stella listing and updated the owner-supplied review count.

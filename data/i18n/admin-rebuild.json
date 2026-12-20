@@ -5453,6 +5453,15 @@
     "Разрешение получено",
     "İzin alındı"
   ],
+  "rights_admin_upload": [
+    "Dashboard upload",
+    "Caricamento dal pannello",
+    "Subida desde el panel",
+    "Import depuis le tableau de bord",
+    "Dashboard-Upload",
+    "Загрузка через панель управления",
+    "Panelden yükleme"
+  ],
   "rights_unknown": [
     "Unknown",
     "Sconosciuti",

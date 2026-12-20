@@ -1878,7 +1878,13 @@ function registerBulkAndRestore(
             ...(value.rightsStatus !== undefined
               ? {
                   rightsStatus: z
-                    .enum(['owned', 'licensed', 'permission', 'unknown'])
+                    .enum([
+                      'owned',
+                      'licensed',
+                      'permission',
+                      'admin_upload',
+                      'unknown',
+                    ])
                     .parse(value.rightsStatus),
                 }
               : {}),

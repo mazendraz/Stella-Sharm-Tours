@@ -3922,16 +3922,13 @@ describe('media, notifications, jobs and translation privacy', () => {
       avif: Record<string, string>;
     };
     const image = await sharp(
-      resolve(cfg.ORIGINALS_ROOT, 'previews', variants.jpg['480']!),
+      resolve(cfg.MEDIA_ROOT, variants.jpg['480']!),
     ).metadata();
     expect(image.width).toBe(480);
     expect(image.exif).toBeUndefined();
     expect(
-      (
-        await sharp(
-          resolve(cfg.ORIGINALS_ROOT, 'previews', variants.avif['480']!),
-        ).metadata()
-      ).format,
+      (await sharp(resolve(cfg.MEDIA_ROOT, variants.avif['480']!)).metadata())
+        .format,
     ).toBe('heif');
   });
   it('withdraws every known public rendition while keeping the staff preview available', async () => {
@@ -4305,11 +4302,22 @@ describe('media, notifications, jobs and translation privacy', () => {
       .select()
       .from(s.media)
       .where(eq(s.media.id, id));
-    expect(m!.rightsStatus).toBe('unknown');
+    expect(m!.rightsStatus).toBe('admin_upload');
+    expect(m!.status).toBe('ready');
     const jpg = (m!.variants as { jpg: Record<string, string> }).jpg['480']!;
-    const output = await sharp(
-      resolve(cfg.ORIGINALS_ROOT, 'previews', jpg),
-    ).metadata();
+    const published = await app.request('/media/' + jpg);
+    expect(published.status).toBe(200);
+    await published.arrayBuffer();
+    const asset = '/v1/admin/media/' + id;
+    expect(
+      (await editor.call(asset, 'PATCH', { rightsStatus: 'unknown' })).status,
+    ).toBe(200);
+    expect((await app.request('/media/' + jpg)).status).toBe(404);
+    const duplicate = await editor.call('/v1/admin/media', 'POST', form);
+    expect((await duplicate.json()).id).toBe(id);
+    await processMedia(workerConnection.db, cfg, id);
+    expect((await app.request('/media/' + jpg)).status).toBe(404);
+    const output = await sharp(resolve(cfg.MEDIA_ROOT, jpg)).metadata();
     expect(output.exif).toBeUndefined();
     expect(output.width).toBe(100);
     const tooLarge = new FormData();

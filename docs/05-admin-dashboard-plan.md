@@ -196,3 +196,8 @@ Website → Search (SEO), content roles: content health per trip and language,
 an on-demand live check of the public site, per-tour snippet preview and
 completeness checklist, and connection-required states for Search Console,
 Bing, GA4 and PageSpeed. Spec and limits: `docs/seo/SEO-IMPLEMENTATION-REPORT.md`.
+
+- [x] Match picker uploads to slot type and selection count and clear filters on upload.
+- [x] Check usage rights and processing status before accepting a cover, with a link to the media editor.
+
+- [x] Owner decision 2026-12-20. Fresh dashboard images use admin_upload after validation. Processed renditions can be public without a rights declaration. Originals remain private. Duplicate, archived and legacy unknown files and videos receive no automatic grant.

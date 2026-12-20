@@ -352,6 +352,9 @@ export async function upload(c: Context<ApiEnv>, db: Database, cfg: Config) {
             .insert(media)
             .values({
               kind: validated.kind,
+              // Never promote a duplicate or restored file.
+              rightsStatus:
+                validated.kind === 'image' ? 'admin_upload' : 'unknown',
               originalPath: target,
               width: validated.width,
               height: validated.height,

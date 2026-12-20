@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Check, ImageOff, Play, Upload, X } from 'lucide-react';
 import { useAdmin, type Me } from '../../lib/admin-context';
@@ -88,10 +88,16 @@ export function MediaThumb({
 }
 
 export function UploadButton({
+  kind,
+  multiple = true,
+  onBusy,
   onUploaded,
   label,
   className = 'btn',
 }: {
+  kind?: 'image' | 'video' | undefined;
+  multiple?: boolean;
+  onBusy?: (busy: boolean) => void;
   onUploaded?: (ids: string[]) => void;
   label?: string;
   className?: string;
@@ -118,12 +124,24 @@ export function UploadButton({
         ref={input}
         type="file"
         hidden
-        multiple
-        accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,video/mp4,video/quicktime"
+        multiple={multiple}
+        accept={
+          kind === 'video'
+            ? 'video/mp4,video/quicktime'
+            : kind === 'image'
+              ? 'image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif'
+              : 'image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,video/mp4,video/quicktime'
+        }
         onChange={async (event) => {
-          const ids = await upload.run(Array.from(event.target.files ?? []));
+          const files = Array.from(event.target.files ?? []);
           event.target.value = '';
-          if (ids.length) onUploaded?.(ids);
+          onBusy?.(true);
+          try {
+            const ids = await upload.run(files, kind);
+            if (ids.length) onUploaded?.(ids);
+          } finally {
+            onBusy?.(false);
+          }
         }}
       />
       {upload.progress.length > 0 && <UploadProgress items={upload.progress} />}
@@ -155,8 +173,26 @@ export function useUploader() {
     client = useQueryClient(),
     [busy, setBusy] = useState(false),
     [progress, setProgress] = useState<UploadItem[]>([]);
-  const run = async (picked: File[]) => {
+  const run = async (picked: File[], requiredKind?: 'image' | 'video') => {
+    if (picked.length > 10) notify(t('handoffUploadLimit'), { tone: 'error' });
     const files = picked.slice(0, 10);
+    for (const file of files) {
+      const { kind, error } = inspectMediaUpload(file);
+      if (error || (requiredKind && kind !== requiredKind)) {
+        const message =
+          error === 'size'
+            ? t('handoffUploadSizeError', {
+                limit: kind === 'video' ? 300 : 25,
+              })
+            : error === 'empty'
+              ? t('handoffUploadEmpty')
+              : requiredKind
+                ? t(requiredKind === 'image' ? 'chooseImage' : 'chooseVideo')
+                : t('handoffUploadTypeError');
+        notify(file.name + ' — ' + message, { tone: 'error' });
+        return [];
+      }
+    }
     if (!files.length) return [];
     setBusy(true);
     setProgress(files.map((file) => ({ name: file.name, value: 0 })));
@@ -188,7 +224,8 @@ export function useUploader() {
       }
       await client.invalidateQueries();
       if (ids.length) notify(tp('uploaded', ids.length));
-      else notify(t('uploadFailed'), { tone: 'error' });
+      if (ids.length < files.length)
+        notify(t('uploadFailed'), { tone: 'error' });
     } catch (error) {
       report(error);
     } finally {
@@ -228,6 +265,7 @@ export function MediaPicker({
     media = useMediaOptions(),
     [q, setQ] = useState(''),
     [type, setType] = useState<'all' | 'image' | 'video'>(kind ?? 'all'),
+    [uploading, setUploading] = useState(false),
     [picked, setPicked] = useState<string[]>(selected);
   const list = useMemo(
     () =>
@@ -241,6 +279,24 @@ export function MediaPicker({
       ),
     [media.data, type, q, locale],
   );
+  const blocked = picked.filter((id) => {
+    const row = media.data?.find((item) => item.id === id);
+    return row?.status !== 'ready' || row.rightsStatus === 'unknown';
+  });
+  const processing = blocked.some((id) =>
+    media.data?.some((row) => row.id === id && row.status === 'processing'),
+  );
+  const { refetch } = media;
+  useEffect(() => {
+    if (!blocked.length) return;
+    const refresh = () => void refetch({ cancelRefetch: false });
+    window.addEventListener('focus', refresh);
+    const timer = processing ? window.setInterval(refresh, 5000) : undefined;
+    return () => {
+      window.removeEventListener('focus', refresh);
+      window.clearInterval(timer);
+    };
+  }, [blocked.length, processing, refetch]);
   const toggle = (id: string) =>
     setPicked((previous) =>
       multiple
@@ -265,7 +321,9 @@ export function MediaPicker({
           <button
             type="button"
             className="btn btn-primary"
-            disabled={!multiple && !picked.length}
+            disabled={
+              uploading || blocked.length > 0 || (!multiple && !picked.length)
+            }
             data-guide="media-picker-done"
             onClick={() => onDone(picked)}
           >
@@ -289,13 +347,65 @@ export function MediaPicker({
           />
         )}
         <UploadButton
-          onUploaded={(ids) =>
+          kind={kind}
+          multiple={multiple}
+          onBusy={setUploading}
+          onUploaded={(ids) => {
+            setQ('');
+            setType(kind ?? 'all');
             setPicked((previous) =>
-              multiple ? [...previous, ...ids] : ids.slice(0, 1),
-            )
-          }
+              multiple ? [...new Set([...previous, ...ids])] : ids.slice(0, 1),
+            );
+          }}
         />
       </div>
+      {!!blocked.length && !media.isPending && (
+        <div role="status">
+          {blocked.map((id) => {
+            const row = media.data?.find((item) => item.id === id);
+            return (
+              <div key={id}>
+                {row && (content(row.alt, locale) || t('untitledMedia'))}{' '}
+                {row?.rightsStatus === 'unknown' && (
+                  <span>{t('rightsWarning')} </span>
+                )}
+                {row?.status === 'processing'
+                  ? t('processing')
+                  : row?.status !== 'ready'
+                    ? t('uploadFailed')
+                    : null}
+                <a
+                  className="btn"
+                  href={'/media/' + encodeURIComponent(id)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t('openFile')}
+                </a>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() =>
+                    setPicked((previous) =>
+                      previous.filter((value) => value !== id),
+                    )
+                  }
+                >
+                  {t('remove')}
+                </button>
+              </div>
+            );
+          })}
+          <button
+            type="button"
+            className="btn"
+            disabled={media.isFetching}
+            onClick={() => void refetch()}
+          >
+            {t('refresh')}
+          </button>
+        </div>
+      )}
       {media.isPending ? (
         <Skeleton variant="grid" rows={8} />
       ) : !list.length ? (
@@ -316,7 +426,13 @@ export function MediaPicker({
                   aria-pressed={on}
                   aria-label={name}
                   onClick={() => toggle(row.id)}
-                  onDoubleClick={() => !multiple && onDone([row.id])}
+                  disabled={uploading}
+                  onDoubleClick={() =>
+                    !multiple &&
+                    row.status === 'ready' &&
+                    row.rightsStatus !== 'unknown' &&
+                    onDone([row.id])
+                  }
                 >
                   <MediaThumb media={row} size={160} className="tile-img" />
                   {row.kind === 'video' && (

@@ -110,7 +110,7 @@ export const media = pgTable(
     credit: text('credit'),
     license: text('license'),
     rightsStatus: text('rights_status', {
-      enum: ['owned', 'licensed', 'permission', 'unknown'],
+      enum: ['owned', 'licensed', 'permission', 'admin_upload', 'unknown'],
     })
       .notNull()
       .default('unknown'),
@@ -137,7 +137,7 @@ export const media = pgTable(
   (t) => [
     check(
       'media_rights',
-      sql`${t.rightsStatus} in ('owned','licensed','permission','unknown')`,
+      sql`${t.rightsStatus} in ('owned','licensed','permission','unknown') or (${t.rightsStatus} = 'admin_upload' and ${t.kind} = 'image')`,
     ),
     check('media_status', sql`${t.status} in ('processing','ready','failed')`),
     check('media_kind', sql`${t.kind} in ('image','video')`),

@@ -163,3 +163,5 @@ on its low/informational security items:
 - **Calendar touch targets below 390 px.** Day cells are `1fr` of a 7-column grid,
   so on phones narrower than 390 px they are under 44 px wide (still above the
   WCAG 2.2 AA 24 px minimum). Needs a design decision on the sheet's padding.
+
+- [x] Owner decision 2026-12-20. Fresh dashboard images use admin_upload after validation. Processed renditions can be public without a rights declaration. Originals remain private. Duplicate, archived and legacy unknown files and videos receive no automatic grant.

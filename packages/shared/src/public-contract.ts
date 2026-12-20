@@ -17,7 +17,7 @@ export const mediaSchema = z.object({
     })
     .optional(),
   rights_status: z
-    .enum(['owned', 'licensed', 'permission', 'unknown'])
+    .enum(['owned', 'licensed', 'permission', 'admin_upload', 'unknown'])
     .default('unknown'),
 });
 export const priceSchema = z.object({
