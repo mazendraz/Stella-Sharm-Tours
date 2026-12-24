@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Migration 0031 updates the private speedboat in The Red Sea. Run the media seed after migrating to attach the two owner photos and detach the stock gallery.
+
+- Migration 0030 corrects Saint Catherine & Dahab departures to Monday, Thursday and Saturday.
+
 - Migration 0029 makes new dashboard images usable after processing without manual rights selection. Videos and earlier records retain existing rules.
 
 - Link blocked uploads to their usage rights settings and refresh processing previews before selection.

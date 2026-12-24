@@ -600,6 +600,26 @@
       "de": "Schnorcheln über einem bunten Korallenriff",
       "ru": "Снорклинг над красочным коралловым рифом",
       "tr": "Renkli bir mercan resifi üzerinde şnorkelle yüzme"
+    },
+    "assets/images/speedboat-white.jpg": {
+      "sha256": "9308023621ff239c0328909943e60d850d03cfa1c8976c421f3d1402586b8a2e",
+      "en": "White speedboat with twin engines on blue water",
+      "it": "Motoscafo bianco con due motori sul mare blu",
+      "es": "Lancha blanca de dos motores en el mar azul",
+      "fr": "Bateau rapide blanc à deux moteurs sur la mer bleue",
+      "de": "Weißes Schnellboot mit zwei Motoren auf blauem Wasser",
+      "ru": "Белый скоростной катер с двумя моторами в синем море",
+      "tr": "Mavi sularda çift motorlu beyaz sürat teknesi"
+    },
+    "assets/images/speedboat-red.jpg": {
+      "sha256": "6d30d3af6d718dc3839dca971e2e5fe398b7d08a6fcc6e85e4cce21872db7d08",
+      "en": "Red speedboat leaving a white wake",
+      "it": "Motoscafo rosso con una scia bianca",
+      "es": "Lancha roja que deja una estela blanca",
+      "fr": "Bateau rapide rouge laissant un sillage blanc",
+      "de": "Rotes Schnellboot mit weißer Heckwelle",
+      "ru": "Красный скоростной катер с белым следом на воде",
+      "tr": "Ardında beyaz iz bırakan kırmızı sürat teknesi"
     }
   }
 }

@@ -1,4 +1,7 @@
 import type { Price, Trip } from './public-contract';
+export function guestLimit(trips: readonly { slug: string }[]) {
+  return trips.some((t) => t.slug === 'private-speed-boat') ? 5 : Infinity;
+}
 export type Estimate = { amount: number; onRequest: boolean };
 export function primaryPrice(trip: Pick<Trip, 'prices'>): Price | undefined {
   return (

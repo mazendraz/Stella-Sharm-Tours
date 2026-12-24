@@ -1,4 +1,5 @@
 'use client';
+import { guestLimit } from '@stella/shared/price';
 import { TelegramIcon } from './telegram-icon';
 import { telegram } from '@/lib/telegram';
 import { WhatsAppIcon } from '@/components/whatsapp-icon';
@@ -66,7 +67,8 @@ export default function RequestSheet({
     rest = useTripStore((s) => s.rest),
     form = useRef<HTMLFormElement>(null),
     dateField = useRef<HTMLFieldSetElement>(null);
-  const [adults, setAdults] = useState(state?.adults ?? 1),
+  const limit = guestLimit(state?.trips ?? []);
+  const [adults, setAdults] = useState(Math.min(limit, state?.adults ?? 1)),
     [children, setChildren] = useState(0),
     [ages, setAges] = useState<string[]>([]),
     [pickedFormat, setFormat] = useState<'group' | 'private'>(
@@ -316,7 +318,7 @@ export default function RequestSheet({
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (abort.current || !ready) return;
+    if (abort.current || !ready || adults + children > limit) return;
 
     const data = new FormData(event.currentTarget);
     const submittedPhone = normalizeBookingPhone(
@@ -735,6 +737,7 @@ export default function RequestSheet({
                 label={t('adults')}
                 value={adults}
                 onChange={setAdults}
+                max={Math.min(60, limit - children)}
                 min={1}
               />
               <Stepper
@@ -746,7 +749,7 @@ export default function RequestSheet({
                     Array.from({ length: n }, (_, i) => old[i] ?? ''),
                   );
                 }}
-                max={40}
+                max={Math.min(40, limit - adults)}
               />
               {ages.map((age, i) => (
                 <label className="field" key={i}>

@@ -1,5 +1,5 @@
 {
-  "sourceSha256": "413547294016d80621161b6f445661ce94c4f7478c89d821c47b90ac8ce98e9c",
+  "sourceSha256": "95f29a5c03ab3a56464bbcb8b6c1d0b83a9222a36622a4a5a867a9f0dbc277bf",
   "authorship": "Codex-authored translations requested by the owner; no translation API or subscription. Native-speaker review is not claimed.",
   "locales": [
     "it",
@@ -2613,12 +2613,12 @@
     ],
     [
       317,
-      "Sabato · Lunedì · Martedì",
-      "Sábado · Lunes · Martes",
-      "Samedi · Lundi · Mardi",
-      "Samstag · Montag · Dienstag",
-      "Суббота · Понедельник · Вторник",
-      "Cumartesi · Pazartesi · Salı"
+      "Lunedì · Giovedì · Sabato",
+      "Lunes · Jueves · Sábado",
+      "Lundi · Jeudi · Samedi",
+      "Montag · Donnerstag · Samstag",
+      "Понедельник · Четверг · Суббота",
+      "Pazartesi · Perşembe · Cumartesi"
     ],
     [
       318,
@@ -3754,16 +3754,176 @@
       "Прогулка на VIP-яхте · 2 остановки для снорклинга · Посещение Белого острова",
       "VIP tekne turu · 2 şnorkel molası · Beyaz Ada ziyareti"
     ],
-    [455,"Ras Mohammed e Isola Bianca in barca VIP","Ras Mohammed e Isla Blanca en barco VIP","Ras Mohammed et l’île Blanche en bateau VIP","Ras Mohammed und Weiße Insel mit dem VIP-Boot","Рас-Мохаммед и Белый остров на VIP-лодке","VIP tekneyle Ras Muhammed ve Beyaz Ada"],
-    [456,"Maschera da snorkeling e giubbotti di salvataggio","Máscara de snorkel y chalecos salvavidas","Masque de snorkeling et gilets de sauvetage","Schnorchelmaske und Schwimmwesten","Маска для снорклинга и спасательные жилеты","Şnorkel maskesi ve can yelekleri"],
-    [457,"Motoscafo per lo snorkeling","Lancha rápida para hacer snorkel","Bateau rapide pour rejoindre les sites de snorkeling","Schnellboot zum Schnorcheln","Скоростной катер для снорклинга","Şnorkel için sürat teknesi"],
-    [458,"Immersione subacquea — supplemento di 15 €","Buceo con botella — suplemento de 15 €","Plongée avec bouteille — supplément de 15 €","Gerätetauchen — 15 € Aufpreis","Дайвинг с аквалангом — доплата 15 €","Tüplü dalış — 15 € ek ücret"],
-    [459,"Cabina doppia per 2 persone — 30 € a cabina","Camarote doble para 2 personas — 30 € por camarote","Cabine double pour 2 personnes — 30 € par cabine","Doppelkabine für 2 Personen — 30 € pro Kabine","Двухместная каюта на 2 человек — 30 € за каюту","2 kişilik çift kişilik kabin — kabin başına 30 €"],
-    [460,"Cabina vista mare per 2 persone — 60 € a cabina","Camarote con vistas al mar para 2 personas — 60 € por camarote","Cabine avec vue sur la mer pour 2 personnes — 60 € par cabine","Kabine mit Meerblick für 2 Personen — 60 € pro Kabine","Каюта с видом на море на 2 человек — 60 € за каюту","2 kişilik deniz manzaralı kabin — kabin başına 60 €"],
-    [461,"Crociera in barca VIP · Motoscafo per lo snorkeling · Visita all’Isola Bianca","Paseo en barco VIP · Lancha rápida para hacer snorkel · Visita a Isla Blanca","Croisière en bateau VIP · Bateau rapide pour le snorkeling · Visite de l’île Blanche","VIP-Bootsfahrt · Schnellboot zum Schnorcheln · Besuch der Weißen Insel","Прогулка на VIP-лодке · Скоростной катер для снорклинга · Посещение Белого острова","VIP tekne turu · Şnorkel için sürat teknesi · Beyaz Ada ziyareti"],
-    [462,"Lettini prendisole sul ponte della barca VIP","Tumbonas en la cubierta del barco VIP","Bains de soleil sur le pont du bateau VIP","Sonnenliegen auf dem Deck des VIP-Boots","Шезлонги на палубе VIP-лодки","VIP teknenin güvertesindeki şezlonglar"],
-    [463,"Posti a sedere all’ombra sulla barca VIP","Asientos a la sombra en el barco VIP","Places assises à l’ombre sur le bateau VIP","Sitzplätze im Schatten auf dem VIP-Boot","Места для отдыха в тени на VIP-лодке","VIP teknedeki gölgeli oturma alanı"],
-    [464,"Cabina vista mare con letto matrimoniale","Camarote con vistas al mar y cama doble","Cabine avec vue sur la mer et lit double","Kabine mit Meerblick und Doppelbett","Каюта с видом на море и двуспальной кроватью","Çift kişilik yataklı, deniz manzaralı kabin"],
-    [465,"Cabina con due letti singoli","Camarote con dos camas individuales","Cabine avec deux lits simples","Kabine mit zwei Einzelbetten","Каюта с двумя односпальными кроватями","İki tek kişilik yataklı kabin"]
+    [
+      455,
+      "Ras Mohammed e Isola Bianca in barca VIP",
+      "Ras Mohammed e Isla Blanca en barco VIP",
+      "Ras Mohammed et l’île Blanche en bateau VIP",
+      "Ras Mohammed und Weiße Insel mit dem VIP-Boot",
+      "Рас-Мохаммед и Белый остров на VIP-лодке",
+      "VIP tekneyle Ras Muhammed ve Beyaz Ada"
+    ],
+    [
+      456,
+      "Maschera da snorkeling e giubbotti di salvataggio",
+      "Máscara de snorkel y chalecos salvavidas",
+      "Masque de snorkeling et gilets de sauvetage",
+      "Schnorchelmaske und Schwimmwesten",
+      "Маска для снорклинга и спасательные жилеты",
+      "Şnorkel maskesi ve can yelekleri"
+    ],
+    [
+      457,
+      "Motoscafo per lo snorkeling",
+      "Lancha rápida para hacer snorkel",
+      "Bateau rapide pour rejoindre les sites de snorkeling",
+      "Schnellboot zum Schnorcheln",
+      "Скоростной катер для снорклинга",
+      "Şnorkel için sürat teknesi"
+    ],
+    [
+      458,
+      "Immersione subacquea — supplemento di 15 €",
+      "Buceo con botella — suplemento de 15 €",
+      "Plongée avec bouteille — supplément de 15 €",
+      "Gerätetauchen — 15 € Aufpreis",
+      "Дайвинг с аквалангом — доплата 15 €",
+      "Tüplü dalış — 15 € ek ücret"
+    ],
+    [
+      459,
+      "Cabina doppia per 2 persone — 30 € a cabina",
+      "Camarote doble para 2 personas — 30 € por camarote",
+      "Cabine double pour 2 personnes — 30 € par cabine",
+      "Doppelkabine für 2 Personen — 30 € pro Kabine",
+      "Двухместная каюта на 2 человек — 30 € за каюту",
+      "2 kişilik çift kişilik kabin — kabin başına 30 €"
+    ],
+    [
+      460,
+      "Cabina vista mare per 2 persone — 60 € a cabina",
+      "Camarote con vistas al mar para 2 personas — 60 € por camarote",
+      "Cabine avec vue sur la mer pour 2 personnes — 60 € par cabine",
+      "Kabine mit Meerblick für 2 Personen — 60 € pro Kabine",
+      "Каюта с видом на море на 2 человек — 60 € за каюту",
+      "2 kişilik deniz manzaralı kabin — kabin başına 60 €"
+    ],
+    [
+      461,
+      "Crociera in barca VIP · Motoscafo per lo snorkeling · Visita all’Isola Bianca",
+      "Paseo en barco VIP · Lancha rápida para hacer snorkel · Visita a Isla Blanca",
+      "Croisière en bateau VIP · Bateau rapide pour le snorkeling · Visite de l’île Blanche",
+      "VIP-Bootsfahrt · Schnellboot zum Schnorcheln · Besuch der Weißen Insel",
+      "Прогулка на VIP-лодке · Скоростной катер для снорклинга · Посещение Белого острова",
+      "VIP tekne turu · Şnorkel için sürat teknesi · Beyaz Ada ziyareti"
+    ],
+    [
+      462,
+      "Lettini prendisole sul ponte della barca VIP",
+      "Tumbonas en la cubierta del barco VIP",
+      "Bains de soleil sur le pont du bateau VIP",
+      "Sonnenliegen auf dem Deck des VIP-Boots",
+      "Шезлонги на палубе VIP-лодки",
+      "VIP teknenin güvertesindeki şezlonglar"
+    ],
+    [
+      463,
+      "Posti a sedere all’ombra sulla barca VIP",
+      "Asientos a la sombra en el barco VIP",
+      "Places assises à l’ombre sur le bateau VIP",
+      "Sitzplätze im Schatten auf dem VIP-Boot",
+      "Места для отдыха в тени на VIP-лодке",
+      "VIP teknedeki gölgeli oturma alanı"
+    ],
+    [
+      464,
+      "Cabina vista mare con letto matrimoniale",
+      "Camarote con vistas al mar y cama doble",
+      "Cabine avec vue sur la mer et lit double",
+      "Kabine mit Meerblick und Doppelbett",
+      "Каюта с видом на море и двуспальной кроватью",
+      "Çift kişilik yataklı, deniz manzaralı kabin"
+    ],
+    [
+      465,
+      "Cabina con due letti singoli",
+      "Camarote con dos camas individuales",
+      "Cabine avec deux lits simples",
+      "Kabine mit zwei Einzelbetten",
+      "Каюта с двумя односпальными кроватями",
+      "İki tek kişilik yataklı kabin"
+    ],
+    [
+      466,
+      "1–3 ore",
+      "1–3 horas",
+      "1–3 heures",
+      "1–3 Stunden",
+      "1–3 часа",
+      "1–3 saat"
+    ],
+    [
+      467,
+      "Motoscafo privato lungo la costa di Sharm el-Sheikh e nella baia di Tiran per massimo 5 persone",
+      "Lancha privada por la costa de Sharm el-Sheij y la bahía de Tirán para hasta 5 personas",
+      "Bateau rapide privé le long de la côte de Charm el-Cheikh et dans la baie de Tiran pour 5 personnes maximum",
+      "Privates Schnellboot an der Küste von Scharm El-Scheich und in der Bucht von Tiran für bis zu 5 Personen",
+      "Частный скоростной катер у побережья Шарм-эль-Шейха и в бухте Тиран для группы до 5 человек",
+      "Şarm El-Şeyh kıyılarında ve Tiran Koyu’nda en fazla 5 kişilik özel sürat teknesi"
+    ],
+    [
+      468,
+      "Attrezzatura da snorkeling",
+      "Equipo de esnórquel",
+      "Matériel de snorkeling",
+      "Schnorchelausrüstung",
+      "Снаряжение для снорклинга",
+      "Şnorkel ekipmanı"
+    ],
+    [
+      469,
+      "Tutte le tariffe e i biglietti",
+      "Todas las tasas y entradas",
+      "Tous les frais et billets",
+      "Alle Gebühren und Eintrittskarten",
+      "Все сборы и билеты",
+      "Tüm ücretler ve biletler"
+    ],
+    [
+      470,
+      "Motoscafo privato",
+      "Lancha rápida privada",
+      "Bateau rapide privé",
+      "Privates Schnellboot",
+      "Частный скоростной катер",
+      "Özel sürat teknesi"
+    ],
+    [
+      471,
+      "Bibite analcoliche",
+      "Refrescos",
+      "Boissons sans alcool",
+      "Alkoholfreie Getränke",
+      "Безалкогольные напитки",
+      "Alkolsüz içecekler"
+    ],
+    [
+      472,
+      "2 ore",
+      "2 horas",
+      "2 heures",
+      "2 Stunden",
+      "2 часа",
+      "2 saat"
+    ],
+    [
+      473,
+      "3 ore",
+      "3 horas",
+      "3 heures",
+      "3 Stunden",
+      "3 часа",
+      "3 saat"
+    ]
   ]
 }

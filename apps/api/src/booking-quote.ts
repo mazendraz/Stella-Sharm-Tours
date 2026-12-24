@@ -1,3 +1,4 @@
+import { guestLimit } from '@stella/shared/price';
 import { createHash } from 'node:crypto';
 import { and, asc, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm';
 import type { Database } from '@stella/db';
@@ -245,6 +246,8 @@ export async function calculateBookingQuote(db: Reader, input: QuoteInput) {
         trip.surcharge === null ? null : Number(trip.surcharge),
       prices: pricesFor(trip.id, date),
     }));
+    if (input.adults + input.children > guestLimit([trip, ...partRates]))
+      fail(422, 'INVALID_REQUEST');
     const pricing = {
       slug: trip.slug,
       prices: active,

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { estimateTrip, estimateTrips } from './price';
+import { guestLimit, estimateTrip, estimateTrips } from './price';
 import { lastPlannedDay, planDays } from './days';
 import { normalizeBookingPhone } from './phone';
 import {
@@ -306,4 +306,25 @@ describe('booking validation', () => {
         message: 'test',
       }).success,
     ).toBe(false));
+});
+
+it('charges one private speedboat per duration for up to five guests', () => {
+  const trip = {
+    ...make('boat'),
+    slug: 'private-speed-boat',
+    format: 'private' as const,
+  };
+  expect(guestLimit([make(), trip])).toBe(5);
+  expect(guestLimit([make()])).toBe(Infinity);
+  trip.prices = [100, 180, 240].map((amount_eur, i) => ({
+    ...trip.prices[0]!,
+    id: String(i),
+    amount_eur,
+    is_primary: i === 0,
+  }));
+  for (const [i, amount] of [100, 180, 240].entries())
+    expect(estimateTrip(trip, 3, 2, 'private', String(i), i + 1)).toEqual({
+      amount,
+      onRequest: false,
+    });
 });

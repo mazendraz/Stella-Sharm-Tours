@@ -785,7 +785,7 @@
       "slug": "st-catherine-monastery-dahab",
       "collection": "history",
       "title": "Monastery of Saint Catherine & Dahab",
-      "days": "Saturday · Monday · Tuesday",
+      "days": "Monday · Thursday · Saturday",
       "departure": "05:30",
       "return_time": "17:30",
       "duration": "Full day",
@@ -1602,28 +1602,34 @@
       "title": "Private Speed Boat (VIP)",
       "days": "Every day",
       "departure": "09:00–17:00",
-      "duration": "Per hour",
+      "duration": "1–3 hours",
       "transport": "speed boat",
       "format": "private",
       "prices": [
         {
-          "label": null,
+          "label": "1 hour",
           "amount_eur": 100,
-          "unit": "hour"
+          "unit": "boat"
+        },
+        {
+          "label": "2 hours",
+          "amount_eur": 180,
+          "unit": "boat"
+        },
+        {
+          "label": "3 hours",
+          "amount_eur": 240,
+          "unit": "boat"
         }
       ],
       "highlights": [
-        "Private boat",
-        "Snorkelling stops",
-        "Perfect for couples & families"
+        "Private speedboat around Sharm El Sheikh and Tiran Bay for up to 5 guests"
       ],
       "media": {
-        "cover": "assets/images/stock/yacht.jpg",
+        "cover": "assets/images/speedboat-white.jpg",
         "gallery": [
-          "assets/images/stock/boat-guest.jpg",
-          "assets/images/stock/boat-reef.jpg"
-        ],
-        "video": "assets/video-stock/stock-sea-boat.mp4"
+          "assets/images/speedboat-red.jpg"
+        ]
       },
       "source": [
         "pricelist-sea-desert-extras"
@@ -1631,8 +1637,10 @@
       "status": "published",
       "includes": [
         "Hotel pickup & drop-off",
-        "Private boat",
-        "Snorkelling stops"
+        "Snorkelling equipment",
+        "All fees and tickets",
+        "Private speedboat",
+        "Soft drinks"
       ],
       "excludes": [],
       "optional": [],

@@ -137,3 +137,6 @@ See `docs/build-order-verification.md` and `docs/screens/README.md`.
 - [x] Current real-API screenshots in `docs/screens/current/`: 259 images,
       all 38 trips/7 collections/public pages at mobile and desktop, representative
       tablet/locale states, confirmations and guarded synthetic admin screens.
+
+- [x] Correct Saint Catherine & Dahab to Monday, Thursday and Saturday in all seven core languages and migration 0030.
+- [x] Show the private speedboat in The Red Sea with owner photos, fixed duration options and a five-guest limit.

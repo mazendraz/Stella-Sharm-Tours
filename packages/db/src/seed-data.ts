@@ -396,6 +396,7 @@ export async function seedCatalog(db: Database, options: Options) {
           }
         });
       if (options.importMedia) {
+        const speedboatMedia: string[] = [];
         for (const [role, paths] of [
           ['cover', [t.media.cover]],
           ['gallery', t.media.gallery ?? []],
@@ -410,12 +411,36 @@ export async function seedCatalog(db: Database, options: Options) {
               path,
               explicit ? { en: explicit } : altFor(path, { en: t.title }),
             );
+            if (mediaId && t.slug === 'private-speed-boat')
+              speedboatMedia.push(mediaId);
             if (mediaId)
               await db
                 .insert(s.tripMedia)
                 .values({ tripId: row.id, mediaId, role, sort: i })
                 .onConflictDoNothing();
           }
+        }
+        // Detach only the former stock set after both owner photos import.
+        if (speedboatMedia.length === 2) {
+          const stock = db
+            .select({ id: s.media.id })
+            .from(s.media)
+            .where(
+              inArray(s.media.sha256, [
+                '364161972d4f9d26d549d439177620eabcf12723222f98d40f4f33a900ec6c15',
+                '845aeb0b22832c1e968d25aa1c27f1611c22ebe7a38dad84b46cbde521991691',
+                'ace75bfb4ea6911f831893642031f0f3eea819d526d00893a21f52cdd4d7661d',
+                '726590193a8b662e4fc6ce287a1dba890d159720cc98daf62afd03d30fd3fc65',
+              ]),
+            );
+          await db
+            .delete(s.tripMedia)
+            .where(
+              and(
+                eq(s.tripMedia.tripId, row.id),
+                inArray(s.tripMedia.mediaId, stock),
+              ),
+            );
         }
       }
     }

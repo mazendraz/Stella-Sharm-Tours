@@ -67,7 +67,10 @@ export function CollectionView({
   const shown = trips
     .filter(
       (tr) =>
-        (privateMode || c.kind === 'packages' || tr.format !== 'private') &&
+        (privateMode ||
+          c.kind === 'packages' ||
+          (c.slug === 'sea' && tr.slug === 'private-speed-boat') ||
+          tr.format !== 'private') &&
         (filter === 'all' ||
           (filter === 'family' && tr.family_friendly) ||
           (filter === 'short' &&

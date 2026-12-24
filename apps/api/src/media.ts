@@ -764,6 +764,8 @@ export function createMediaImporter(
     'assal-vip-lounge.jpg',
     'assal-vip-sea-view.jpg',
     'assal-vip-twin.jpg',
+    'speedboat-white.jpg',
+    'speedboat-red.jpg',
   ]);
   return async (path: string, alt: Localized) => {
     const journey = /^assets\/journeys\/[a-z0-9-]+\.(?:mp4|jpg)$/.test(path)
@@ -771,6 +773,8 @@ export function createMediaImporter(
       : undefined;
     if (
       !journey &&
+      path !== 'assets/images/speedboat-white.jpg' &&
+      path !== 'assets/images/speedboat-red.jpg' &&
       !/^assets\/(?:images\/stock\/[a-zA-Z0-9-]+\.jpg|(?:video|video-stock)\/[a-zA-Z0-9-]+\.mp4)$/.test(
         path,
       )
