@@ -11,7 +11,7 @@ import { inside } from './media';
 // server at once; a copy a visitor already downloaded stays in their browser.
 export const PUBLIC_MEDIA_CACHE_CONTROL = 'public, max-age=31536000, immutable';
 export const processedPath =
-  /^[a-f0-9]{2}\/[a-f0-9]{64}\/(?:(?:160|480|768|1200|1920)\.(?:jpg|webp|avif)|poster\.(?:jpg|avif)|mp4_[vh]\.mp4)$/;
+  /^[a-f0-9]{2}\/[a-f0-9]{64}\/(?:(?:160|480|768|1200|1920)\.(?:jpg|webp|avif)|poster\.(?:jpg|avif)|mp4_[vhf]\.mp4)$/;
 export async function publicRenditionAllowed(db: Database, storageKey: string) {
   if (!/^[a-f0-9]{2}\/[a-f0-9]{64}$/.test(storageKey)) return false;
   const [match] = await db

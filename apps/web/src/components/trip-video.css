@@ -1,0 +1,82 @@
+/* Trip gallery video: muted autoplay in the slide, full screen on tap. */
+.trip-video {
+  position: absolute;
+  inset: 0;
+}
+.gallery .trip-video > video {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.gallery .trip-video > video.ready {
+  opacity: 1;
+}
+.trip-video-open {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  /* Swiping between slides must still work when it starts on the video. */
+  touch-action: pan-x pan-y;
+}
+.trip-video-open:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+}
+.trip-video-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 1.5px solid #ffffffb3;
+  border-radius: 50%;
+  background: #14100a8c;
+  color: #fff;
+}
+.trip-video-open .trip-video-icon {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-end: 12px;
+}
+.trip-video-toggle {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-end: 66px;
+}
+.trip-video-icon:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.trip-video-dialog {
+  inline-size: 100vw;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #120f0c;
+}
+.trip-video-dialog::backdrop {
+  background: #120f0c;
+}
+.gallery .trip-video-dialog video {
+  position: static;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+.trip-video-close {
+  position: absolute;
+  inset-block-start: max(12px, env(safe-area-inset-top));
+  inset-inline-end: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery .trip-video > video {
+    transition: none;
+  }
+}

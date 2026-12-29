@@ -49,6 +49,7 @@ import {
   PHONE_CLIP_BUDGET_BYTES,
   processMedia,
   runTool,
+  validateFile,
 } from './media';
 import { passwordHash, sha, unseal, sessionHash, aad } from './auth';
 import { visitorLimits } from '@stella/shared/rate-limits';
@@ -4262,6 +4263,63 @@ describe('media, notifications, jobs and translation privacy', () => {
     await expect(processMedia(workerConnection.db, cfg, id)).rejects.toThrow();
     expect((await status()).status).toBe('failed');
   }, 600000);
+  it('treats a phone clip stored sideways as the portrait clip it shows', async () => {
+    const flat = resolve(root, 'flat-' + nonce + '.mp4'),
+      path = resolve(root, 'sideways-' + nonce + '.mp4');
+    await mkdir(root, { recursive: true });
+    await runTool(cfg.FFMPEG_PATH, [
+      ...['-y', '-f', 'lavfi', '-i', 'testsrc2=s=160x90:r=60:d=1'],
+      ...['-c:v', 'libx264', '-pix_fmt', 'yuv420p', flat],
+    ]);
+    await runTool(cfg.FFMPEG_PATH, [
+      ...['-y', '-display_rotation', '90', '-i', flat, '-c', 'copy', path],
+    ]);
+    expect(await validateFile(flat, cfg)).toMatchObject({
+      width: 160,
+      height: 90,
+    });
+    const form = new FormData();
+    form.set(
+      'file',
+      new Blob([new Uint8Array(await readFile(path))]),
+      'sideways.mp4',
+    );
+    const response = await (
+      await login('editor')
+    ).call('/v1/admin/media', 'POST', form);
+    expect(response.status).toBe(202);
+    const { id } = await response.json();
+    const row = async () =>
+      (
+        await connection.db.select().from(s.media).where(eq(s.media.id, id))
+      )[0]!;
+    // The trip page chooses the portrait clip because height > width.
+    expect(await row()).toMatchObject({ width: 90, height: 160 });
+    // Videos uploaded before this fix are corrected when re-encoded.
+    await connection.db
+      .update(s.media)
+      .set({ width: 160, height: 90 })
+      .where(eq(s.media.id, id));
+    await processMedia(workerConnection.db, cfg, id);
+    const done = await row();
+    expect(done).toMatchObject({ status: 'ready', width: 90, height: 160 });
+    const probe = JSON.parse(
+      await runTool(cfg.FFPROBE_PATH, [
+        ...['-v', 'error', '-show_streams', '-of', 'json'],
+        resolve(
+          cfg.ORIGINALS_ROOT,
+          'previews',
+          (done.variants as Record<string, string>).mp4_f!,
+        ),
+      ]),
+    );
+    expect(probe.streams[0]).toMatchObject({
+      width: 90,
+      height: 160,
+      level: 40,
+      r_frame_rate: '30/1',
+    });
+  });
   it('processes real video without audio or location metadata and keeps unknown-rights variants private', async () => {
     const path = resolve(root, 'synthetic-' + nonce + '.mp4');
     await mkdir(root, { recursive: true });
@@ -4307,6 +4365,7 @@ describe('media, notifications, jobs and translation privacy', () => {
       // The 160×90 source is cropped, never upscaled.
       ['mp4_v', 50, 90],
       ['mp4_h', 160, 90],
+      ['mp4_f', 160, 90],
     ] as const) {
       const probe = JSON.parse(
         await runTool(cfg.FFPROBE_PATH, [
@@ -4322,6 +4381,9 @@ describe('media, notifications, jobs and translation privacy', () => {
       expect(probe.streams).toHaveLength(1);
       expect(probe.streams[0]).toMatchObject({
         codec_name: 'h264',
+        // iPhones refuse the level 6.2 that x264 declares without a frame rate.
+        level: 40,
+        r_frame_rate: '30/1',
         width,
         height,
       });

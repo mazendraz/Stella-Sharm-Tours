@@ -22355,6 +22355,12 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "full": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
@@ -22520,6 +22526,12 @@
                                       "string",
                                       "null"
                                     ]
+                                  },
+                                  "full": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -22642,6 +22654,12 @@
                                     ]
                                   },
                                   "horizontal": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "full": {
                                     "type": [
                                       "string",
                                       "null"
@@ -22796,6 +22814,12 @@
                                       "string",
                                       "null"
                                     ]
+                                  },
+                                  "full": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -22871,6 +22895,12 @@
                                       ]
                                     },
                                     "horizontal": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "full": {
                                       "type": [
                                         "string",
                                         "null"
@@ -23268,6 +23298,12 @@
                                           ]
                                         },
                                         "horizontal": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        },
+                                        "full": {
                                           "type": [
                                             "string",
                                             "null"
@@ -23535,6 +23571,12 @@
                                       "string",
                                       "null"
                                     ]
+                                  },
+                                  "full": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -23685,6 +23727,12 @@
                                       "string",
                                       "null"
                                     ]
+                                  },
+                                  "full": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -23760,6 +23808,12 @@
                                       ]
                                     },
                                     "horizontal": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "full": {
                                       "type": [
                                         "string",
                                         "null"
@@ -24157,6 +24211,12 @@
                                           ]
                                         },
                                         "horizontal": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        },
+                                        "full": {
                                           "type": [
                                             "string",
                                             "null"
@@ -24754,6 +24814,12 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "full": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
                               }
                             },
                             "required": [
@@ -24844,6 +24910,12 @@
                                   ]
                                 },
                                 "horizontal": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "full": {
                                   "type": [
                                     "string",
                                     "null"
@@ -25041,6 +25113,12 @@
                                     ]
                                   },
                                   "horizontal": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "full": {
                                     "type": [
                                       "string",
                                       "null"
@@ -25335,6 +25413,12 @@
                                     "string",
                                     "null"
                                   ]
+                                },
+                                "full": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
@@ -25425,6 +25509,12 @@
                                     ]
                                   },
                                   "horizontal": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "full": {
                                     "type": [
                                       "string",
                                       "null"
@@ -25527,6 +25617,12 @@
                                     ]
                                   },
                                   "horizontal": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "full": {
                                     "type": [
                                       "string",
                                       "null"
@@ -25681,6 +25777,12 @@
                                       "string",
                                       "null"
                                     ]
+                                  },
+                                  "full": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -25756,6 +25858,12 @@
                                       ]
                                     },
                                     "horizontal": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "full": {
                                       "type": [
                                         "string",
                                         "null"
@@ -26157,6 +26265,12 @@
                                             "string",
                                             "null"
                                           ]
+                                        },
+                                        "full": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
                                         }
                                       },
                                       "required": [
@@ -26421,6 +26535,12 @@
                                     "string",
                                     "null"
                                   ]
+                                },
+                                "full": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
@@ -26571,6 +26691,12 @@
                                     "string",
                                     "null"
                                   ]
+                                },
+                                "full": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
@@ -26646,6 +26772,12 @@
                                     ]
                                   },
                                   "horizontal": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "full": {
                                     "type": [
                                       "string",
                                       "null"
@@ -27047,6 +27179,12 @@
                                           "string",
                                           "null"
                                         ]
+                                      },
+                                      "full": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -27348,6 +27486,12 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "full": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
@@ -27498,6 +27642,12 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "full": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
@@ -27573,6 +27723,12 @@
                                 ]
                               },
                               "horizontal": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "full": {
                                 "type": [
                                   "string",
                                   "null"
@@ -27974,6 +28130,12 @@
                                       "string",
                                       "null"
                                     ]
+                                  },
+                                  "full": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -28364,6 +28526,12 @@
                                       "string",
                                       "null"
                                     ]
+                                  },
+                                  "full": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -28520,6 +28688,12 @@
                                           "string",
                                           "null"
                                         ]
+                                      },
+                                      "full": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -28670,6 +28844,12 @@
                                           "string",
                                           "null"
                                         ]
+                                      },
+                                      "full": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -28745,6 +28925,12 @@
                                           ]
                                         },
                                         "horizontal": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        },
+                                        "full": {
                                           "type": [
                                             "string",
                                             "null"
@@ -29146,6 +29332,12 @@
                                                 "string",
                                                 "null"
                                               ]
+                                            },
+                                            "full": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
                                             }
                                           },
                                           "required": [
@@ -29486,6 +29678,12 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "full": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
@@ -29636,6 +29834,12 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "full": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
@@ -29711,6 +29915,12 @@
                                 ]
                               },
                               "horizontal": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "full": {
                                 "type": [
                                   "string",
                                   "null"
@@ -30108,6 +30318,12 @@
                                     ]
                                   },
                                   "horizontal": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "full": {
                                     "type": [
                                       "string",
                                       "null"
@@ -30637,6 +30853,12 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "full": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
                               }
                             },
                             "required": [
@@ -30971,6 +31193,12 @@
                               ]
                             },
                             "horizontal": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "full": {
                               "type": [
                                 "string",
                                 "null"

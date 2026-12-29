@@ -31,9 +31,17 @@ import type { ApiEnv } from './types';
 import { fail } from './errors';
 /** Phones play the portrait clip: keep it within ~3 MB whatever its length. */
 export const PHONE_CLIP_BUDGET_BYTES = 3 * 1024 * 1024;
+/**
+ * Video files made for every clip: light portrait and landscape crops that
+ * pages play inline, and the whole frame in the best quality (`mp4_f`), which
+ * is downloaded only when a visitor opens the video full screen.
+ */
+const videoVariants = ['mp4_v', 'mp4_h', 'mp4_f'] as const;
+export type VideoVariant = (typeof videoVariants)[number];
 /** Video bitrate ceiling (kbit/s) for one rendition of a clip. */
-export function videoMaxrateKbps(variant: 'mp4_v' | 'mp4_h', seconds: number) {
-  if (variant !== 'mp4_v') return 2500;
+export function videoMaxrateKbps(variant: VideoVariant, seconds: number) {
+  if (variant === 'mp4_f') return 5000;
+  if (variant === 'mp4_h') return 2500;
   const ceiling = 1500;
   // 10% for the MP4 container and overshoot within the 1 s buffer (a busy
   // noise clip came out 5% over its rate with a 2 s buffer).
@@ -46,16 +54,25 @@ export function videoMaxrateKbps(variant: 'mp4_v' | 'mp4_h', seconds: number) {
  * Output size of one rendition: 720×1280 or 1280×720, or the largest crop of
  * that shape the source holds when it is smaller. Upscaling adds no detail and
  * spends the bitrate on blur. Sides are even (yuv420p). `width` and `height`
- * are the source as displayed, after any rotation.
+ * are the source as displayed, after any rotation. `mp4_f` keeps the source's
+ * own shape, within 1920×1080 or 1080×1920.
  */
 export function videoRenditionSize(
-  variant: 'mp4_v' | 'mp4_h',
+  variant: VideoVariant,
   width: number,
   height: number,
 ) {
+  const even = (side: number) => Math.max(2, Math.floor(side / 2 + 1e-6) * 2);
+  if (variant === 'mp4_f') {
+    const fit = Math.min(
+      1,
+      1920 / Math.max(width, height),
+      1080 / Math.min(width, height),
+    );
+    return { width: even(width * fit), height: even(height * fit) };
+  }
   const [w, h] = variant === 'mp4_v' ? [720, 1280] : [1280, 720];
   const scale = Math.min(1, width / w, height / h);
-  const even = (side: number) => Math.max(2, Math.floor(side / 2 + 1e-6) * 2);
   return { width: even(w * scale), height: even(h * scale) };
 }
 /**
@@ -63,8 +80,8 @@ export function videoRenditionSize(
  * phone clip is the slowest accepted source.
  */
 const VIDEO_ENCODE_TIMEOUT_MS = 300_000;
-/** Queue limit for one media job: probe, two renditions and the poster. */
-export const MEDIA_JOB_EXPIRE_SECONDS = 900;
+/** Queue limit for one media job: probe, three renditions and the poster. */
+export const MEDIA_JOB_EXPIRE_SECONDS = 1200;
 export const imageMimes = new Set([
   'image/jpeg',
   'image/png',
@@ -273,15 +290,16 @@ export async function validateFile(
     )
       fail(422, 'INVALID_VIDEO');
     // Phones store portrait clips as rotated landscape; ffmpeg turns them
-    // upright before our filters run.
+    // upright before our filters run. Report the size as displayed, as for
+    // photos: the trip page picks the portrait or landscape clip by it.
     const rotation = stream.side_data_list?.find(
       (d) => d.rotation !== undefined,
     )?.rotation;
+    const sideways = Math.abs(rotation ?? 0) % 180 === 90;
     return {
       kind: 'video' as const,
-      width: stream.width,
-      height: stream.height,
-      sideways: Math.abs(rotation ?? 0) % 180 === 90,
+      width: sideways ? stream.height : stream.width,
+      height: sideways ? stream.width : stream.height,
       duration,
       bytes: info.size,
     };
@@ -532,10 +550,10 @@ async function renderMedia(
       .update(
         JSON.stringify({
           // Videos moved to version 3 with the capped-bitrate encode, to 4 with
-          // the phone-clip size budget and to 5 with the higher quality and no
-          // upscaling; images keep version 2 so their URLs do not change. Any
+          // the phone-clip size budget, to 5 with the higher quality and no
+          // upscaling, and to 6 with the fixed frame rate, level 4.0 and mp4_f; images keep version 2 so their URLs do not change. Any
           // change to encoded bytes needs a new version.
-          version: m.kind === 'video' ? 5 : 2,
+          version: m.kind === 'video' ? 6 : 2,
           encoder,
           hash: m.sha256,
           enhance: m.autoEnhance,
@@ -667,18 +685,17 @@ async function renderMedia(
           ? ',eq=brightness=0.045:contrast=1.07:saturation=1.32:gamma=1.06,colorbalance=rs=.025:bs=-.02,setpts=PTS/0.85'
           : '';
       if (validated.kind !== 'video') throw new Error('Invalid video source');
-      const [sourceWidth, sourceHeight] = validated.sideways
-        ? [validated.height, validated.width]
-        : [validated.width, validated.height];
-      for (const name of ['mp4_v', 'mp4_h'] as const) {
+      for (const name of videoVariants) {
         const { width: w, height: h } = videoRenditionSize(
           name,
-          sourceWidth,
-          sourceHeight,
+          validated.width,
+          validated.height,
         );
         const x = Number(m.focalX),
           y = Number(m.focalY);
-        const filter = `scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h}:(iw-ow)*${x}:(ih-oh)*${y},setsar=1${grade}`;
+        // fps comes last: newer ffmpeg drops the frame rate after setpts, and
+        // x264 then declares H.264 level 6.2, which iPhones refuse to play.
+        const filter = `scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h}:(iw-ow)*${x}:(ih-oh)*${y},setsar=1${grade},fps=30`;
         await runTool(
           cfg.FFMPEG_PATH,
           [
@@ -704,11 +721,13 @@ async function renderMedia(
             'yuv420p',
             '-profile:v',
             'high',
+            '-level:v',
+            '4.0',
             // Capped bitrate: CRF alone let busy footage reach 7 MB. The
             // portrait clip phones play also gets a size budget (audit 2026-12;
             // raised with CRF 24 on 2026-12-30).
             '-crf',
-            '24',
+            name === 'mp4_f' ? '20' : '24',
             '-maxrate',
             videoMaxrateKbps(name, duration) + 'k',
             '-bufsize',
