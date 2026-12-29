@@ -29,12 +29,12 @@ import {
 import type { Config } from './config';
 import type { ApiEnv } from './types';
 import { fail } from './errors';
-/** Phones play the portrait clip: keep it within ~1.4 MB whatever its length. */
-export const PHONE_CLIP_BUDGET_BYTES = 1.4 * 1024 * 1024;
+/** Phones play the portrait clip: keep it within ~3 MB whatever its length. */
+export const PHONE_CLIP_BUDGET_BYTES = 3 * 1024 * 1024;
 /** Video bitrate ceiling (kbit/s) for one rendition of a clip. */
 export function videoMaxrateKbps(variant: 'mp4_v' | 'mp4_h', seconds: number) {
+  if (variant !== 'mp4_v') return 2500;
   const ceiling = 1500;
-  if (variant !== 'mp4_v') return ceiling;
   // 10% for the MP4 container and overshoot within the 1 s buffer (a busy
   // noise clip came out 5% over its rate with a 2 s buffer).
   const budget = Math.floor(
@@ -42,6 +42,29 @@ export function videoMaxrateKbps(variant: 'mp4_v' | 'mp4_h', seconds: number) {
   );
   return Math.max(400, Math.min(ceiling, budget));
 }
+/**
+ * Output size of one rendition: 720×1280 or 1280×720, or the largest crop of
+ * that shape the source holds when it is smaller. Upscaling adds no detail and
+ * spends the bitrate on blur. Sides are even (yuv420p). `width` and `height`
+ * are the source as displayed, after any rotation.
+ */
+export function videoRenditionSize(
+  variant: 'mp4_v' | 'mp4_h',
+  width: number,
+  height: number,
+) {
+  const [w, h] = variant === 'mp4_v' ? [720, 1280] : [1280, 720];
+  const scale = Math.min(1, width / w, height / h);
+  const even = (side: number) => Math.max(2, Math.floor(side / 2 + 1e-6) * 2);
+  return { width: even(w * scale), height: even(h * scale) };
+}
+/**
+ * Time limit for one rendition. The encoder has two threads, and a 20 s 4K
+ * phone clip is the slowest accepted source.
+ */
+const VIDEO_ENCODE_TIMEOUT_MS = 300_000;
+/** Queue limit for one media job: probe, two renditions and the poster. */
+export const MEDIA_JOB_EXPIRE_SECONDS = 900;
 export const imageMimes = new Set([
   'image/jpeg',
   'image/png',
@@ -229,6 +252,7 @@ export async function validateFile(
           codec_name: string;
           width?: number;
           height?: number;
+          side_data_list?: { rotation?: number }[];
         }[];
         format?: { duration?: string };
       };
@@ -248,10 +272,16 @@ export async function validateFile(
       duration > 3600
     )
       fail(422, 'INVALID_VIDEO');
+    // Phones store portrait clips as rotated landscape; ffmpeg turns them
+    // upright before our filters run.
+    const rotation = stream.side_data_list?.find(
+      (d) => d.rotation !== undefined,
+    )?.rotation;
     return {
       kind: 'video' as const,
       width: stream.width,
       height: stream.height,
+      sideways: Math.abs(rotation ?? 0) % 180 === 90,
       duration,
       bytes: info.size,
     };
@@ -445,10 +475,13 @@ export async function processMedia(
       )
         return;
       if ('error' in result) {
-        await tx
-          .update(media)
-          .set({ status: 'failed' })
-          .where(eq(media.id, id));
+        // Re-encoding a live item (scripts/reprocess-videos.ts) that fails
+        // keeps the working files online; uploads and edits are 'processing'.
+        if (current.status !== 'ready')
+          await tx
+            .update(media)
+            .set({ status: 'failed' })
+            .where(eq(media.id, id));
         return result;
       }
       const { relativePath, ...values } = result.rendered;
@@ -498,10 +531,11 @@ async function renderMedia(
     const key = createHash('sha256')
       .update(
         JSON.stringify({
-          // Videos moved to version 3 with the capped-bitrate encode and to 4
-          // with the phone-clip size budget; images keep version 2 so their
-          // URLs do not change. Any change to encoded bytes needs a new version.
-          version: m.kind === 'video' ? 4 : 2,
+          // Videos moved to version 3 with the capped-bitrate encode, to 4 with
+          // the phone-clip size budget and to 5 with the higher quality and no
+          // upscaling; images keep version 2 so their URLs do not change. Any
+          // change to encoded bytes needs a new version.
+          version: m.kind === 'video' ? 5 : 2,
           encoder,
           hash: m.sha256,
           enhance: m.autoEnhance,
@@ -632,53 +666,64 @@ async function renderMedia(
         m.autoEnhance && !m.sourceAlreadyGraded
           ? ',eq=brightness=0.045:contrast=1.07:saturation=1.32:gamma=1.06,colorbalance=rs=.025:bs=-.02,setpts=PTS/0.85'
           : '';
-      for (const [name, w, h] of [
-        ['mp4_v', 720, 1280],
-        ['mp4_h', 1280, 720],
-      ] as const) {
+      if (validated.kind !== 'video') throw new Error('Invalid video source');
+      const [sourceWidth, sourceHeight] = validated.sideways
+        ? [validated.height, validated.width]
+        : [validated.width, validated.height];
+      for (const name of ['mp4_v', 'mp4_h'] as const) {
+        const { width: w, height: h } = videoRenditionSize(
+          name,
+          sourceWidth,
+          sourceHeight,
+        );
         const x = Number(m.focalX),
           y = Number(m.focalY);
         const filter = `scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h}:(iw-ow)*${x}:(ih-oh)*${y},setsar=1${grade}`;
-        await runTool(cfg.FFMPEG_PATH, [
-          '-y',
-          '-protocol_whitelist',
-          'file,pipe',
-          '-ss',
-          String(start),
-          '-i',
-          m.originalPath,
-          '-t',
-          String(duration),
-          '-map',
-          '0:v:0',
-          '-an',
-          '-map_metadata',
-          '-1',
-          '-vf',
-          filter,
-          '-c:v',
-          'libx264',
-          '-pix_fmt',
-          'yuv420p',
-          '-profile:v',
-          'high',
-          // Capped bitrate: CRF alone let busy footage reach 7 MB. The
-          // portrait clip phones play also gets a size budget (audit 2026-12).
-          '-crf',
-          '28',
-          '-maxrate',
-          videoMaxrateKbps(name, duration) + 'k',
-          '-bufsize',
-          // Phone clips: 1 s buffer, so the size budget holds; desktop as before.
-          videoMaxrateKbps(name, duration) * (name === 'mp4_v' ? 1 : 2) + 'k',
-          '-preset',
-          'slow',
-          '-threads',
-          '2',
-          '-movflags',
-          '+faststart',
-          inside(dest, name + '.mp4'),
-        ]);
+        await runTool(
+          cfg.FFMPEG_PATH,
+          [
+            '-y',
+            '-protocol_whitelist',
+            'file,pipe',
+            '-ss',
+            String(start),
+            '-i',
+            m.originalPath,
+            '-t',
+            String(duration),
+            '-map',
+            '0:v:0',
+            '-an',
+            '-map_metadata',
+            '-1',
+            '-vf',
+            filter,
+            '-c:v',
+            'libx264',
+            '-pix_fmt',
+            'yuv420p',
+            '-profile:v',
+            'high',
+            // Capped bitrate: CRF alone let busy footage reach 7 MB. The
+            // portrait clip phones play also gets a size budget (audit 2026-12;
+            // raised with CRF 24 on 2026-12-30).
+            '-crf',
+            '24',
+            '-maxrate',
+            videoMaxrateKbps(name, duration) + 'k',
+            '-bufsize',
+            // Phone clips: 1 s buffer, so the size budget holds; desktop as before.
+            videoMaxrateKbps(name, duration) * (name === 'mp4_v' ? 1 : 2) + 'k',
+            '-preset',
+            'slow',
+            '-threads',
+            '2',
+            '-movflags',
+            '+faststart',
+            inside(dest, name + '.mp4'),
+          ],
+          VIDEO_ENCODE_TIMEOUT_MS,
+        );
         variants[name] = relativePath + '/' + name + '.mp4';
       }
       await runTool(cfg.FFMPEG_PATH, [

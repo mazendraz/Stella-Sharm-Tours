@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Better video quality** (video version 5). Phone clips may use about 3 MB (was 1.4 MB; a 20 s clip gets ~1130 kbit/s instead of ~528), desktop clips up to 2500 kbit/s (was 1500), CRF 24 (was 28). Small sources are no longer upscaled. New uploads use this at once; existing videos change only after the re-encode in `docs/RUNBOOK.md`. The encode limit is 5 minutes per clip and 15 per job, and a failed re-encode keeps the working video online.
+- Trip editor: saving media puts videos right after the cover, before the other photos. Existing trips keep their order until their media is saved again. The editor now loads media in display order.
+
 - WhatsApp line by language: English, Russian and Turkish now use `+201008605904`; French, German, Spanish, Italian and every other language use `+201069012881`. The separate Italian line is no longer seeded and stays an optional admin field.
 
 - Removed the automatic 15% discount on three or more excursions: totals, booking messages, trip cards, trip pages and My trip now show the plain sum, in all seven languages. The price note now reads "Special Discounts for Families & Excursion Package".

@@ -11,7 +11,7 @@ import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { readdir, stat, rm } from 'node:fs/promises';
 import type { Database, connectDatabase } from '@stella/db';
 import * as s from '@stella/db/schema';
-import { inside, processMedia } from './media';
+import { inside, MEDIA_JOB_EXPIRE_SECONDS, processMedia } from './media';
 import { unsealPurpose } from './auth';
 import { operationsCopy } from '@stella/shared/i18n/operations';
 import {
@@ -120,6 +120,10 @@ export async function dispatchOutbox(
         retryLimit: 5,
         retryDelay: 30,
         retryBackoff: true,
+        // Encoding a long clip can outlast the queue's five minutes.
+        ...(row.name === 'media.process'
+          ? { expireInSeconds: MEDIA_JOB_EXPIRE_SECONDS }
+          : {}),
       } satisfies NonNullable<Parameters<PgBoss['send']>[2]>;
       // Both jobs commit with the outbox update, then retry independently.
       if (

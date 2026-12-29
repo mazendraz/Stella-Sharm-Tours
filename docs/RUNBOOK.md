@@ -135,6 +135,63 @@ auth links or tokens. Public `/healthz` is liveness; internal `/readyz` checks
 API/DB reachability. Worker heartbeat advances only after a successful DB outbox
 poll. Admin probes do not replace an authenticated dashboard workflow check.
 
+## Re-encode existing videos
+
+New uploads use the current encoder settings at once. Videos already on the site
+keep their files until they are re-encoded from the untouched originals. Each new
+encoder version writes to a new folder, and the site switches to it only when
+that video is finished. A video whose re-encode fails keeps its old files online.
+
+Run this after the release with the new encoder is live, as `deploy` on the
+server, at a quiet hour. The worker encodes one video at a time. Do not run the
+script twice in a row: a repeat rewrites the files that are now live.
+
+```bash
+cd /srv/stella/repo && bash      # a subshell: lib.sh turns on strict mode
+source infra/lib.sh && load_environment production
+sql() { compose exec -T postgres psql -U stella_migrate -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 "$@"; }
+bash infra/backup/backup.sh production
+df -h "$DATA_DIR"                # allow about 10 MB per video
+
+# 1. Save which files each video uses now (needed to roll back).
+snapshot="$HOME/video-variants-$(date +%F-%H%M).tsv"
+sql -c "copy (select id, variants from media where kind='video' and archived_at is null and variants ? 'mp4_v') to stdout" > "$snapshot"
+wc -l "$snapshot"
+
+# 2. Restart the 30-day clock of the old folders. The Sunday clean-up removes
+#    unused folders by age, so without this the old files could go within days.
+sql -At -c "select split_part(variants->>'mp4_v','/',1) || '/' || split_part(variants->>'mp4_v','/',2) from media where kind='video' and archived_at is null and variants ? 'mp4_v'" \
+  | compose exec -T worker sh -c 'cd /srv/stella/media && xargs -r touch -c'
+
+# 3. Try one video first, then look at it on the site.
+sql -c "insert into outbox (name, data) values ('media.process', jsonb_build_object('mediaId', 'MEDIA_ID'))"
+
+# 4. Queue all published videos.
+compose run --rm --no-deps migrate node --import tsx scripts/reprocess-videos.ts
+
+# 5. Follow progress; done when nothing is created, active or in retry.
+sql -c "select state, count(*) from pgboss.job where name='media.process' group by 1"
+compose logs --since 30m worker
+```
+
+**Roll back the videos** (within 30 days of step 2). Wait until step 5 shows no
+waiting jobs, then point every video at its old files again. In a new session,
+repeat the first three commands above and set `snapshot` to the saved file:
+
+```bash
+{ echo 'begin; create temp table old (id uuid, variants jsonb); copy old from stdin;'
+  cat "$snapshot"; echo '\.'
+  echo "update media m set variants = old.variants from old where m.id = old.id and m.archived_at is null;"
+  echo "insert into outbox (name, data) values ('revalidate.web', '{\"tags\":[\"site\",\"collections\"]}');"
+  echo 'commit;'; } | sql
+```
+
+This also undoes trims or focal points changed after the snapshot; save those
+videos again in the dashboard. After 30 days, release the old encoder settings
+and run the script again: originals are never changed.
+
+Rolling back the release alone does not change videos that were re-encoded.
+
 ## Backup and monthly restore drill
 
 ```bash

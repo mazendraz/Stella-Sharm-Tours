@@ -9,6 +9,7 @@ import { locales, type Locale } from '@stella/shared';
 import { useAdmin, useData, ApiError } from '../lib/admin-context';
 import { content, obj, rows, type Row } from '../lib/content';
 import { loc, locOut, markReviewed, type Loc } from '../lib/loc';
+import { tripMediaRows } from '../lib/trip-media';
 import { useEditor } from '../lib/editor';
 import { amountString, money, weekday, languageName } from '../lib/format';
 import {
@@ -621,13 +622,7 @@ export function TripEditor({ id }: { id: string }) {
       media: async (v) =>
         (
           await write('/v1/admin/trips/' + id + '/media', 'PUT', {
-            rows: [
-              ...(v.cover ? [{ mediaId: v.cover, role: 'cover' }] : []),
-              ...v.gallery
-                .filter((m) => m !== v.cover)
-                .map((mediaId) => ({ mediaId, role: 'gallery' })),
-              ...v.videos.map((mediaId) => ({ mediaId, role: 'video' })),
-            ],
+            rows: tripMediaRows(v),
           })
         ).revisions,
       seo: (v) =>
