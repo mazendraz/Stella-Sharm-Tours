@@ -2,9 +2,7 @@ import { it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { estimateTrip } from '@stella/shared/price';
 import type { Trip } from '@stella/shared/public-contract';
-import { euroDisplay } from '@stella/shared/display-currency';
-import { tripTotals } from './multi-trip';
-import { whatsapp } from './links';
+import { money, whatsapp } from './links';
 const catalog = JSON.parse(
   readFileSync(
     new URL('../../../../data/catalog.json', import.meta.url),
@@ -73,29 +71,23 @@ it('does not discount either swim option', () => {
   expect(group('dolphin-show', 7, '1')).toBe(180);
   expect(group('dolphin-show', 7, '2')).toBe(240);
 });
-it('prices the same nine-year-old per trip and removes the offer after removal', () => {
+it('prices the same nine-year-old per trip with no multi-trip discount', () => {
   const ids = ['dolphin-show', 'cairo-bus-gem', 'sea-scope-submarine'];
   const amounts = ids.map((id) => group(id, 9));
   expect(amounts).toEqual([50, 170, 50]);
   const total = () =>
-    tripTotals(
-      ids,
+    money(
       amounts.reduce((a, b) => a + b, 0),
       'en',
-      euroDisplay,
     );
-  expect(total()).toEqual({
-    subtotal: '€270',
-    saving: '€40.50',
-    total: '€229.50',
-  });
-  const message = ids.join('\n') + '\n' + total().total;
+  expect(total()).toBe('€270');
+  const message = ids.join('\n') + '\n' + total();
   expect(
     new URL(whatsapp('000000000', message)!).searchParams.get('text'),
   ).toBe(message);
   ids.pop();
   amounts.pop();
-  expect(total()).toEqual({ subtotal: '€220', saving: null, total: '€220' });
+  expect(total()).toBe('€220');
 });
 
 it.each([

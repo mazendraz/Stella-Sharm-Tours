@@ -877,12 +877,15 @@ describe('real PostgreSQL catalog and requests', () => {
         .where(eq(s.heroSlides.id, hero!.id));
     }
   });
-  it('hands Italian requests to the Italian line, Russian and Turkish to the second line', async () => {
+  it('hands English, Russian and Turkish requests to the second line, the others to the main line', async () => {
     for (const [locale, digits] of [
-      ['it', '393534862103'],
+      ['en', '201008605904'],
       ['ru', '201008605904'],
       ['tr', '201008605904'],
+      ['fr', '201069012881'],
       ['de', '201069012881'],
+      ['es', '201069012881'],
+      ['it', '201069012881'],
     ]) {
       const response = await submit(booking({ locale }));
       expect(response.status).toBe(201);
@@ -1006,7 +1009,7 @@ describe('real PostgreSQL catalog and requests', () => {
     const result = await response.json();
     expect(result.estimate_eur).toBe(30);
     expect(result.whatsapp_url).toMatch(
-      /^https:\/\/wa.me\/201069012881\?text=/,
+      /^https:\/\/wa.me\/201008605904\?text=/,
     );
     const [stored] = await connection.db
       .select()

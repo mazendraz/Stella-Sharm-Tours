@@ -1,5 +1,4 @@
 'use client';
-import { TripOffer } from './trip-offer';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
@@ -61,7 +60,6 @@ export function BuildWidget({ collections }: { collections: Collection[] }) {
             </div>
           ))}
       </div>
-      <TripOffer count={ids.length} />
       <BuilderLink>
         {ids.length
           ? t('openMyTrip', { count: ids.length })

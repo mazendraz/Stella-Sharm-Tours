@@ -180,7 +180,7 @@ export function site(locale = 'en') {
     contacts: {
       whatsapp_primary: '+201069012881',
       whatsapp_secondary: '+201008605904',
-      whatsapp_italian: '+393534862103',
+      whatsapp_italian: null,
       phone: null,
       email: null,
     },

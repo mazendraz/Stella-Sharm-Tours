@@ -28,7 +28,6 @@ import { lastPlannedDay, planDays } from '@stella/shared/days';
 import { normalizeBookingPhone } from '@stella/shared/phone';
 import { money, track, whatsapp } from '@/lib/links';
 import { bookingSubmissionId, bookingTabSeed } from '@/lib/booking-submission';
-import { tripTotals } from '@/lib/multi-trip';
 import { Panel, Stepper } from './primitives';
 import { useTripStore } from './store';
 import { Content } from './text';
@@ -239,12 +238,6 @@ export default function RequestSheet({
       return next;
     });
   }
-  const totals = tripTotals(
-    trips.map((x) => x.slug),
-    quote?.known_eur ?? 0,
-    locale,
-    currency,
-  );
   async function post(booking: Booking, init: RequestInit = {}) {
     tabSeed.current ??= bookingTabSeed();
     const submissionId = await bookingSubmissionId(booking, tabSeed.current);
@@ -449,14 +442,16 @@ export default function RequestSheet({
       b.email,
       locale,
       b.notes && t('yourNotes') + ': ' + b.notes,
-      totals.saving &&
-        totals.subtotal + ' · ' + t('multiOffer') + ' (−' + totals.saving + ')',
       quote.estimate_eur === null && quote.known_eur
-        ? t('pricedTripsSubtotal') + ': ' + totals.total
+        ? t('pricedTripsSubtotal') +
+          ': ' +
+          money(quote.known_eur, locale, currency)
         : null,
       t('estimate') +
         ': ' +
-        (quote.estimate_eur === null ? t('onRequest') : totals.total),
+        (quote.estimate_eur === null
+          ? t('onRequest')
+          : money(quote.estimate_eur, locale, currency)),
       t('bestMessage'),
     ]
       .filter(Boolean)
@@ -957,18 +952,10 @@ export default function RequestSheet({
                 aria-live="polite"
                 aria-atomic="true"
               >
-                {totals.saving && (
-                  <div className="estimate-subtotal">
-                    <del>{totals.subtotal}</del>
-                    <strong>
-                      {t('multiOffer')} (−{totals.saving})
-                    </strong>
-                  </div>
-                )}
                 {quote?.estimate_eur === null && quote.known_eur > 0 && (
                   <div className="estimate-subtotal">
                     <span>{t('pricedTripsSubtotal')}</span>
-                    <bdi>{totals.total}</bdi>
+                    <bdi>{money(quote.known_eur, locale, currency)}</bdi>
                   </div>
                 )}
                 <div className="estimate">
@@ -978,7 +965,7 @@ export default function RequestSheet({
                       {quote.estimate_eur === null ? (
                         t('onRequest')
                       ) : (
-                        <bdi>{totals.total}</bdi>
+                        <bdi>{money(quote.estimate_eur, locale, currency)}</bdi>
                       )}
                     </strong>
                   ) : (

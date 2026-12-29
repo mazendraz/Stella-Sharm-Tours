@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- WhatsApp line by language: English, Russian and Turkish now use `+201008605904`; French, German, Spanish, Italian and every other language use `+201069012881`. The separate Italian line is no longer seeded and stays an optional admin field.
+
+- Removed the automatic 15% discount on three or more excursions: totals, booking messages, trip cards, trip pages and My trip now show the plain sum, in all seven languages. The price note now reads "Special Discounts for Families & Excursion Package".
+
 - Migration 0031 updates the private speedboat in The Red Sea. Run the media seed after migrating to attach the two owner photos and detach the stock gallery.
 
 - Migration 0030 corrects Saint Catherine & Dahab departures to Monday, Thursday and Saturday.
@@ -25,7 +29,7 @@
 
 - Set 25 editable child rates, six adult-rate defaults and two on-request child policies. Quote each child by age, with a separate under-eight cutoff for the dolphin show and no swim discount.
 
-- Booking mode setting (Settings → Booking rules). Direct messaging (default) opens the guest's localized WhatsApp or Telegram draft at once and records the request in the background as a pending inquiry. A failed save never blocks the chat, and the same details are saved once. Dashboard booking keeps the original save-first flow. Show indicative pricing and 15% off three or more distinct excursions.
+- Booking mode setting (Settings → Booking rules). Direct messaging (default) opens the guest's localized WhatsApp or Telegram draft at once and records the request in the background as a pending inquiry. A failed save never blocks the chat, and the same details are saved once. Dashboard booking keeps the original save-first flow. Show indicative pricing.
 
 - Guide staff through dashboard installation and per-device booking alerts from the account screen.
 - Use the Stella info mailbox for public contact details and new production mail configuration.

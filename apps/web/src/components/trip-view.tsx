@@ -343,7 +343,6 @@ export function TripView({
         )}
         <p className="small-text">{t('noPayment')}</p>
         <p>{t('priceNote')}</p>
-        <strong>{t('multiOffer')}</strong>
         {whatsappUrl && (
           <a
             className="text-link wa-link"

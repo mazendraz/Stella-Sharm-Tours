@@ -4526,59 +4526,6 @@ input[type='search']::-webkit-search-decoration {
   visibility: visible;
 }
 
-.trip-offer {
-  display: grid;
-  gap: 4px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  line-height: 1.25;
-}
-.trip-offer progress {
-  width: 100%;
-  height: 6px;
-  accent-color: #13806d;
-}
-.builder > .trip-offer {
-  max-width: 26rem;
-  margin-block: 12px;
-}
-.offer-link .trip-offer progress {
-  accent-color: #ffce76;
-}
-.card-offer {
-  color: #096457;
-  font-weight: 700;
-}
-.offer-link {
-  padding-block: 5px;
-}
-@media (max-width: 1023px) {
-  .trip-navigation .offer-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 44px;
-    background: var(--ink);
-    color: white;
-    font-size: 0.78rem;
-    padding-inline: 8px;
-    font-weight: 700;
-  }
-  .offer-link .trip-offer {
-    font-size: 0.74rem;
-  }
-  .offer-link svg {
-    display: none;
-  }
-  body:has(.trip-navigation-page .offer-link) .trip-page .trip-sticky {
-    inset-block-end: calc(var(--tabbar-h) + 44px);
-  }
-  body:has(.trip-navigation-page .offer-link) .footer {
-    padding-block-end: 150px;
-  }
-}
-
 .wa-float + .tg-float {
   margin-inline-start: 66px;
 }

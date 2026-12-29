@@ -499,7 +499,7 @@ export async function seedCatalog(db: Database, options: Options) {
       contacts: {
         whatsapp_primary: '+201069012881',
         whatsapp_secondary: '+201008605904',
-        whatsapp_italian: '+393534862103',
+        whatsapp_italian: null,
         phone: businessContacts.phone,
         email: businessContacts.email,
       },
@@ -583,10 +583,7 @@ export async function seedCatalog(db: Database, options: Options) {
       ).map((row) => [row.key, row.value]),
     );
     const contacts = (current.get('contacts') ?? {}) as Record<string, unknown>;
-    // The Italian line (owner, 2026-11-29) is filled only if it was never
-    // set; a line staff cleared in the admin (null) stays cleared.
-    const hasItalian = 'whatsapp_italian' in contacts;
-    if (!contacts.phone || !contacts.email || !hasItalian)
+    if (!contacts.phone || !contacts.email)
       await db
         .update(s.settings)
         .set({
@@ -594,9 +591,6 @@ export async function seedCatalog(db: Database, options: Options) {
             ...contacts,
             phone: contacts.phone || businessContacts.phone,
             email: contacts.email || businessContacts.email,
-            whatsapp_italian: hasItalian
-              ? contacts.whatsapp_italian
-              : '+393534862103',
           },
         })
         .where(eq(s.settings.key, 'contacts'));
