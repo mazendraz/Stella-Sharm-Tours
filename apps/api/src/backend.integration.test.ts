@@ -2205,6 +2205,102 @@ describe('admin security and real mutations', () => {
       await connection.db.delete(s.trips).where(eq(s.trips.id, draft!.id));
     }
   });
+  it('shows the video right after the cover on the page, in the preview and in the editor', async () => {
+    const editor = await login('editor'),
+      [trip] = await connection.db
+        .select()
+        .from(s.trips)
+        .where(eq(s.trips.slug, 'quad-bike-safari'));
+    const path = '/v1/admin/trips/' + trip!.id + '/media';
+    const original = await connection.db
+      .select()
+      .from(s.tripMedia)
+      .where(eq(s.tripMedia.tripId, trip!.id));
+    const added = await connection.db
+      .insert(s.media)
+      .values(
+        (['cover', 'video', 'a', 'b'] as const).map((name) => ({
+          kind: name === 'video' ? ('video' as const) : ('image' as const),
+          originalPath: '/qa/order-' + name,
+          alt: completeQaCopy('QA order ' + name),
+          rightsStatus: 'owned' as const,
+          status: 'ready' as const,
+          width: 1280,
+          height: 720,
+          variants:
+            name === 'video'
+              ? {
+                  mp4_v: 'aa/order/mp4_v.mp4',
+                  mp4_h: 'aa/order/mp4_h.mp4',
+                  poster: 'aa/order/video.jpg',
+                }
+              : { jpg: { '1200': 'aa/order/' + name + '.jpg' } },
+        })),
+      )
+      .returning();
+    const [cover, video, a, b] = added.map((m) => m.id);
+    const order = (body: unknown) =>
+      (body as { gallery: { url: string }[] }).gallery.map((m) =>
+        m.url.split('/').at(-1),
+      );
+    const expected = ['cover.jpg', 'video.jpg', 'b.jpg', 'a.jpg'];
+    const rows = [
+      { mediaId: cover, role: 'cover' },
+      { mediaId: video, role: 'video' },
+      { mediaId: b, role: 'gallery' },
+      { mediaId: a, role: 'gallery' },
+    ];
+    try {
+      // An editor's change to a published trip is a draft: preview only.
+      expect((await editor.call(path, 'PUT', { rows })).status).toBe(200);
+      const { token } = await (
+        await editor.call('/v1/admin/preview-link', 'POST', {
+          path: '/en/t/' + trip!.slug,
+        })
+      ).json();
+      const preview = await (
+        await app.request(
+          '/v1/public/preview?token=' + encodeURIComponent(token),
+        )
+      ).json();
+      expect(order(preview.data)).toEqual(expected);
+      expect((await owner.call(path, 'PUT', { rows })).status).toBe(200);
+      expect(
+        order(
+          await (await app.request('/v1/public/trips/' + trip!.slug)).json(),
+        ),
+      ).toEqual(expected);
+      const saved = await (
+        await owner.call('/v1/admin/trips/' + trip!.id)
+      ).json();
+      expect(saved.media.map((m: { mediaId: string }) => m.mediaId)).toEqual([
+        cover,
+        video,
+        b,
+        a,
+      ]);
+    } finally {
+      await connection.db
+        .delete(s.contentDrafts)
+        .where(
+          and(
+            eq(s.contentDrafts.entityId, trip!.id),
+            eq(s.contentDrafts.section, 'media'),
+          ),
+        );
+      await connection.db
+        .delete(s.tripMedia)
+        .where(eq(s.tripMedia.tripId, trip!.id));
+      if (original.length)
+        await connection.db.insert(s.tripMedia).values(original);
+      await connection.db.delete(s.media).where(
+        inArray(
+          s.media.id,
+          added.map((m) => m.id),
+        ),
+      );
+    }
+  });
   it('keeps editor changes private, scopes signed preview, publishes and restores the complete publication', async () => {
     const editor = await login('editor'),
       [trip] = await connection.db
@@ -4150,6 +4246,21 @@ describe('media, notifications, jobs and translation privacy', () => {
       resolve(cfg.ORIGINALS_ROOT, 'previews', variants.mp4_v!),
     );
     expect(phone.size).toBeLessThanOrEqual(PHONE_CLIP_BUDGET_BYTES);
+    // A failed re-encode of a live clip keeps the working files online.
+    await rm(stored!.originalPath);
+    await expect(processMedia(workerConnection.db, cfg, id)).rejects.toThrow();
+    const status = async () =>
+      (
+        await connection.db.select().from(s.media).where(eq(s.media.id, id))
+      )[0]!;
+    expect(await status()).toMatchObject({ status: 'ready', variants });
+    // A failed upload or edit is still reported as failed.
+    await connection.db
+      .update(s.media)
+      .set({ status: 'processing' })
+      .where(eq(s.media.id, id));
+    await expect(processMedia(workerConnection.db, cfg, id)).rejects.toThrow();
+    expect((await status()).status).toBe('failed');
   }, 600000);
   it('processes real video without audio or location metadata and keeps unknown-rights variants private', async () => {
     const path = resolve(root, 'synthetic-' + nonce + '.mp4');
@@ -4193,8 +4304,9 @@ describe('media, notifications, jobs and translation privacy', () => {
       .where(eq(s.media.id, id));
     const variants = m!.variants as Record<string, string>;
     for (const [variant, width, height] of [
-      ['mp4_v', 720, 1280],
-      ['mp4_h', 1280, 720],
+      // The 160×90 source is cropped, never upscaled.
+      ['mp4_v', 50, 90],
+      ['mp4_h', 160, 90],
     ] as const) {
       const probe = JSON.parse(
         await runTool(cfg.FFPROBE_PATH, [

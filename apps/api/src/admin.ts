@@ -1076,7 +1076,12 @@ export function registerAdmin(
       db.select().from(s.tripPrices).where(eq(s.tripPrices.tripId, id)),
       db.select().from(s.tripItinerary).where(eq(s.tripItinerary.tripId, id)),
       db.select().from(s.tripItems).where(eq(s.tripItems.tripId, id)),
-      db.select().from(s.tripMedia).where(eq(s.tripMedia.tripId, id)),
+      // In display order, so saving the editor never shuffles the gallery.
+      db
+        .select()
+        .from(s.tripMedia)
+        .where(eq(s.tripMedia.tripId, id))
+        .orderBy(s.tripMedia.sort, s.tripMedia.role, s.tripMedia.mediaId),
       db
         .select()
         .from(s.contentDrafts)
