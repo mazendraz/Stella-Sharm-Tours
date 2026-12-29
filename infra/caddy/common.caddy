@@ -15,7 +15,7 @@
   # (apps/api/src/public-media-links.ts), so no per-request API check.
   root * /srv/stella/media/public
   @variant {
-    path_regexp variant ^/([a-f0-9]{2}/[a-f0-9]{64})/(?:(160|480|768|1200|1920|poster)\.(jpg|avif|webp)|mp4_[vh]\.mp4)$
+    path_regexp variant ^/([a-f0-9]{2}/[a-f0-9]{64})/(?:(160|480|768|1200|1920|poster)\.(jpg|avif|webp)|mp4_[vhf]\.mp4)$
     # The API never serves poster.webp (serve-media.ts processedPath).
     not path */poster.webp
   }

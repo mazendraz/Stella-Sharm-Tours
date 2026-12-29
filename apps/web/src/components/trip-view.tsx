@@ -21,6 +21,7 @@ import {
 import type { Trip } from '@stella/shared/public-contract';
 import { Content } from './text';
 import { Media } from './media';
+import { TripVideo } from './trip-video';
 import { AddButton } from './add-button';
 import { useTripStore } from './store';
 import { estimateTrip, childOnRequest } from '@stella/shared/price';
@@ -151,22 +152,7 @@ export function TripView({
               sizes="(min-width:1024px) 620px, 100vw"
             />
             {media.video && media.rights_status !== 'unknown' && (
-              <video
-                controls
-                playsInline
-                preload="none"
-                // The slide's image sits underneath; only the visible slide
-                // needs a poster, so off-screen videos do not compete with
-                // the first image while the page loads.
-                poster={i === slide ? media.url : undefined}
-                aria-label={media.alt.text}
-              >
-                <source
-                  src={
-                    media.video.horizontal ?? media.video.vertical ?? undefined
-                  }
-                />
-              </video>
+              <TripVideo media={media} />
             )}
           </div>
         ))}

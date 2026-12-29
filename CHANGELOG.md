@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fix videos uploaded from the dashboard not playing on iPhone (video version 6). They were encoded on the server without a frame rate, so H.264 level 6.2 was declared. Clips are now 30 fps at level 4.0. Re-encode videos uploaded since 2026-12-29.
+- Trip page videos play by themselves, muted and looping, while their slide is on screen, with a pause button; a tap opens them full screen. Phones now get the uncropped clip instead of the desktop crop. Full screen shows the whole frame in its own shape from a new best-quality file (`mp4_f`, up to 1080p), downloaded only when a visitor opens it. Reduced motion, Save-Data and 2G keep a play button.
+
 - **Better video quality** (video version 5). Phone clips may use about 3 MB (was 1.4 MB; a 20 s clip gets ~1130 kbit/s instead of ~528), desktop clips up to 2500 kbit/s (was 1500), CRF 24 (was 28). Small sources are no longer upscaled. New uploads use this at once; existing videos change only after the re-encode in `docs/RUNBOOK.md`. The encode limit is 5 minutes per clip and 15 per job, and a failed re-encode keeps the working video online.
 - Trip editor: saving media puts videos right after the cover, before the other photos. Existing trips keep their order until their media is saved again. The editor now loads media in display order.
 

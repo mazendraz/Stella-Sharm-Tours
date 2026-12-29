@@ -124,7 +124,7 @@ create table media (
   id uuid primary key default gen_random_uuid(),
   kind text not null check (kind in ('image','video')),
   original_path text not null,  -- private originals dir
-  variants jsonb,               -- {"avif":{"480":"...","768":"..."},"webp":{...},"jpg":{...}} or {"mp4_v":"...","mp4_h":"...","poster":"..."}
+  variants jsonb,               -- {"avif":{"480":"...","768":"..."},"webp":{...},"jpg":{...}} or {"mp4_v":"...","mp4_h":"...","mp4_f":"...","poster":"..."}
   width int, height int, duration_s numeric(6,2), bytes bigint, sha256 text unique,
   alt jsonb, credit text, license text,
   rights_status text not null default 'unknown' check (rights_status in ('owned','licensed','permission','unknown')),
@@ -283,7 +283,7 @@ Body (zod): `{ mode, items:[{ trip_slug, price_id?, hours?, day_index? }], start
 - Validate by **magic bytes** (file-type), not extension. Allowed: JPEG, PNG, WebP, HEIC/HEIF (phones), AVIF; MP4/MOV (H.264/HEVC). No SVG, GIF, PDF.
 - Images (sharp): auto-rotate, strip EXIF/GPS, convert to sRGB, generate widths 480/768/1200/1920 in AVIF + WebP + JPEG (q≈72), keep the original in a private dir.
 - **Colour grade** (brand look = bright & warm): images `sharp.modulate({ brightness: 1.06, saturation: 1.18 })` + slight warm tint, toggle "Auto-enhance" (default on) per upload; videos get the ffmpeg grade from `assets/ASSETS.md` and are slowed to 0.85×.
-- Video (ffmpeg in a worker): strip audio by default, make `mp4_v` 720×1280 and `mp4_h` 1280×720 (crop around the focal point; a smaller source keeps its own size, never upscaled), H.264 high profile, CRF 24 with a bitrate cap: phones ≤ 1.5 Mbps and ~3 MB per clip, desktop ≤ 2.5 Mbps (`videoMaxrateKbps` in `apps/api/src/media.ts`), preset slow, `+faststart`, max 20s for hero use (trim in admin), poster JPG/AVIF.
+- Video (ffmpeg in a worker): strip audio by default, make `mp4_v` 720×1280 and `mp4_h` 1280×720 (crop around the focal point; a smaller source keeps its own size, never upscaled), H.264 high profile, CRF 24 with a bitrate cap: phones ≤ 1.5 Mbps and ~3 MB per clip, desktop ≤ 2.5 Mbps (`videoMaxrateKbps` in `apps/api/src/media.ts`), plus `mp4_f`, the whole frame in its own shape up to 1080p (CRF 20, ≤ 5 Mbps), downloaded only when a visitor opens a trip video full screen. All three are 30 fps at level 4.0: iPhones refuse the level 6.2 that x264 declares when the frame rate is lost. Preset slow, `+faststart`, max 20s for hero use (trim in admin), poster JPG/AVIF.
 - Files are content-addressed at `/srv/stella/media/<sha256[0:2]>/<sha256>/<variant>.<ext>`. The API keeps `media/public/<aa>/<key>` links only for renditions with current rights (`apps/api/src/public-media-links.ts`); Caddy serves that folder as plain files with `Cache-Control: public, max-age=31536000, immutable` (owner, 2026-12-10, replacing the one-hour rule of 2026-12-05). URLs are content-addressed, so any change to encoded bytes needs a new key version. File delivery still supports conditional requests, AVIF/WebP negotiation and video ranges.
 - Delete = soft (hide); a weekly job removes files not referenced for 30 days.
 

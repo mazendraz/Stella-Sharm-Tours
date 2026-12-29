@@ -14,6 +14,8 @@ export const mediaSchema = z.object({
     .object({
       vertical: z.string().nullable(),
       horizontal: z.string().nullable(),
+      // Whole frame, best quality; missing until a video is re-encoded.
+      full: z.string().nullable().optional(),
     })
     .optional(),
   rights_status: z

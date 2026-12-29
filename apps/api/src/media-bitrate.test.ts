@@ -23,6 +23,7 @@ describe('phone clip size budget (audit 2026-12, raised 2026-12-30)', () => {
     expect(videoMaxrateKbps('mp4_v', 4)).toBe(1500);
     expect(videoMaxrateKbps('mp4_v', 120)).toBe(400);
     expect(videoMaxrateKbps('mp4_h', 20)).toBe(2500);
+    expect(videoMaxrateKbps('mp4_f', 20)).toBe(5000);
   });
 });
 
@@ -56,6 +57,17 @@ describe('rendition size', () => {
       width: 720,
       height: 404,
     });
+  });
+  it('keeps the whole frame for the full-screen file', () => {
+    for (const [w, h, width, height] of [
+      [3840, 2160, 1920, 1080],
+      [2160, 3840, 1080, 1920],
+      [720, 1280, 720, 1280],
+      [854, 480, 854, 480],
+      [1080, 1350, 1080, 1350],
+      [2000, 2000, 1080, 1080],
+    ] as const)
+      expect(videoRenditionSize('mp4_f', w, h)).toEqual({ width, height });
   });
   it('keeps even sides, the aspect ratio and the source limits', () => {
     for (const variant of ['mp4_v', 'mp4_h'] as const)

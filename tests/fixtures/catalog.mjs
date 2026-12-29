@@ -46,7 +46,33 @@ function media(path, alt, locale) {
     : null;
 }
 const sourceTrips = catalog.trips;
+// Trips that exist only here, for tests/e2e/trip-video.spec.ts: a photo, then
+// a video. They are in no collection, so other suites never meet them.
+function videoTrip(shape, locale) {
+  const source = trip('quad-bike-safari', locale);
+  const [width, height] = shape === 'portrait' ? [1080, 1920] : [1920, 1080];
+  const file = (name) => `${base}/media/fixture-${shape}/${name}.mp4`;
+  return {
+    ...source,
+    slug: 'fixture-video-' + shape,
+    gallery: [
+      source.cover,
+      {
+        ...source.cover,
+        width,
+        height,
+        video: {
+          vertical: file('mp4_v'),
+          horizontal: file('mp4_h'),
+          full: file('mp4_f'),
+        },
+      },
+    ],
+  };
+}
 export function trip(slug, locale = 'en') {
+  const shape = /^fixture-video-(portrait|landscape)$/.exec(slug)?.[1];
+  if (shape) return videoTrip(shape, locale);
   const t = sourceTrips.find((t) => t.slug === slug);
   if (!t) return null;
   const duration = t.duration.match(/(?:~)?(\d+(?:\.\d+)?)\s*(?:h|hour)/i);

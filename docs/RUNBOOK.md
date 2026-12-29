@@ -151,7 +151,7 @@ cd /srv/stella/repo && bash      # a subshell: lib.sh turns on strict mode
 source infra/lib.sh && load_environment production
 sql() { compose exec -T postgres psql -U stella_migrate -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 "$@"; }
 bash infra/backup/backup.sh production
-df -h "$DATA_DIR"                # allow about 10 MB per video
+df -h "$DATA_DIR"                # three files per video: allow about 20 MB each
 
 # 1. Save which files each video uses now (needed to roll back).
 snapshot="$HOME/video-variants-$(date +%F-%H%M).tsv"
@@ -163,11 +163,15 @@ wc -l "$snapshot"
 sql -At -c "select split_part(variants->>'mp4_v','/',1) || '/' || split_part(variants->>'mp4_v','/',2) from media where kind='video' and archived_at is null and variants ? 'mp4_v'" \
   | compose exec -T worker sh -c 'cd /srv/stella/media && xargs -r touch -c'
 
-# 3. Try one video first, then look at it on the site.
+# 3. Try one video first, then look at it on the site. Each video gets three
+#    files: mp4_v, mp4_h and mp4_f; all must be level 40 and 30/1 fps (ffprobe).
 sql -c "insert into outbox (name, data) values ('media.process', jsonb_build_object('mediaId', 'MEDIA_ID'))"
 
-# 4. Queue all published videos.
-compose run --rm --no-deps migrate node --import tsx scripts/reprocess-videos.ts
+# 4. Queue the other published videos. The filter skips those already done:
+#    mp4_f exists only since encoder version 6. For a later version, use
+#    `compose run --rm --no-deps migrate node --import tsx scripts/reprocess-videos.ts`
+#    after a trial on a video you archive or accept being encoded twice.
+sql -c "insert into outbox (name, data) select 'media.process', jsonb_build_object('mediaId', id) from media where kind='video' and archived_at is null and rights_status <> 'unknown' and sha256 is not null and not coalesce(variants ? 'mp4_f', false)"
 
 # 5. Follow progress; done when nothing is created, active or in retry.
 sql -c "select state, count(*) from pgboss.job where name='media.process' group by 1"

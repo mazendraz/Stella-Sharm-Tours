@@ -282,6 +282,7 @@ export async function loadCatalog(
             video: {
               vertical: url(variants.mp4_v),
               horizontal: url(variants.mp4_h),
+              full: url(variants.mp4_f),
             },
           }
         : {}),

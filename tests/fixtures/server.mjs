@@ -30,6 +30,8 @@ const require = createRequire(
 );
 const sharp = require('sharp');
 const images = new Map();
+// Clips asked for since the last reset (WebKit hides media requests from tests).
+let clipLog = [];
 const server = createServer(async (req, res) => {
   res.setHeader(
     'Access-Control-Allow-Origin',
@@ -48,6 +50,10 @@ const server = createServer(async (req, res) => {
     res.end(JSON.stringify(value));
   };
   if (url.pathname === '/healthz') return json({ status: 'ok', fixture: true });
+  if (url.pathname === '/fixture/clips') {
+    if (req.method === 'DELETE') clipLog = [];
+    return json(clipLog);
+  }
   if (url.pathname === '/v1/requests/quote' && req.method === 'POST') {
     try {
       const chunks = [];
@@ -112,6 +118,37 @@ const server = createServer(async (req, res) => {
   }
   if (req.method === 'POST')
     return json({ error: { code: 'FIXTURE_READ_ONLY' } }, 501);
+  // The trip-video fixtures: one real clip per rendition, with byte ranges
+  // (Safari/WebKit plays nothing without them).
+  const clip =
+    /^\/media\/fixture-(?:portrait|landscape)\/(mp4_[vhf])\.mp4$/.exec(
+      url.pathname,
+    );
+  if (clip) {
+    const asked = url.pathname.slice('/media/'.length, -'.mp4'.length);
+    if (!clipLog.includes(asked)) clipLog.push(asked);
+    const file = {
+      mp4_v: 'desert-camel-v',
+      mp4_h: 'giza-camel-pov-h',
+      mp4_f: 'reef-snorkel-v',
+    }[clip[1]];
+    const body = await readFile(
+      new URL('../../assets/video/' + file + '.mp4', import.meta.url),
+    );
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
+    const start = range ? Number(range[1]) : 0,
+      end = Math.min(Number(range?.[2] || Infinity), body.length - 1);
+    res.writeHead(range ? 206 : 200, {
+      'Content-Type': 'video/mp4',
+      'Accept-Ranges': 'bytes',
+      'Content-Length': end - start + 1,
+      ...(range
+        ? { 'Content-Range': `bytes ${start}-${end}/${body.length}` }
+        : {}),
+    });
+    res.end(body.subarray(start, end + 1));
+    return;
+  }
   if (url.pathname.startsWith('/media/')) {
     const path = url.pathname.slice(7);
     if (!/^images\/stock\/[a-zA-Z0-9-]+\.jpg$/.test(path)) {
