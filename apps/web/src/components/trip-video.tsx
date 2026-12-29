@@ -88,10 +88,12 @@ export function TripVideo({ media }: { media: MediaType }) {
     if (!open) return;
     dialog.current?.showModal();
     const escape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      // Once closed, the key is the panel's again: this listener is removed
+      // only after the dialog's later `close` event.
+      if (event.key !== 'Escape' || !dialog.current?.open) return;
       event.stopPropagation();
       event.preventDefault();
-      dialog.current?.close();
+      dialog.current.close();
     };
     window.addEventListener('keydown', escape, true);
     return () => window.removeEventListener('keydown', escape, true);

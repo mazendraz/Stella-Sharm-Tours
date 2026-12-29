@@ -90,7 +90,21 @@ test('Escape closes the viewer and leaves the trip panel open', async ({
   await expect(viewer).toBeHidden();
   await expect(panel).toBeVisible();
   await expect(page).toHaveURL(new RegExp(portrait + '$'));
-  await page.keyboard.press('Escape');
+
+  // A second Escape right behind the first belongs to the panel.
+  await panel.getByRole('button', { name: 'Enlarge video' }).click();
+  await expect(viewer).toBeVisible();
+  await page.evaluate(() => {
+    for (let press = 0; press < 2; press++)
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Escape',
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+  });
+  await expect(viewer).toBeHidden();
   await expect(panel).toBeHidden();
 });
 
